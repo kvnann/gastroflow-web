@@ -1,6 +1,6 @@
 import { endpoints, twoFactorEnableRequestSchema, type Me } from '@kvnann/gastroflow-contracts';
 import QRCode from 'qrcode';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -75,14 +75,18 @@ function ConfirmationForm({
 /** Turns authenticator-app login on or off; the secret lives only in component state. */
 export function TwoFactorCard({ me }: { me: Me }) {
   const { t } = useTranslation(['auth', 'account', 'common']);
-  const { refreshMe } = useSession();
+  const { applyMe, refreshMe } = useSession();
+  const starting = useRef(false);
   const [enrolment, setEnrolment] = useState<Enrolment | null>(null);
-  const [starting, setStarting] = useState(false);
+  const [startPending, setStartPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const start = async (): Promise<void> => {
+    // A ref, because two clicks can land before the disabled state renders.
+    if (starting.current) return;
+    starting.current = true;
     setError(null);
-    setStarting(true);
+    setStartPending(true);
     try {
       const setup = await api.call(endpoints.auth.twoFactorSetup);
       // Rendered locally: the otpauth URL carries the secret and goes nowhere else.
@@ -91,7 +95,8 @@ export function TwoFactorCard({ me }: { me: Me }) {
     } catch (caught) {
       setError(errorMessage(t, caught));
     } finally {
-      setStarting(false);
+      starting.current = false;
+      setStartPending(false);
     }
   };
 
@@ -110,6 +115,8 @@ export function TwoFactorCard({ me }: { me: Me }) {
     }
     setEnrolment(null);
     toast.success(t('auth:totp.enabledNotice'));
+    // The outcome is known; the refetch only picks up anything else that changed.
+    applyMe({ ...me, twoFactorEnabled: true });
     await refreshMe();
   };
 
@@ -122,6 +129,7 @@ export function TwoFactorCard({ me }: { me: Me }) {
       return;
     }
     toast.success(t('auth:totp.disabledNotice'));
+    applyMe({ ...me, twoFactorEnabled: false });
     await refreshMe();
   };
 
@@ -175,7 +183,7 @@ export function TwoFactorCard({ me }: { me: Me }) {
             <Button
               type="button"
               className="justify-self-start"
-              disabled={starting}
+              disabled={startPending}
               onClick={() => void start()}
             >
               {t('auth:totp.start')}

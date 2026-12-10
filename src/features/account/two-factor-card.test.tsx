@@ -13,10 +13,14 @@ const otpauthUrl = `otpauth://totp/Gastroflow:mia.schneider%40example.com?secret
 
 let requests: { path: string; body: unknown }[] = [];
 let twoFactorEnabled = false;
+let meFails = false;
+let setupCalls = 0;
 
 beforeEach(() => {
   requests = [];
   twoFactorEnabled = false;
+  meFails = false;
+  setupCalls = 0;
 });
 
 function recording(path: string, endpoint: EndpointDef, flip: boolean) {
@@ -32,11 +36,14 @@ async function renderAccount(initial: Partial<Me> = {}) {
   server.use(
     okRefresh(),
     http.get(endpointUrl(endpoints.me.get), () =>
-      HttpResponse.json({ ...testMe, ...initial, twoFactorEnabled }),
+      meFails
+        ? HttpResponse.json({ code: 'INTERNAL', message: 'x' }, { status: 500 })
+        : HttpResponse.json({ ...testMe, ...initial, twoFactorEnabled }),
     ),
-    http.post(endpointUrl(endpoints.auth.twoFactorSetup), () =>
-      HttpResponse.json({ otpauthUrl, secret }),
-    ),
+    http.post(endpointUrl(endpoints.auth.twoFactorSetup), () => {
+      setupCalls += 1;
+      return HttpResponse.json({ otpauthUrl, secret });
+    }),
     recording('enable', endpoints.auth.twoFactorEnable, true),
     recording('disable', endpoints.auth.twoFactorDisable, true),
   );
@@ -159,5 +166,33 @@ describe('two-factor card', () => {
     await user.click(screen.getByRole('button', { name: t('auth:totp.disable') }));
     expect(await screen.findByText(t('errors:RATE_LIMITED'))).toBeInTheDocument();
     expect(screen.getByText(t('auth:totp.statusOn'))).toBeInTheDocument();
+  });
+
+  test('the status follows a successful enable even when the refetch fails', async () => {
+    const user = userEvent.setup();
+    await renderAccount();
+    await user.click(screen.getByRole('button', { name: t('auth:totp.start') }));
+    await screen.findByRole('img', { name: t('auth:totp.qrAlt') });
+    meFails = true;
+    await fillConfirmation(user, '123456', 'pw');
+    await user.click(screen.getByRole('button', { name: t('auth:totp.enable') }));
+    expect(await screen.findByText(t('auth:totp.statusOn'))).toBeInTheDocument();
+  });
+
+  test('the status follows a successful disable even when the refetch fails', async () => {
+    const user = userEvent.setup();
+    await renderAccount({ twoFactorEnabled: true });
+    meFails = true;
+    await fillConfirmation(user, '654321', 'pw');
+    await user.click(screen.getByRole('button', { name: t('auth:totp.disable') }));
+    expect(await screen.findByText(t('auth:totp.statusOff'))).toBeInTheDocument();
+  });
+
+  test('a double click on setup calls the server once', async () => {
+    const user = userEvent.setup();
+    await renderAccount();
+    await user.dblClick(screen.getByRole('button', { name: t('auth:totp.start') }));
+    await screen.findByRole('img', { name: t('auth:totp.qrAlt') });
+    expect(setupCalls).toBe(1);
   });
 });

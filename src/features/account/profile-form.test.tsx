@@ -1,5 +1,5 @@
 import { endpoints, type Me } from '@kvnann/gastroflow-contracts';
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test } from 'vitest';
@@ -103,13 +103,15 @@ describe('profile form', () => {
     expect(screen.queryByRole('button', { name: t('auth:verify.resend') })).not.toBeInTheDocument();
   });
 
-  test('a slow save does not switch language after the user left', async () => {
+  test('a slow save does not switch language after the user signed out', async () => {
     const user = userEvent.setup();
-    await renderAccount({}, 100);
+    await renderAccount({}, 150);
+    server.use(okEndpoint(endpoints.auth.logout));
     await user.selectOptions(screen.getByLabelText(t('common:language')), 'Englisch');
     await user.click(screen.getByRole('button', { name: t('common:save') }));
-    await waitFor(() => {
-      expect(i18n.language).toBe('en');
-    });
+    await user.click(screen.getByRole('button', { name: new RegExp(testMe.firstName) }));
+    await user.click(await screen.findByRole('menuitem', { name: t('nav:logout') }));
+    await delay(300);
+    expect(i18n.language).toBe('de');
   });
 });
