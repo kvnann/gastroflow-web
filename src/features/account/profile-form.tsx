@@ -4,12 +4,13 @@ import {
   type Me,
   type UpdateMeRequest,
 } from '@kvnann/gastroflow-contracts';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { errorMessage } from '@/features/auth/auth-errors';
 import { TextField } from '@/features/auth/text-field';
 import { useAuthForm } from '@/features/auth/use-auth-form';
 import { useUpdateProfile } from './use-update-profile';
@@ -26,6 +27,7 @@ const locales: readonly Locale[] = localeSchema.options;
 export function ProfileForm({ me }: { me: Me }) {
   const { t } = useTranslation(['account', 'common']);
   const { updateProfile } = useUpdateProfile();
+  const [error, setError] = useState<string | null>(null);
   const saved = { firstName: me.firstName, lastName: me.lastName, locale: me.locale };
   const form = useAuthForm(profileSchema, saved);
   const { reset } = form;
@@ -45,9 +47,13 @@ export function ProfileForm({ me }: { me: Me }) {
     if (dirty.lastName) body.lastName = values.lastName;
     if (dirty.locale) body.locale = values.locale;
     if (Object.keys(body).length === 0) return;
+    setError(null);
     const result = await updateProfile(body);
-    if (result) {
-      reset({ firstName: result.firstName, lastName: result.lastName, locale: result.locale });
+    if (result.status === 'failed') {
+      setError(errorMessage(t, result.error));
+    } else if (result.status === 'saved') {
+      const { me: next } = result;
+      reset({ firstName: next.firstName, lastName: next.lastName, locale: next.locale });
     }
   });
 
@@ -93,6 +99,11 @@ export function ProfileForm({ me }: { me: Me }) {
             </FormItem>
           )}
         />
+        {error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
         <Button
           type="submit"
           className="justify-self-start"

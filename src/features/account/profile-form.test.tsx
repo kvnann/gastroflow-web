@@ -39,6 +39,15 @@ async function renderAccount(initial: Partial<Me> = {}, patchDelayMs = 0) {
   await screen.findByRole('heading', { level: 1, name: t('account:title') });
 }
 
+function acceptPatches() {
+  server.use(
+    http.patch(endpointUrl(endpoints.me.update), async ({ request }) => {
+      const body = (await request.json()) as Partial<Me>;
+      return HttpResponse.json({ ...testMe, ...body });
+    }),
+  );
+}
+
 describe('profile form', () => {
   test('changing language updates UI immediately and saves', async () => {
     const user = userEvent.setup();
@@ -77,8 +86,27 @@ describe('profile form', () => {
     server.use(failEndpoint(endpoints.me.update, 500, 'INTERNAL'));
     await user.selectOptions(screen.getByLabelText(t('common:language')), 'Englisch');
     await user.click(screen.getByRole('button', { name: t('common:save') }));
-    expect(await screen.findByText(t('errors:INTERNAL'))).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('errors:INTERNAL'));
     expect(i18n.language).toBe('de');
+  });
+
+  test('a failed save is shown in the form, not as a toast, and clears on the next save', async () => {
+    const user = userEvent.setup();
+    await renderAccount();
+    server.use(failEndpoint(endpoints.me.update, 500, 'INTERNAL'));
+    const first = screen.getByLabelText(t('account:profile.firstName'));
+    await user.clear(first);
+    await user.type(first, 'Lena');
+    await user.click(screen.getByRole('button', { name: t('common:save') }));
+    const form = screen.getByRole('button', { name: t('common:save') }).closest('form');
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('errors:INTERNAL'));
+    expect(form).toContainElement(screen.getByRole('alert'));
+    expect(document.querySelector('[data-sonner-toast]')).toBeNull();
+
+    acceptPatches();
+    await user.click(screen.getByRole('button', { name: t('common:save') }));
+    await screen.findByText(t('common:saved'));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   test('an unverified email offers a resend button', async () => {
