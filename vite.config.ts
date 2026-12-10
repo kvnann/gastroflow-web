@@ -22,13 +22,17 @@ export default defineConfig({
   plugins: [
     gfTokens(),
     // Route modules stay in the main bundle: the app is small and tests need synchronous routes.
-    tanstackRouter({ target: 'react', autoCodeSplitting: false }),
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: false,
+      routeFileIgnorePattern: '\\.test\\.',
+    }),
     react(),
     tailwindcss(),
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // The SPA ships as one bundle (about 190 kB gzipped); the default 500 kB warning is not actionable yet.
-  build: { chunkSizeWarningLimit: 700 },
+  build: { chunkSizeWarningLimit: 800 },
   server: { host: 'localhost', port: 5173, strictPort: true },
   preview: { host: 'localhost', port: 5173, strictPort: true },
 });
