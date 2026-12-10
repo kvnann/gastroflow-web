@@ -1,3 +1,5 @@
+// Must run before any module that parses with zod at import time (the API client reads its config).
+import '@/lib/zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
