@@ -14,7 +14,17 @@ const attempts = new Map<string, Promise<void>>();
 function verifyOnce(token: string): Promise<void> {
   let attempt = attempts.get(token);
   if (!attempt) {
-    attempt = api.call(endpoints.auth.verifyEmail, { body: { token } }).then(() => undefined);
+    attempt = api
+      .call(endpoints.auth.verifyEmail, { body: { token } })
+      .then(() => undefined)
+      .catch((error: unknown) => {
+        // A definite token verdict stays cached; anything else (network, server) may be retried.
+        const definite =
+          error instanceof ApiError &&
+          (error.code === 'TOKEN_EXPIRED' || error.code === 'TOKEN_INVALID');
+        if (!definite) attempts.delete(token);
+        throw error;
+      });
     attempts.set(token, attempt);
   }
   return attempt;
@@ -63,7 +73,7 @@ export function VerifyEmailView({ token }: { token: string | undefined }) {
   if (outcome.status === 'success') {
     return (
       <>
-        <p>{t('verify.success')}</p>
+        <h1 className="text-xl font-semibold">{t('verify.success')}</h1>
         <Button asChild>
           <Link to={session.status === 'authenticated' ? '/dashboard' : '/login'}>
             {t('verify.continue')}
@@ -76,10 +86,10 @@ export function VerifyEmailView({ token }: { token: string | undefined }) {
     const code = outcome.error instanceof ApiError ? outcome.error.code : undefined;
     const specific = code === 'TOKEN_EXPIRED' || code === 'TOKEN_INVALID';
     return (
-      <p role="alert" className="text-sm text-destructive">
+      <h1 role="alert" className="text-xl font-semibold text-destructive">
         {specific ? errorMessage(t, outcome.error) : t('verify.failed')}
-      </p>
+      </h1>
     );
   }
-  return <p>{t('verify.verifying')}</p>;
+  return <h1 className="text-xl font-semibold">{t('verify.verifying')}</h1>;
 }

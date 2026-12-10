@@ -2,12 +2,13 @@ import type { Me } from '@kvnann/gastroflow-contracts';
 import { QueryClient } from '@tanstack/react-query';
 import { createMemoryHistory } from '@tanstack/react-router';
 import { render, type RenderResult } from '@testing-library/react';
-import { cloneElement, StrictMode, type ReactElement } from 'react';
+import { afterEach } from 'vitest';
+import { cloneElement, StrictMode, type ReactElement, type ReactNode } from 'react';
 import { AppProviders } from '@/app-providers';
 import { createAppRouter, type AppRouterInstance } from '@/router';
-import { failRefresh, okMe, okRefresh, pendingRefresh, server } from './msw';
+import { failRefresh, okMe, okRefresh, server } from './msw';
 
-export type SessionPreset = 'loading' | 'anonymous' | 'authenticated' | Partial<Me>;
+export type SessionPreset = 'anonymous' | 'authenticated' | Partial<Me>;
 
 export interface RenderOptions {
   /** Preset API behaviour for session restore; omit to register handlers in the test itself. */
@@ -15,9 +16,15 @@ export interface RenderOptions {
   strict?: boolean;
   /** Initial URL in a memory history; `ui` must then be `<AppRouter />`. */
   route?: string;
+  /** Rendered next to `ui` inside the providers, e.g. a probe that drives the session. */
+  alongside?: ReactNode;
 }
 
 let currentRouter: AppRouterInstance | undefined;
+
+afterEach(() => {
+  currentRouter = undefined;
+});
 
 /** Path, search and hash of the router rendered by the last `renderWithProviders({ route })`. */
 export function location(): string {
@@ -26,7 +33,6 @@ export function location(): string {
 }
 
 function presetHandlers(session: SessionPreset) {
-  if (session === 'loading') return [pendingRefresh()];
   if (session === 'anonymous') return [failRefresh(401)];
   if (session === 'authenticated') return [okRefresh(), okMe()];
   return [okRefresh(), okMe(session)];
@@ -50,6 +56,11 @@ export function renderWithProviders(
       router: currentRouter,
     });
   }
-  const tree = <AppProviders queryClient={queryClient}>{content}</AppProviders>;
+  const tree = (
+    <AppProviders queryClient={queryClient}>
+      {content}
+      {options.alongside}
+    </AppProviders>
+  );
   return { ...render(options.strict ? <StrictMode>{tree}</StrictMode> : tree), queryClient };
 }

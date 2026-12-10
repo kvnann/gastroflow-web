@@ -7,7 +7,7 @@ export function AuthLayout({
   description,
   children,
 }: {
-  title: string;
+  title?: string;
   description?: string;
   children: ReactNode;
 }) {
@@ -17,10 +17,12 @@ export function AuthLayout({
       <div className="grid w-full max-w-sm gap-4">
         <p className="text-center text-lg font-semibold">{t('appName')}</p>
         <Card>
-          <CardHeader>
-            <CardTitle className="text-xl">{title}</CardTitle>
-            {description ? <CardDescription>{description}</CardDescription> : null}
-          </CardHeader>
+          {title || description ? (
+            <CardHeader>
+              {title ? <CardTitle className="text-xl">{title}</CardTitle> : null}
+              {description ? <CardDescription>{description}</CardDescription> : null}
+            </CardHeader>
+          ) : null}
           <CardContent className="grid gap-4">{children}</CardContent>
         </Card>
       </div>

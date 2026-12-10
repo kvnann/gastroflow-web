@@ -13,6 +13,7 @@ function AppLayout() {
   const session = useSession();
   const router = useRouter();
   const { status } = session;
+  const signedOut = session.status === 'anonymous' && session.reason === 'signedOut';
 
   // A failed restore for a visitor who never signed in also raises `expired`; only a real
   // session loss deserves the notice.
@@ -36,11 +37,12 @@ function AppLayout() {
     if (status === 'anonymous') {
       void router.navigate({
         to: '/login',
-        search: { redirect: router.state.location.href },
+        // A user-initiated sign-out must not hand the next person this user's last page.
+        search: signedOut ? {} : { redirect: router.state.location.href },
         replace: true,
       });
     }
-  }, [status, router]);
+  }, [status, signedOut, router]);
 
   if (status !== 'authenticated') return <FullPageSpinner />;
   return <Outlet />;

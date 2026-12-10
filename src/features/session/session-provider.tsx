@@ -19,7 +19,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // refreshSession is single-flight, so a StrictMode remount joins the request in flight.
     const restore = async (): Promise<SessionState> => {
       try {
-        if (!(await api.refreshSession())) return { status: 'anonymous' };
+        if (!(await api.refreshSession())) return { status: 'anonymous', reason: 'initial' };
         try {
           const me = await api.call(endpoints.me.get);
           await i18n.changeLanguage(me.locale);
@@ -30,7 +30,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         // Network or server failure: the session cannot be shown, so the user sees the sign-in.
-        return { status: 'anonymous' };
+        return { status: 'anonymous', reason: 'initial' };
       }
     };
     void restore().then((next) => {
@@ -38,7 +38,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
     const unsubscribe = sessionEvents.on('expired', () => {
       epoch.current += 1;
-      setState({ status: 'anonymous' });
+      setState({ status: 'anonymous', reason: 'expired' });
       queryClient.clear();
     });
     return () => {
@@ -75,7 +75,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     await tokenStore.clear();
     // Observers see anonymous before the cache is emptied, so nothing refetches without a token.
-    setState({ status: 'anonymous' });
+    setState({ status: 'anonymous', reason: 'signedOut' });
     queryClient.clear();
   }, [queryClient]);
 

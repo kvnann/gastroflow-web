@@ -1,8 +1,13 @@
 import type { Me, TokenResponse } from '@kvnann/gastroflow-contracts';
 import { createContext, useContext } from 'react';
 
+/** Why there is no session: never signed in (or restore failed), the session ended, or the user signed out. */
+export type AnonymousReason = 'initial' | 'expired' | 'signedOut';
+
 export type SessionState =
-  { status: 'loading' } | { status: 'anonymous' } | { status: 'authenticated'; me: Me };
+  | { status: 'loading' }
+  | { status: 'anonymous'; reason: AnonymousReason }
+  | { status: 'authenticated'; me: Me };
 
 export type SessionValue = SessionState & {
   signIn: (tokens: TokenResponse) => Promise<void>;

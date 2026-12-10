@@ -1,9 +1,10 @@
 import { createRouter, RouterProvider, type RouterHistory } from '@tanstack/react-router';
 import { useState } from 'react';
+import { parseSearch, stringifySearch } from '@/features/auth/search';
 import { routeTree } from './routeTree.gen';
 
 export function createAppRouter({ history }: { history?: RouterHistory } = {}) {
-  return createRouter({ routeTree, ...(history ? { history } : {}) });
+  return createRouter({ routeTree, parseSearch, stringifySearch, ...(history ? { history } : {}) });
 }
 
 export type AppRouterInstance = ReturnType<typeof createAppRouter>;

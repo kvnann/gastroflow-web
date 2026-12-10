@@ -1,5 +1,5 @@
 import { endpoints, type EndpointDef, type Me } from '@kvnann/gastroflow-contracts';
-import { delay, http, HttpResponse, type JsonBodyType } from 'msw';
+import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { setupServer } from 'msw/node';
 
 const testApiUrl = 'http://api.test';
@@ -35,14 +35,6 @@ export function failRefresh(status: number) {
   return http.post(endpointUrl(endpoints.auth.refresh), () =>
     HttpResponse.json({ code: 'UNAUTHENTICATED', message: 'Refresh rejected' }, { status }),
   );
-}
-
-/** A refresh request that never settles, keeping the session in its loading state. */
-export function pendingRefresh() {
-  return http.post(endpointUrl(endpoints.auth.refresh), async () => {
-    await delay('infinite');
-    return HttpResponse.json({});
-  });
 }
 
 export function okMe(partial: Partial<Me> = {}) {

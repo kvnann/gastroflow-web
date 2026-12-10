@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { endpointUrl, failEndpoint, okEndpoint, okRefresh, server, testMe } from '@/test/msw';
-import { renderWithProviders } from '@/test/render';
+import { location, renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
 import { AppRouter } from '@/router';
 
@@ -68,6 +68,43 @@ describe('verify email', () => {
   });
 });
 
+describe('verify email resilience', () => {
+  test('a network error can be retried and the page heading is the state text', async () => {
+    let calls = 0;
+    server.use(
+      http.post(endpointUrl(endpoints.auth.verifyEmail), () => {
+        calls += 1;
+        return calls === 1 ? HttpResponse.error() : HttpResponse.json({});
+      }),
+    );
+    const first = renderWithProviders(<AppRouter />, {
+      route: '/verify-email?token=retry-1',
+      session: 'anonymous',
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('auth:verify.failed'));
+    expect(screen.queryByText(t('auth:verify.sent'))).not.toBeInTheDocument();
+    first.unmount();
+    renderWithProviders(<AppRouter />, {
+      route: '/verify-email?token=retry-1',
+      session: 'anonymous',
+    });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: t('auth:verify.success') }),
+    ).toBeInTheDocument();
+    expect(calls).toBe(2);
+  });
+
+  test('a signed-in user can open the verification link without being bounced', async () => {
+    server.use(okEndpoint(endpoints.auth.verifyEmail));
+    renderWithProviders(<AppRouter />, {
+      route: '/verify-email?token=signed-in-1',
+      session: 'authenticated',
+    });
+    expect(await screen.findByText(t('auth:verify.success'))).toBeInTheDocument();
+    expect(location()).toBe('/verify-email?token=signed-in-1');
+  });
+});
+
 describe('forgot password', () => {
   test('always shows the neutral confirmation', async () => {
     server.use(failEndpoint(endpoints.auth.forgotPassword, 404, 'NOT_FOUND'));
@@ -90,6 +127,33 @@ describe('forgot password', () => {
 });
 
 describe('reset password', () => {
+  test('works for a signed-in user and keeps an all-digit token as a string', async () => {
+    let body: unknown;
+    server.use(
+      http.post(endpointUrl(endpoints.auth.resetPassword), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({});
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<AppRouter />, {
+      route: '/reset-password?token=123456',
+      session: 'authenticated',
+    });
+    await user.type(
+      await screen.findByLabelText(t('auth:reset.password')),
+      'a long enough password',
+    );
+    await user.type(
+      screen.getByLabelText(t('auth:reset.confirmPassword')),
+      'a long enough password',
+    );
+    await user.click(screen.getByRole('button', { name: t('auth:reset.submit') }));
+    expect(await screen.findByText(t('auth:reset.success'))).toBeInTheDocument();
+    expect(body).toEqual({ token: '123456', password: 'a long enough password' });
+    expect(location()).toBe('/reset-password?token=123456');
+  });
+
   async function fill(user: ReturnType<typeof userEvent.setup>, confirm: string) {
     await user.type(
       await screen.findByLabelText(t('auth:reset.password')),

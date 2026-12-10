@@ -8,3 +8,20 @@ export const redirectSearchSchema = z.object({
 export const tokenSearchSchema = z.object({
   token: z.string().optional().catch(undefined),
 });
+
+/**
+ * Search params are plain strings. The router default JSON-decodes values, which would turn an
+ * all-digit or `123e4` token into a number.
+ */
+export function parseSearch(search: string): Record<string, string> {
+  return Object.fromEntries(new URLSearchParams(search));
+}
+
+export function stringifySearch(search: Record<string, unknown>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(search)) {
+    if (typeof value === 'string') params.set(key, value);
+  }
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
