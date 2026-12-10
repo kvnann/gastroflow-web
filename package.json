@@ -20,6 +20,9 @@
   "prettier": "@kvnann/gastroflow-config/prettier",
   "dependencies": {
     "@hookform/resolvers": "7.0.12",
+    "@kvnann/gastroflow-contracts": "0.3.0",
+    "@kvnann/gastroflow-i18n": "0.3.0",
+    "@tanstack/react-query": "5.108.7",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "i18next": "27.2.11",
@@ -49,6 +52,7 @@
     "eslint-plugin-react-refresh": "0.5.8",
     "jsdom": "31.0.1",
     "lefthook": "2.3.2",
+    "msw": "3.0.10",
     "prettier": "3.10.2",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

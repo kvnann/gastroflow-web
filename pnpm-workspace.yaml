@@ -3,4 +3,6 @@ allowBuilds:
   lefthook: true
 minimumReleaseAgeExclude:
   - '@kvnann/gastroflow-config@0.3.0'
+  - '@kvnann/gastroflow-contracts@0.3.0'
+  - '@kvnann/gastroflow-i18n@0.3.0'
   - '@kvnann/gastroflow-ui-tokens@0.3.0'

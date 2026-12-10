@@ -1,19 +1,21 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { getConfig } from '@/config';
+import { resolveLocale } from '@kvnann/gastroflow-i18n';
+import { AppProviders } from '@/app-providers';
+import { Placeholder } from '@/placeholder';
+import { initI18n } from '@/lib/i18n';
 import 'virtual:gf-tokens.css';
 import './styles/global.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root not found');
 
-const { apiUrl } = getConfig();
+await initI18n(resolveLocale(navigator.language));
 
 createRoot(root).render(
   <StrictMode>
-    <main className="p-5">
-      <h1 className="text-xl font-semibold">Gastroflow</h1>
-      <p className="text-muted-foreground text-sm">{apiUrl}</p>
-    </main>
+    <AppProviders>
+      <Placeholder />
+    </AppProviders>
   </StrictMode>,
 );
