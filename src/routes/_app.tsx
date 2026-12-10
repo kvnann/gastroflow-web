@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FullPageSpinner } from '@/features/auth/full-page-spinner';
+import { AppShell } from '@/features/shell/app-shell';
 import { useSession } from '@/features/session/use-session';
 import { sessionEvents } from '@/lib/session-events';
 
@@ -45,5 +46,9 @@ function AppLayout() {
   }, [status, signedOut, router]);
 
   if (status !== 'authenticated') return <FullPageSpinner />;
-  return <Outlet />;
+  return (
+    <AppShell>
+      <Outlet />
+    </AppShell>
+  );
 }

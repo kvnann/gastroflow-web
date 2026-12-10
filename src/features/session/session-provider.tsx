@@ -1,4 +1,4 @@
-import { endpoints, type TokenResponse } from '@kvnann/gastroflow-contracts';
+import { endpoints, type Me, type TokenResponse } from '@kvnann/gastroflow-contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, tokenStore } from '@/lib/api';
@@ -93,9 +93,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const applyMe = useCallback((me: Me): void => {
+    setState((current) =>
+      current.status === 'authenticated' && current.me.id === me.id
+        ? { status: 'authenticated', me }
+        : current,
+    );
+  }, []);
+
   const value = useMemo<SessionValue>(
-    () => ({ ...state, signIn, signOut, refreshMe }),
-    [state, signIn, signOut, refreshMe],
+    () => ({ ...state, signIn, signOut, refreshMe, applyMe }),
+    [state, signIn, signOut, refreshMe, applyMe],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

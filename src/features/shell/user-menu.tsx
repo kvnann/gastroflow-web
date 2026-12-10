@@ -1,0 +1,67 @@
+import type { Locale } from '@kvnann/gastroflow-contracts';
+import { Link } from '@tanstack/react-router';
+import { ChevronDownIcon, LogOutIcon, UserIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useChangeLocale } from '@/features/account/use-change-locale';
+import { useSession } from '@/features/session/use-session';
+
+const locales: Locale[] = ['de', 'en'];
+
+export function UserMenu() {
+  const { t, i18n } = useTranslation();
+  const session = useSession();
+  const { changeLocale, isPending } = useChangeLocale();
+  if (session.status !== 'authenticated') return null;
+  const { firstName, lastName } = session.me;
+  const current = locales.find((locale) => locale === i18n.language) ?? 'de';
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" aria-label={t('nav:userMenu')}>
+          <UserIcon aria-hidden />
+          <span className="max-w-40 truncate">{`${firstName} ${lastName}`}</span>
+          <ChevronDownIcon aria-hidden />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-48">
+        <DropdownMenuLabel>{t('common:language')}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={current}
+          onValueChange={(value) => {
+            const next = locales.find((locale) => locale === value);
+            if (next && next !== current && !isPending) changeLocale(next);
+          }}
+        >
+          {locales.map((locale) => (
+            <DropdownMenuRadioItem key={locale} value={locale}>
+              {t(`common:languages.${locale}`)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/account">{t('nav:account')}</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => {
+            void session.signOut();
+          }}
+        >
+          <LogOutIcon aria-hidden />
+          {t('nav:logout')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
