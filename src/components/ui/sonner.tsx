@@ -8,13 +8,17 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react';
 import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const { t } = useTranslation('app');
   return (
     <Sonner
       theme="light"
       className="toaster group"
+      // The built-in label is English and appends the raw hotkey name ("alt+T").
+      customAriaLabel={t('notifications')}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -24,10 +28,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }}
       style={
         {
-          '--normal-bg': 'var(--popover)',
-          '--normal-text': 'var(--popover-foreground)',
-          '--normal-border': 'var(--border)',
-          '--border-radius': 'var(--radius-lg)',
+          '--normal-bg': 'var(--gf-color-bg)',
+          '--normal-text': 'var(--gf-color-text)',
+          '--normal-border': 'var(--gf-color-border)',
+          '--border-radius': 'var(--gf-radius-lg)',
         } as CSSProperties
       }
       {...props}
