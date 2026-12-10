@@ -79,9 +79,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     queryClient.clear();
   }, [queryClient]);
 
+  const refreshMe = useCallback(async (): Promise<void> => {
+    const mine = epoch.current;
+    try {
+      const me = await api.call(endpoints.me.get);
+      if (epoch.current === mine) {
+        setState((current) =>
+          current.status === 'authenticated' ? { status: 'authenticated', me } : current,
+        );
+      }
+    } catch {
+      // The stale profile stays; the next successful request refreshes it.
+    }
+  }, []);
+
   const value = useMemo<SessionValue>(
-    () => ({ ...state, signIn, signOut }),
-    [state, signIn, signOut],
+    () => ({ ...state, signIn, signOut, refreshMe }),
+    [state, signIn, signOut, refreshMe],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

@@ -1,5 +1,5 @@
 import { endpoints, type EndpointDef, type Me } from '@kvnann/gastroflow-contracts';
-import { delay, http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse, type JsonBodyType } from 'msw';
 import { setupServer } from 'msw/node';
 
 const testApiUrl = 'http://api.test';
@@ -50,3 +50,22 @@ export function okMe(partial: Partial<Me> = {}) {
     HttpResponse.json({ ...testMe, ...partial }),
   );
 }
+
+/** Answers an endpoint with an API error body. */
+export function failEndpoint(endpoint: EndpointDef, status: number, code: string) {
+  const method = endpoint.method.toLowerCase() as 'get' | 'post' | 'patch' | 'put' | 'delete';
+  return http[method](endpointUrl(endpoint), () =>
+    HttpResponse.json({ code, message: code }, { status }),
+  );
+}
+
+/** Answers an endpoint with a successful JSON body. */
+export function okEndpoint(endpoint: EndpointDef, body: JsonBodyType = {}) {
+  const method = endpoint.method.toLowerCase() as 'get' | 'post' | 'patch' | 'put' | 'delete';
+  return http[method](endpointUrl(endpoint), () => HttpResponse.json(body));
+}
+
+export const testTokens = {
+  accessToken: 'test-access-token',
+  accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+};

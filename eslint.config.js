@@ -9,12 +9,18 @@ export default [
       'dist/**',
       'node_modules/**',
       'coverage/**',
+      'src/routeTree.gen.ts',
       'playwright-report/**',
       'test-results/**',
     ],
   },
   ...createEslintConfig({ tsconfigRootDir: import.meta.dirname, react: true }),
   reactRefresh.configs.vite,
+  {
+    // Route modules export the `Route` object next to their page component by design.
+    files: ['src/routes/**/*.tsx', 'src/router.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
   {
     // shadcn components export variant helpers next to the components by design.
     files: ['src/components/ui/**/*.tsx'],

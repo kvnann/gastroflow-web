@@ -5,8 +5,10 @@ export type SessionState =
   { status: 'loading' } | { status: 'anonymous' } | { status: 'authenticated'; me: Me };
 
 export type SessionValue = SessionState & {
-  signIn(tokens: TokenResponse): Promise<void>;
-  signOut(): Promise<void>;
+  signIn: (tokens: TokenResponse) => Promise<void>;
+  signOut: () => Promise<void>;
+  /** Reloads the profile of the signed-in user; a no-op when anonymous. */
+  refreshMe: () => Promise<void>;
 };
 
 export const SessionContext = createContext<SessionValue | null>(null);

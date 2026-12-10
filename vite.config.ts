@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { toCssVariables } from '@kvnann/gastroflow-ui-tokens';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import { defineConfig, type Plugin } from 'vite';
 
 const TOKENS_ID = 'virtual:gf-tokens.css';
@@ -18,8 +19,16 @@ function gfTokens(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [gfTokens(), react(), tailwindcss()],
+  plugins: [
+    gfTokens(),
+    // Route modules stay in the main bundle: the app is small and tests need synchronous routes.
+    tanstackRouter({ target: 'react', autoCodeSplitting: false }),
+    react(),
+    tailwindcss(),
+  ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  // The SPA ships as one bundle (about 190 kB gzipped); the default 500 kB warning is not actionable yet.
+  build: { chunkSizeWarningLimit: 700 },
   server: { host: 'localhost', port: 5173, strictPort: true },
   preview: { host: 'localhost', port: 5173, strictPort: true },
 });

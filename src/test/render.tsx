@@ -1,8 +1,10 @@
 import type { Me } from '@kvnann/gastroflow-contracts';
 import { QueryClient } from '@tanstack/react-query';
+import { createMemoryHistory } from '@tanstack/react-router';
 import { render, type RenderResult } from '@testing-library/react';
-import { StrictMode, type ReactElement } from 'react';
+import { cloneElement, StrictMode, type ReactElement } from 'react';
 import { AppProviders } from '@/app-providers';
+import { createAppRouter, type AppRouterInstance } from '@/router';
 import { failRefresh, okMe, okRefresh, pendingRefresh, server } from './msw';
 
 export type SessionPreset = 'loading' | 'anonymous' | 'authenticated' | Partial<Me>;
@@ -11,6 +13,16 @@ export interface RenderOptions {
   /** Preset API behaviour for session restore; omit to register handlers in the test itself. */
   session?: SessionPreset;
   strict?: boolean;
+  /** Initial URL in a memory history; `ui` must then be `<AppRouter />`. */
+  route?: string;
+}
+
+let currentRouter: AppRouterInstance | undefined;
+
+/** Path, search and hash of the router rendered by the last `renderWithProviders({ route })`. */
+export function location(): string {
+  if (!currentRouter) throw new Error('No router rendered; pass `route` to renderWithProviders');
+  return currentRouter.state.location.href;
 }
 
 function presetHandlers(session: SessionPreset) {
@@ -29,6 +41,15 @@ export function renderWithProviders(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  const tree = <AppProviders queryClient={queryClient}>{ui}</AppProviders>;
+  let content = ui;
+  if (options.route !== undefined) {
+    currentRouter = createAppRouter({
+      history: createMemoryHistory({ initialEntries: [options.route] }),
+    });
+    content = cloneElement(ui as ReactElement<{ router?: AppRouterInstance }>, {
+      router: currentRouter,
+    });
+  }
+  const tree = <AppProviders queryClient={queryClient}>{content}</AppProviders>;
   return { ...render(options.strict ? <StrictMode>{tree}</StrictMode> : tree), queryClient };
 }

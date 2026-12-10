@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { toast } from 'sonner';
 import { tokenStore } from '@/lib/api';
 import { i18n, initI18n } from '@/lib/i18n';
 import { server } from './msw';
@@ -13,6 +14,8 @@ beforeAll(() => {
 
 afterEach(async () => {
   cleanup();
+  // Toasts live in a module-level store and would otherwise leak into the next test.
+  toast.dismiss();
   server.resetHandlers();
   await tokenStore.clear();
   await i18n.changeLanguage('de');
@@ -34,3 +37,6 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: vi.fn(),
   }),
 });
+
+// The router scrolls to the top on navigation; jsdom only logs "not implemented" for it.
+window.scrollTo = vi.fn();
