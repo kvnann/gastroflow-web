@@ -73,15 +73,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async (): Promise<void> => {
     epoch.current += 1;
+    // Anonymous first, so a profile response landing during the logout request cannot apply.
+    latest.current = { status: 'anonymous', reason: 'signedOut' };
+    setState(latest.current);
+    queryClient.clear();
     try {
       await api.call(endpoints.auth.logout, { body: {} });
     } catch {
       // The local session ends even when the server cannot be reached.
     }
     await tokenStore.clear();
-    // Observers see anonymous before the cache is emptied, so nothing refetches without a token.
-    setState({ status: 'anonymous', reason: 'signedOut' });
-    queryClient.clear();
   }, [queryClient]);
 
   const refreshMe = useCallback(async (): Promise<void> => {

@@ -1,7 +1,7 @@
 import { endpoints } from '@kvnann/gastroflow-contracts';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { act } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { i18n } from '@/lib/i18n';
@@ -274,5 +274,39 @@ describe('SessionProvider', () => {
     await userEvent.click(screen.getByRole('button', { name: 'in' }));
     await screen.findByText('authenticated:Noah');
     expect(queryClient.getQueryData(['cached'])).toBeUndefined();
+  });
+
+  test('a profile response landing while the logout request is pending is not applied', async () => {
+    const user = userEvent.setup();
+    server.use(
+      okRefresh(),
+      okMe(),
+      http.post(endpointUrl(endpoints.auth.logout), async () => {
+        await delay(150);
+        return HttpResponse.json({});
+      }),
+    );
+    function PatchProbe() {
+      const session = useSession();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            if (session.status === 'authenticated') {
+              void session.signOut();
+              const applied = session.applyMe({ ...session.me, locale: 'en' });
+              if (applied) void i18n.changeLanguage('en');
+            }
+          }}
+        >
+          race
+        </button>
+      );
+    }
+    renderWithProviders(<PatchProbe />);
+    await i18n.changeLanguage('de');
+    await user.click(await screen.findByRole('button', { name: 'race' }));
+    await delay(50);
+    expect(i18n.language).toBe('de');
   });
 });
