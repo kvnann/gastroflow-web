@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
+import { logoutSettled } from '@/lib/pending-logout';
 import { errorMessage } from './auth-errors';
 import { TextField } from './text-field';
 import { useAuthForm } from './use-auth-form';
@@ -24,6 +25,7 @@ export function RegisterForm() {
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);
     try {
+      await logoutSettled();
       const tokens = await api.call(endpoints.auth.register, {
         body: { ...values, locale: resolveLocale(i18n.language) },
       });

@@ -309,4 +309,42 @@ describe('SessionProvider', () => {
     await delay(50);
     expect(i18n.language).toBe('de');
   });
+
+  test('a sign-in during a pending logout ends authenticated with the new token', async () => {
+    const user = userEvent.setup();
+    server.use(
+      okRefresh(),
+      okMe({ firstName: 'Newer' }),
+      http.post(endpointUrl(endpoints.auth.logout), async () => {
+        await delay(100);
+        return HttpResponse.json({});
+      }),
+    );
+    function RelogProbe() {
+      const session = useSession();
+      return (
+        <>
+          <p>{session.status === 'authenticated' ? session.me.firstName : session.status}</p>
+          <button
+            type="button"
+            onClick={() => {
+              void session.signOut();
+              void session.signIn({
+                accessToken: 'new-token',
+                accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+              });
+            }}
+          >
+            relogin
+          </button>
+        </>
+      );
+    }
+    renderWithProviders(<RelogProbe />);
+    await user.click(await screen.findByRole('button', { name: 'relogin' }));
+    expect(await screen.findByText('Newer')).toBeInTheDocument();
+    await delay(200);
+    expect(screen.getByText('Newer')).toBeInTheDocument();
+    expect(tokenStore.getAccessToken()).toBe('new-token');
+  });
 });

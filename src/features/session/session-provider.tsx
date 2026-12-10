@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, tokenStore } from '@/lib/api';
 import { i18n } from '@/lib/i18n';
+import { logoutSettled, trackLogout } from '@/lib/pending-logout';
 import { sessionEvents } from '@/lib/session-events';
 import { SessionContext, type SessionState, type SessionValue } from './use-session';
 
@@ -54,6 +55,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (tokens: TokenResponse): Promise<void> => {
+      // A logout response still on its way would clear the refresh cookie these tokens came with.
+      await logoutSettled();
       epoch.current += 1;
       const mine = epoch.current;
       // Data cached for the previous identity must not be visible to the new one.
@@ -73,16 +76,20 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async (): Promise<void> => {
     epoch.current += 1;
+    const mine = epoch.current;
     // Anonymous first, so a profile response landing during the logout request cannot apply.
     latest.current = { status: 'anonymous', reason: 'signedOut' };
     setState(latest.current);
     queryClient.clear();
+    const request = api.call(endpoints.auth.logout, { body: {} }).then(() => undefined);
+    trackLogout(request);
     try {
-      await api.call(endpoints.auth.logout, { body: {} });
+      await request;
     } catch {
       // The local session ends even when the server cannot be reached.
     }
-    await tokenStore.clear();
+    // A sign-in that started meanwhile owns the token store now.
+    if (epoch.current === mine) await tokenStore.clear();
   }, [queryClient]);
 
   const refreshMe = useCallback(async (): Promise<void> => {

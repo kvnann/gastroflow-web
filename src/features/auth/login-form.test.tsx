@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { endpointUrl, failEndpoint, okMe, server, testTokens } from '@/test/msw';
 import { location, renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
+import { trackLogout } from '@/lib/pending-logout';
 import { AppRouter } from '@/router';
 
 async function renderLogin(route = '/login') {
@@ -142,6 +143,30 @@ describe('login form', () => {
     renderWithProviders(<AppRouter />, { route: '/login?redirect=%2Fx', session: 'authenticated' });
     await waitFor(() => {
       expect(location()).toBe('/x');
+    });
+  });
+
+  test('waits for a pending logout before sending the login request', async () => {
+    const order: string[] = [];
+    server.use(
+      http.post(endpointUrl(endpoints.auth.login), () => {
+        order.push('login');
+        return HttpResponse.json(testTokens);
+      }),
+      okMe(),
+    );
+    const user = await renderLogin();
+    trackLogout(
+      new Promise<void>((resolve) => {
+        setTimeout(() => {
+          order.push('logout-end');
+          resolve();
+        }, 100);
+      }),
+    );
+    await submitCredentials(user);
+    await waitFor(() => {
+      expect(order).toEqual(['logout-end', 'login']);
     });
   });
 });
