@@ -1,0 +1,9 @@
+{
+  "extends": "@kvnann/gastroflow-config/tsconfig/react.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "*.ts", "*.js"]
+}
