@@ -101,7 +101,32 @@ describe('verify email resilience', () => {
       session: 'authenticated',
     });
     expect(await screen.findByText(t('auth:verify.success'))).toBeInTheDocument();
-    expect(location()).toBe('/verify-email?token=signed-in-1');
+    expect(location()).toBe('/verify-email');
+  });
+
+  test('removes the token from the address bar and still verifies it', async () => {
+    let body: unknown;
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.post(endpointUrl(endpoints.auth.verifyEmail), async ({ request }) => {
+        body = await request.json();
+        await gate;
+        return HttpResponse.json({});
+      }),
+    );
+    renderWithProviders(<AppRouter />, {
+      route: '/verify-email?token=hidden-1',
+      session: 'anonymous',
+    });
+    await waitFor(() => {
+      expect(location()).toBe('/verify-email');
+    });
+    release();
+    expect(await screen.findByText(t('auth:verify.success'))).toBeInTheDocument();
+    expect(body).toEqual({ token: 'hidden-1' });
   });
 });
 
@@ -151,7 +176,19 @@ describe('reset password', () => {
     await user.click(screen.getByRole('button', { name: t('auth:reset.submit') }));
     expect(await screen.findByText(t('auth:reset.success'))).toBeInTheDocument();
     expect(body).toEqual({ token: '123456', password: 'a long enough password' });
-    expect(location()).toBe('/reset-password?token=123456');
+    expect(location()).toBe('/reset-password');
+  });
+
+  test('removes the token from the address bar before the form is submitted', async () => {
+    renderWithProviders(<AppRouter />, {
+      route: '/reset-password?token=abc',
+      session: 'anonymous',
+    });
+    await screen.findByLabelText(t('auth:reset.password'));
+    await waitFor(() => {
+      expect(location()).toBe('/reset-password');
+    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   async function fill(user: ReturnType<typeof userEvent.setup>, confirm: string) {
