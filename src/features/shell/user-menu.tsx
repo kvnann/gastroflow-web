@@ -28,9 +28,10 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" aria-label={t('nav:userMenu')}>
+        <Button variant="ghost">
           <UserIcon aria-hidden />
           <span className="max-w-40 truncate">{`${firstName} ${lastName}`}</span>
+          <span className="sr-only">{t('nav:userMenu')}</span>
           <ChevronDownIcon aria-hidden />
         </Button>
       </DropdownMenuTrigger>

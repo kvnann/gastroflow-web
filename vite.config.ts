@@ -31,8 +31,34 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  // The SPA ships as one bundle (about 190 kB gzipped); the default 500 kB warning is not actionable yet.
-  build: { chunkSizeWarningLimit: 800 },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Vendor split keeps every chunk under the default size warning without lazy routes.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 40,
+            },
+            { name: 'tanstack', test: /node_modules[\\/]@tanstack/, priority: 30 },
+            {
+              name: 'ui',
+              test: /node_modules[\\/](radix-ui|@radix-ui|lucide-react|sonner)/,
+              priority: 20,
+            },
+            {
+              name: 'i18n',
+              test: /node_modules[\\/](i18next|react-i18next|@kvnann)/,
+              priority: 10,
+            },
+            { name: 'vendor', test: /node_modules/, priority: 1 },
+          ],
+        },
+      },
+    },
+  },
   server: { host: 'localhost', port: 5173, strictPort: true },
   preview: { host: 'localhost', port: 5173, strictPort: true },
 });

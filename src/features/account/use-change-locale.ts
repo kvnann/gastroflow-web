@@ -14,8 +14,8 @@ export function useChangeLocale(): { changeLocale: (locale: Locale) => void; isP
   const mutation = useMutation({
     mutationFn: (locale: Locale) => api.call(endpoints.me.update, { body: { locale } }),
     onSuccess: async (me) => {
-      await i18n.changeLanguage(me.locale);
-      applyMe(me);
+      // The response belongs to whoever sent it; after a sign-out or identity change it is dropped.
+      if (applyMe(me)) await i18n.changeLanguage(me.locale);
     },
     onError: (error) => {
       toast.error(errorMessage(t, error));

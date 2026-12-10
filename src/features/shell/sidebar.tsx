@@ -16,7 +16,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
   return (
     <aside
       className={cn(
-        'flex shrink-0 flex-col justify-between border-r bg-background p-2 transition-[width] duration-150 motion-reduce:transition-none',
+        'sticky top-14 flex h-[calc(100svh-3.5rem)] shrink-0 flex-col justify-between border-r bg-background p-2 transition-[width] duration-150 motion-reduce:transition-none',
         collapsed ? 'w-16' : 'w-60',
       )}
     >

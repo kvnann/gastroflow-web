@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -11,7 +11,9 @@ import { useSidebarState } from './use-sidebar-state';
 function isTextEntry(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+    (target.isContentEditable ||
+      target.getAttribute('role') === 'textbox' ||
+      ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
   );
 }
 
@@ -22,6 +24,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const isMobile = useIsMobile();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const menuButton = useRef<HTMLButtonElement>(null);
+
   const openDrawer = () => {
     setDrawerOpen(true);
   };
@@ -29,9 +33,17 @@ export function AppShell({ children }: { children?: ReactNode }) {
     setDrawerOpen(false);
   };
 
+  // Shrinking the window again must not bring back a drawer left open on desktop.
+  const [wasMobile, setWasMobile] = useState(isMobile);
+  if (wasMobile !== isMobile) {
+    setWasMobile(isMobile);
+    if (!isMobile) setDrawerOpen(false);
+  }
+
   useEffect(() => {
     if (isMobile) return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.shiftKey || event.altKey) return;
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'b') return;
       // Ctrl+B is text formatting in editable fields.
       if (isTextEntry(event.target)) return;
@@ -47,11 +59,18 @@ export function AppShell({ children }: { children?: ReactNode }) {
   return (
     <TooltipProvider>
       <div className="flex min-h-svh flex-col">
-        <Topbar {...(isMobile ? { onOpenMenu: openDrawer } : {})} />
+        <Topbar {...(isMobile ? { onOpenMenu: openDrawer, menuButtonRef: menuButton } : {})} />
         <div className="flex flex-1">
           {isMobile ? (
             <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-              <SheetContent side="left">
+              <SheetContent
+                side="left"
+                onCloseAutoFocus={(event) => {
+                  // No SheetTrigger exists, so Radix would drop focus on <body>.
+                  event.preventDefault();
+                  menuButton.current?.focus();
+                }}
+              >
                 <SheetTitle className="sr-only">{t('main')}</SheetTitle>
                 <SheetDescription className="sr-only">{t('main')}</SheetDescription>
                 <nav aria-label={t('main')} data-collapsed="false" className="p-2 pt-12">

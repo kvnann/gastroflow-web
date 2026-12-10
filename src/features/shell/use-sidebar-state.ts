@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'gf.sidebar.collapsed';
 
@@ -13,15 +13,15 @@ function read(): boolean {
 /** Collapsed flag of the sidebar, persisted as the only UI preference kept in localStorage. */
 export function useSidebarState(): { collapsed: boolean; toggle: () => void } {
   const [collapsed, setCollapsed] = useState(read);
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, String(collapsed));
+    } catch {
+      // Private mode or a full quota: the preference just does not persist.
+    }
+  }, [collapsed]);
   const toggle = useCallback(() => {
-    setCollapsed((current) => {
-      try {
-        localStorage.setItem(STORAGE_KEY, String(!current));
-      } catch {
-        // Private mode or a full quota: the preference just does not persist.
-      }
-      return !current;
-    });
+    setCollapsed((current) => !current);
   }, []);
   return { collapsed, toggle };
 }

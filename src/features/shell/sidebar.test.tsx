@@ -1,19 +1,28 @@
 import { endpoints } from '@kvnann/gastroflow-contracts';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
+import type { ReactNode } from 'react';
 import { describe, expect, test } from 'vitest';
+import { i18n } from '@/lib/i18n';
 import { AppRouter } from '@/router';
+import { useSession } from '@/features/session/use-session';
 import { endpointUrl, failEndpoint, okEndpoint, server, testMe } from '@/test/msw';
 import { location, renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
 import { setViewport } from '@/test/viewport';
 
+// The visible user name is part of the accessible name (WCAG 2.5.3).
+const userMenuName = () => new RegExp(t('nav:userMenu'));
 const nav = () => screen.getByRole('navigation', { name: t('nav:main') });
 
-async function renderShell(route = '/dashboard') {
-  const view = renderWithProviders(<AppRouter />, { route, session: 'authenticated' });
-  await screen.findByRole('button', { name: t('nav:userMenu') });
+async function renderShell(route = '/dashboard', alongside?: ReactNode) {
+  const view = renderWithProviders(<AppRouter />, {
+    route,
+    session: 'authenticated',
+    ...(alongside ? { alongside } : {}),
+  });
+  await screen.findByRole('button', { name: userMenuName() });
   return view;
 }
 
@@ -89,11 +98,138 @@ describe('sidebar', () => {
   });
 });
 
+describe('drawer focus and keys', () => {
+  test('Escape returns focus to the hamburger', async () => {
+    setViewport(600);
+    const user = userEvent.setup();
+    await renderShell();
+    const hamburger = screen.getByRole('button', { name: t('nav:openMenu') });
+    await user.click(hamburger);
+    await screen.findByRole('dialog');
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(hamburger).toHaveFocus();
+  });
+
+  test('closing by navigation does not drop focus on the body', async () => {
+    setViewport(600);
+    const user = userEvent.setup();
+    await renderShell();
+    await user.click(screen.getByRole('button', { name: t('nav:openMenu') }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('link', { name: t('nav:dashboard') }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(document.body).not.toHaveFocus();
+  });
+
+  test('growing to desktop closes the drawer so it does not return on shrink', async () => {
+    setViewport(600);
+    const user = userEvent.setup();
+    await renderShell();
+    await user.click(screen.getByRole('button', { name: t('nav:openMenu') }));
+    await screen.findByRole('dialog');
+    act(() => {
+      setViewport(1200);
+    });
+    await screen.findByRole('navigation', { name: t('nav:main') });
+    act(() => {
+      setViewport(600);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  test.each([['{Control>}{Shift>}b{/Shift}{/Control}'], ['{Control>}{Alt>}b{/Alt}{/Control}']])(
+    'modified shortcut %s does not toggle',
+    async (keys) => {
+      const user = userEvent.setup();
+      await renderShell();
+      await user.keyboard(keys);
+      expect(nav()).toHaveAttribute('data-collapsed', 'false');
+    },
+  );
+
+  test('a textbox role is treated like an input', async () => {
+    const user = userEvent.setup();
+    await renderShell();
+    const box = document.createElement('div');
+    box.setAttribute('role', 'textbox');
+    box.tabIndex = 0;
+    document.body.append(box);
+    box.focus();
+    await user.keyboard('{Control>}b{/Control}');
+    expect(nav()).toHaveAttribute('data-collapsed', 'false');
+    box.remove();
+  });
+});
+
+describe('profile updates racing the session', () => {
+  function Probe() {
+    const { signOut, refreshMe, applyMe } = useSession();
+    return (
+      <>
+        <button type="button" onClick={() => void signOut()}>
+          probe-sign-out
+        </button>
+        <button type="button" onClick={() => void refreshMe()}>
+          probe-refresh
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            applyMe({ ...testMe, firstName: 'Newer' });
+          }}
+        >
+          probe-apply
+        </button>
+      </>
+    );
+  }
+
+  test('signing out while the language PATCH is in flight keeps the language', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.patch(endpointUrl(endpoints.me.update), async () => {
+        await delay(100);
+        return HttpResponse.json({ ...testMe, locale: 'en' });
+      }),
+      okEndpoint(endpoints.auth.logout),
+    );
+    await renderShell('/dashboard', <Probe />);
+    await user.click(screen.getByRole('button', { name: userMenuName() }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Englisch' }));
+    await user.click(screen.getByRole('button', { name: 'probe-sign-out' }));
+    await waitFor(() => {
+      expect(location()).toBe('/login');
+    });
+    await delay(200);
+    expect(i18n.language).toBe('de');
+  });
+
+  test('a profile request started earlier does not overwrite a newer applied profile', async () => {
+    const user = userEvent.setup();
+    await renderShell('/dashboard', <Probe />);
+    server.use(
+      http.get(endpointUrl(endpoints.me.get), async () => {
+        await delay(100);
+        return HttpResponse.json({ ...testMe, firstName: 'Older' });
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'probe-refresh' }));
+    await user.click(screen.getByRole('button', { name: 'probe-apply' }));
+    await delay(250);
+    expect(screen.getByRole('button', { name: userMenuName() })).toHaveTextContent('Newer');
+  });
+});
+
 describe('user menu', () => {
   test('shows the name and links to account settings', async () => {
     const user = userEvent.setup();
     await renderShell();
-    const trigger = screen.getByRole('button', { name: t('nav:userMenu') });
+    const trigger = screen.getByRole('button', { name: userMenuName() });
     expect(trigger).toHaveTextContent(testMe.firstName);
     await user.click(trigger);
     await user.click(await screen.findByRole('menuitem', { name: t('nav:account') }));
@@ -113,7 +249,7 @@ describe('user menu', () => {
       }),
     );
     await renderShell();
-    await user.click(screen.getByRole('button', { name: t('nav:userMenu') }));
+    await user.click(screen.getByRole('button', { name: userMenuName() }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'Englisch' }));
     await waitFor(() => {
       expect(nav()).toHaveAccessibleName('Main navigation');
@@ -125,7 +261,7 @@ describe('user menu', () => {
     const user = userEvent.setup();
     server.use(failEndpoint(endpoints.me.update, 500, 'INTERNAL'));
     await renderShell();
-    await user.click(screen.getByRole('button', { name: t('nav:userMenu') }));
+    await user.click(screen.getByRole('button', { name: userMenuName() }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'Englisch' }));
     expect(await screen.findByText(t('errors:INTERNAL'))).toBeInTheDocument();
     expect(nav()).toHaveAccessibleName(t('nav:main'));
@@ -135,7 +271,7 @@ describe('user menu', () => {
     const user = userEvent.setup();
     server.use(okEndpoint(endpoints.auth.logout));
     await renderShell();
-    await user.click(screen.getByRole('button', { name: t('nav:userMenu') }));
+    await user.click(screen.getByRole('button', { name: userMenuName() }));
     await user.click(await screen.findByRole('menuitem', { name: t('nav:logout') }));
     await waitFor(() => {
       expect(location()).toBe('/login');

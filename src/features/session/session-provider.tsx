@@ -12,6 +12,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ status: 'loading' });
   // Bumped on every state transition so a continuation started earlier cannot overwrite it.
   const epoch = useRef(0);
+  // Mirrors `state` so callbacks can judge the identity synchronously.
+  const latest = useRef<SessionState>(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,12 +98,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const applyMe = useCallback((me: Me): void => {
-    setState((current) =>
-      current.status === 'authenticated' && current.me.id === me.id
-        ? { status: 'authenticated', me }
-        : current,
-    );
+  const applyMe = useCallback((me: Me): boolean => {
+    const current = latest.current;
+    if (current.status !== 'authenticated' || current.me.id !== me.id) return false;
+    // Newer than any profile request still in flight, so those must not overwrite it.
+    epoch.current += 1;
+    latest.current = { status: 'authenticated', me };
+    setState(latest.current);
+    return true;
   }, []);
 
   const value = useMemo<SessionValue>(

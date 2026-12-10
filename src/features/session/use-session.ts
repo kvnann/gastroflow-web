@@ -14,8 +14,8 @@ export type SessionValue = SessionState & {
   signOut: () => Promise<void>;
   /** Reloads the profile of the signed-in user; a no-op when anonymous. */
   refreshMe: () => Promise<void>;
-  /** Replaces the signed-in profile with a fresh server copy, e.g. a PATCH response; ignored when the identity differs. */
-  applyMe: (me: Me) => void;
+  /** Replaces the signed-in profile with a fresh server copy, e.g. a PATCH response; returns false and does nothing when the signed-in identity differs. */
+  applyMe: (me: Me) => boolean;
 };
 
 export const SessionContext = createContext<SessionValue | null>(null);
