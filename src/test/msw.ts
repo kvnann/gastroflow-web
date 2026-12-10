@@ -2,7 +2,7 @@ import { endpoints, type EndpointDef, type Me } from '@kvnann/gastroflow-contrac
 import { delay, http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 
-export const testApiUrl = 'http://api.test';
+const testApiUrl = 'http://api.test';
 
 /** Absolute URL of an endpoint on the test API. */
 export function endpointUrl(endpoint: EndpointDef): string {
@@ -48,12 +48,5 @@ export function pendingRefresh() {
 export function okMe(partial: Partial<Me> = {}) {
   return http.get(endpointUrl(endpoints.me.get), () =>
     HttpResponse.json({ ...testMe, ...partial }),
-  );
-}
-
-export function okLogout() {
-  return http.post(
-    endpointUrl(endpoints.auth.logout),
-    () => new HttpResponse(null, { status: 204 }),
   );
 }

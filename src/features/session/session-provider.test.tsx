@@ -2,10 +2,12 @@ import { endpoints } from '@kvnann/gastroflow-contracts';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { act } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { i18n } from '@/lib/i18n';
 import { sessionEvents } from '@/lib/session-events';
-import { endpointUrl, failRefresh, okMe, okRefresh, server, testApiUrl, testMe } from '@/test/msw';
+import { endpointUrl, failRefresh, okMe, okRefresh, server, testMe } from '@/test/msw';
+import { tokenStore } from '@/lib/api';
 import { renderWithProviders } from '@/test/render';
 import { useSession } from './use-session';
 
@@ -51,9 +53,46 @@ describe('SessionProvider', () => {
     expect(await screen.findByText('anonymous')).toBeInTheDocument();
   });
 
-  test('stays loading until the refresh settles', () => {
-    renderWithProviders(<Probe />, { session: 'loading' });
+  test('stays loading while the refresh is pending', async () => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), async () => {
+        await gate;
+        return HttpResponse.json({ code: 'UNAUTHENTICATED', message: 'no' }, { status: 401 });
+      }),
+    );
+    renderWithProviders(<Probe />);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
     expect(screen.getByText('loading')).toBeInTheDocument();
+    release();
+    expect(await screen.findByText('anonymous')).toBeInTheDocument();
+  });
+
+  test('a 500 while restoring ends up anonymous', async () => {
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), () =>
+        HttpResponse.json({ code: 'INTERNAL', message: 'boom' }, { status: 500 }),
+      ),
+    );
+    renderWithProviders(<Probe />);
+    expect(await screen.findByText('anonymous')).toBeInTheDocument();
+  });
+
+  test('a failing me request after refresh clears the token', async () => {
+    server.use(
+      okRefresh(),
+      http.get(endpointUrl(endpoints.me.get), () =>
+        HttpResponse.json({ code: 'INTERNAL', message: 'boom' }, { status: 500 }),
+      ),
+    );
+    renderWithProviders(<Probe />);
+    expect(await screen.findByText('anonymous')).toBeInTheDocument();
+    expect(tokenStore.getAccessToken()).toBeNull();
   });
 
   test('a server failure while restoring ends up anonymous', async () => {
@@ -142,7 +181,7 @@ describe('SessionProvider', () => {
     const language = vi.fn();
     server.use(
       okRefresh(),
-      http.get(`${testApiUrl}/v1/me`, ({ request }) => {
+      http.get(endpointUrl(endpoints.me.get), ({ request }) => {
         language(request.headers.get('accept-language'));
         return HttpResponse.json({ ...testMe, locale: 'de' });
       }),
@@ -151,5 +190,89 @@ describe('SessionProvider', () => {
     renderWithProviders(<Probe />);
     await screen.findByText('authenticated:Mia');
     expect(language).toHaveBeenCalledWith('en');
+  });
+
+  describe('state transitions during a pending restore', () => {
+    function gatedRestore() {
+      let release = (): void => undefined;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      server.use(
+        http.post(endpointUrl(endpoints.auth.refresh), async () => {
+          await gate;
+          return HttpResponse.json({
+            accessToken: 'restored-token',
+            accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+          });
+        }),
+        http.get(endpointUrl(endpoints.me.get), ({ request }) =>
+          HttpResponse.json({
+            ...testMe,
+            firstName:
+              request.headers.get('authorization') === 'Bearer signed-in-token' ? 'Noah' : 'Mia',
+          }),
+        ),
+        http.post(
+          endpointUrl(endpoints.auth.logout),
+          () => new HttpResponse(null, { status: 204 }),
+        ),
+      );
+      return async () => {
+        release();
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        });
+      };
+    }
+
+    test('signOut keeps the session anonymous', async () => {
+      const finish = gatedRestore();
+      renderWithProviders(<Probe />);
+      await userEvent.click(screen.getByRole('button', { name: 'out' }));
+      expect(await screen.findByText('anonymous')).toBeInTheDocument();
+      await finish();
+      expect(screen.getByText('anonymous')).toBeInTheDocument();
+    });
+
+    test('an expiry keeps the session anonymous', async () => {
+      const finish = gatedRestore();
+      renderWithProviders(<Probe />);
+      act(() => {
+        sessionEvents.emit('expired');
+      });
+      expect(await screen.findByText('anonymous')).toBeInTheDocument();
+      await finish();
+      expect(screen.getByText('anonymous')).toBeInTheDocument();
+    });
+
+    test('signIn wins over the restore result', async () => {
+      const finish = gatedRestore();
+      renderWithProviders(<Probe />);
+      await userEvent.click(screen.getByRole('button', { name: 'in' }));
+      expect(await screen.findByText('authenticated:Noah')).toBeInTheDocument();
+      await finish();
+      expect(screen.getByText('authenticated:Noah')).toBeInTheDocument();
+    });
+  });
+
+  test('an expiry clears cached data', async () => {
+    const { queryClient } = renderWithProviders(<Probe />, { session: 'authenticated' });
+    await screen.findByText('authenticated:Mia');
+    queryClient.setQueryData(['cached'], 1);
+    act(() => {
+      sessionEvents.emit('expired');
+    });
+    expect(queryClient.getQueryData(['cached'])).toBeUndefined();
+  });
+
+  test('signIn clears data cached for the previous identity', async () => {
+    server.use(failRefresh(401), okMe({ firstName: 'Noah' }));
+    const { queryClient } = renderWithProviders(<Probe />);
+    await screen.findByText('anonymous');
+    queryClient.setQueryData(['cached'], 1);
+    await userEvent.click(screen.getByRole('button', { name: 'in' }));
+    await screen.findByText('authenticated:Noah');
+    expect(queryClient.getQueryData(['cached'])).toBeUndefined();
   });
 });

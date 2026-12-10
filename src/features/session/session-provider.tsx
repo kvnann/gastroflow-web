@@ -1,6 +1,6 @@
 import { endpoints, type TokenResponse } from '@kvnann/gastroflow-contracts';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, tokenStore } from '@/lib/api';
 import { i18n } from '@/lib/i18n';
 import { sessionEvents } from '@/lib/session-events';
@@ -10,54 +10,73 @@ import { SessionContext, type SessionState, type SessionValue } from './use-sess
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [state, setState] = useState<SessionState>({ status: 'loading' });
+  // Bumped on every state transition so a continuation started earlier cannot overwrite it.
+  const epoch = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
+    const started = epoch.current;
     // refreshSession is single-flight, so a StrictMode remount joins the request in flight.
     const restore = async (): Promise<SessionState> => {
       try {
         if (!(await api.refreshSession())) return { status: 'anonymous' };
-        const me = await api.call(endpoints.me.get);
-        await i18n.changeLanguage(me.locale);
-        return { status: 'authenticated', me };
+        try {
+          const me = await api.call(endpoints.me.get);
+          await i18n.changeLanguage(me.locale);
+          return { status: 'authenticated', me };
+        } catch (error) {
+          await tokenStore.clear();
+          throw error;
+        }
       } catch {
         // Network or server failure: the session cannot be shown, so the user sees the sign-in.
         return { status: 'anonymous' };
       }
     };
     void restore().then((next) => {
-      if (!cancelled) setState(next);
+      if (!cancelled && epoch.current === started) setState(next);
     });
     const unsubscribe = sessionEvents.on('expired', () => {
+      epoch.current += 1;
       setState({ status: 'anonymous' });
+      queryClient.clear();
     });
     return () => {
       cancelled = true;
       unsubscribe();
     };
-  }, []);
+  }, [queryClient]);
 
-  const signIn = useCallback(async (tokens: TokenResponse): Promise<void> => {
-    await tokenStore.setTokens({ accessToken: tokens.accessToken });
-    try {
-      const me = await api.call(endpoints.me.get);
-      await i18n.changeLanguage(me.locale);
-      setState({ status: 'authenticated', me });
-    } catch (error) {
-      await tokenStore.clear();
-      throw error;
-    }
-  }, []);
+  const signIn = useCallback(
+    async (tokens: TokenResponse): Promise<void> => {
+      epoch.current += 1;
+      const mine = epoch.current;
+      // Data cached for the previous identity must not be visible to the new one.
+      queryClient.clear();
+      await tokenStore.setTokens({ accessToken: tokens.accessToken });
+      try {
+        const me = await api.call(endpoints.me.get);
+        await i18n.changeLanguage(me.locale);
+        if (epoch.current === mine) setState({ status: 'authenticated', me });
+      } catch (error) {
+        if (epoch.current === mine) await tokenStore.clear();
+        throw error;
+      }
+    },
+    [queryClient],
+  );
 
   const signOut = useCallback(async (): Promise<void> => {
+    epoch.current += 1;
     try {
       await api.call(endpoints.auth.logout, { body: {} });
     } catch {
       // The local session ends even when the server cannot be reached.
     }
     await tokenStore.clear();
-    queryClient.clear();
+    // Observers see anonymous before the cache is emptied, so nothing refetches without a token.
     setState({ status: 'anonymous' });
+    queryClient.clear();
   }, [queryClient]);
 
   const value = useMemo<SessionValue>(
