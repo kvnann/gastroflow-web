@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { resources } from '@kvnann/gastroflow-i18n';
 import { latestMailLink } from './support/mailpit';
-import { API_URL } from './support/urls';
+import { WEB_URL } from './support/urls';
 
 const de = resources.de;
 const en = resources.en;
@@ -10,24 +10,27 @@ const en = resources.en;
 const PASSWORD = 'Correct-Horse-9!';
 const NEW_PASSWORD = 'Another-Battery-7?';
 
-// The API allows 10 registrations per IP and hour, so a run registers exactly one account.
-// Registering through the UI is covered by unit tests; flows here start from this account.
+// The API allows 10 registrations per IP and hour, so a run registers exactly one account:
+// through the UI here, then both tests sign in with it.
 let email = '';
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browser }) => {
   email = uniqueEmail();
-  const response = await fetch(`${API_URL}/v1/auth/register`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      firstName: 'Mia',
-      lastName: 'Schneider',
-      email,
-      password: PASSWORD,
-      locale: 'de',
-    }),
-  });
-  expect(response.status).toBe(201);
+  const page = await browser.newPage({ baseURL: WEB_URL, locale: 'de-DE' });
+  try {
+    await page.goto('/register');
+    await page.getByLabel(de.auth.register.firstName).fill('Mia');
+    await page.getByLabel(de.auth.register.lastName).fill('Schneider');
+    await page.getByLabel(de.auth.register.email).fill(email);
+    await page.getByLabel(de.auth.register.password).fill(PASSWORD);
+    await page.getByRole('button', { name: de.auth.register.submit }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(
+      page.getByRole('heading', { name: de.home.greeting.replace('{{firstName}}', 'Mia') }),
+    ).toBeVisible();
+  } finally {
+    await page.close();
+  }
 });
 
 function uniqueEmail(): string {
