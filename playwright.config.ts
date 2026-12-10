@@ -1,8 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { API_URL, WEB_URL as baseURL } from './e2e/support/urls';
 
-const baseURL = 'http://localhost:5173';
-
-// The refresh cookie is SameSite=Strict, so the app and the API must both use `localhost`.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
@@ -20,6 +18,6 @@ export default defineConfig({
     command: 'pnpm dev',
     url: baseURL,
     reuseExistingServer: true,
-    env: { VITE_API_URL: 'http://localhost:3000' },
+    env: { VITE_API_URL: API_URL },
   },
 });

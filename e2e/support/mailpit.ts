@@ -1,5 +1,5 @@
-const MAILPIT_URL = 'http://127.0.0.1:8025';
-const WEB_URL = 'http://localhost:5173';
+import { MAILPIT_URL, WEB_URL } from './urls';
+
 const POLL_TIMEOUT_MS = 15_000;
 const POLL_INTERVAL_MS = 500;
 
@@ -17,7 +17,15 @@ interface Message {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${MAILPIT_URL}${path}`);
+  let response: Response;
+  try {
+    response = await fetch(`${MAILPIT_URL}${path}`);
+  } catch (cause) {
+    throw new Error(
+      `Mailpit is not reachable at ${MAILPIT_URL}; start the local stack with ./scripts/smoke.sh --app`,
+      { cause },
+    );
+  }
   if (!response.ok) throw new Error(`Mailpit ${path} responded ${String(response.status)}`);
   return (await response.json()) as T;
 }
