@@ -149,6 +149,23 @@ describe('forgot password', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(t('errors:RATE_LIMITED'));
     expect(screen.queryByText(t('auth:forgot.sent'))).not.toBeInTheDocument();
   });
+
+  test.each([
+    ['an unreachable server', () => HttpResponse.error(), 'errors:NETWORK_ERROR'],
+    [
+      'a server failure',
+      () => HttpResponse.json({ code: 'INTERNAL', message: 'boom' }, { status: 503 }),
+      'errors:INTERNAL',
+    ],
+  ])('reports %s instead of claiming the link was sent', async (_, respond, message) => {
+    server.use(http.post(endpointUrl(endpoints.auth.forgotPassword), respond));
+    const user = userEvent.setup();
+    renderWithProviders(<AppRouter />, { route: '/forgot-password', session: 'anonymous' });
+    await user.type(await screen.findByLabelText(t('auth:forgot.email')), 'x@example.com');
+    await user.click(screen.getByRole('button', { name: t('auth:forgot.submit') }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(t(message));
+    expect(screen.queryByText(t('auth:forgot.sent'))).not.toBeInTheDocument();
+  });
 });
 
 describe('reset password', () => {

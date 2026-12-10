@@ -9,7 +9,7 @@ import { errorMessage } from './auth-errors';
 import { TextField } from './text-field';
 import { useAuthForm } from './use-auth-form';
 
-/** Requests a reset link; every outcome except rate limiting looks the same to avoid account enumeration. */
+/** Requests a reset link; every answer except rate limiting looks the same to avoid account enumeration. */
 export function ForgotPasswordForm() {
   const { t } = useTranslation('auth');
   const [sent, setSent] = useState(false);
@@ -21,7 +21,11 @@ export function ForgotPasswordForm() {
     try {
       await api.call(endpoints.auth.forgotPassword, { body });
     } catch (caught) {
-      if (caught instanceof ApiError && caught.code === 'RATE_LIMITED') {
+      // Client errors still read as "sent" so the answer reveals nothing about the account;
+      // when the request never reached the service, the user must not wait for a mail.
+      const unanswered =
+        !(caught instanceof ApiError) || caught.status === 0 || caught.status >= 500;
+      if (unanswered || caught.code === 'RATE_LIMITED') {
         setError(errorMessage(t, caught));
         return;
       }
