@@ -1,0 +1,30 @@
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    # add_header is not inherited once a location sets its own, so every location
+    # includes the shared header file explicitly.
+
+    location = /config.js {
+        # Written at start by write-config.sh; the build's placeholder is deleted and
+        # this alias is the only way the path is served.
+        alias /tmp/gf/www/config.js;
+        default_type application/javascript;
+        add_header Cache-Control "no-store" always;
+        include /tmp/gf/conf/security-headers.inc;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        # No "always": a missing asset must not be cached as immutable.
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        include /tmp/gf/conf/security-headers.inc;
+    }
+
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-store" always;
+        include /tmp/gf/conf/security-headers.inc;
+    }
+}
