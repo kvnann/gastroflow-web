@@ -1,6 +1,11 @@
 import { defaultLocale, namespaces, resources, type Locale } from '@kvnann/gastroflow-i18n';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import appDe from '@/locales/de/app.json';
+import appEn from '@/locales/en/app.json';
+
+/** Strings not yet in the shared package; they move there with its next release. */
+export const appResources = { de: { app: appDe }, en: { app: appEn } } as const;
 
 export const i18n = i18next.createInstance();
 
@@ -17,8 +22,11 @@ export async function initI18n(locale: Locale): Promise<void> {
     document.documentElement.lang = language;
   });
   await i18n.use(initReactI18next).init({
-    resources,
-    ns: [...namespaces],
+    resources: {
+      de: { ...resources.de, ...appResources.de },
+      en: { ...resources.en, ...appResources.en },
+    },
+    ns: [...namespaces, 'app'],
     defaultNS: 'common',
     lng: locale,
     fallbackLng: defaultLocale,
