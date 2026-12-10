@@ -7,6 +7,7 @@ import { redirectSearchSchema } from '@/features/auth/search';
 
 export const Route = createFileRoute('/forgot-password')({
   validateSearch: redirectSearchSchema,
+  staticData: { titleKey: 'auth:forgot.title' },
   component: ForgotPasswordPage,
 });
 

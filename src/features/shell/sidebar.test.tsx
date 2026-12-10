@@ -113,17 +113,19 @@ describe('drawer focus and keys', () => {
     expect(hamburger).toHaveFocus();
   });
 
-  test('closing by navigation does not drop focus on the body', async () => {
+  test('closing by navigation moves focus to the page heading', async () => {
     setViewport(600);
     const user = userEvent.setup();
-    await renderShell();
+    await renderShell('/account');
     await user.click(screen.getByRole('button', { name: t('nav:openMenu') }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('link', { name: t('nav:dashboard') }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
-    expect(document.body).not.toHaveFocus();
+    expect(
+      screen.getByRole('heading', { level: 1, name: t('home:greeting', { firstName: 'Mia' }) }),
+    ).toHaveFocus();
   });
 
   test('growing to desktop closes the drawer so it does not return on shrink', async () => {

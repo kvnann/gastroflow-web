@@ -2,6 +2,7 @@ import { ApiError, endpoints } from '@kvnann/gastroflow-contracts';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageHeading } from '@/components/page-heading';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
@@ -73,7 +74,7 @@ export function VerifyEmailView({ token }: { token: string | undefined }) {
   if (outcome.status === 'success') {
     return (
       <>
-        <h1 className="text-xl font-semibold">{t('verify.success')}</h1>
+        <PageHeading>{t('verify.success')}</PageHeading>
         <Button asChild>
           <Link to={session.status === 'authenticated' ? '/dashboard' : '/login'}>
             {t('verify.continue')}
@@ -86,10 +87,10 @@ export function VerifyEmailView({ token }: { token: string | undefined }) {
     const code = outcome.error instanceof ApiError ? outcome.error.code : undefined;
     const specific = code === 'TOKEN_EXPIRED' || code === 'TOKEN_INVALID';
     return (
-      <h1 role="alert" className="text-xl font-semibold text-destructive">
+      <PageHeading role="alert" className="text-destructive">
         {specific ? errorMessage(t, outcome.error) : t('verify.failed')}
-      </h1>
+      </PageHeading>
     );
   }
-  return <h1 className="text-xl font-semibold">{t('verify.verifying')}</h1>;
+  return <PageHeading>{t('verify.verifying')}</PageHeading>;
 }

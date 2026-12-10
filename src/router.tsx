@@ -13,6 +13,10 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: AppRouterInstance;
   }
+  interface StaticDataRouteOption {
+    /** i18n key of the page name shown in the document title. */
+    titleKey?: string;
+  }
 }
 
 /** Renders the route tree; tests pass a router built on a memory history. */

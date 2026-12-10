@@ -1,18 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { PageHeading } from '@/components/page-heading';
 import { ProfileForm } from '@/features/account/profile-form';
 import { TwoFactorCard } from '@/features/account/two-factor-card';
 import { VerifyEmailNotice } from '@/features/account/verify-email-notice';
 import { useSession } from '@/features/session/use-session';
 
-export const Route = createFileRoute('/_app/account')({ component: AccountPage });
+export const Route = createFileRoute('/_app/account')({
+  staticData: { titleKey: 'account:title' },
+  component: AccountPage,
+});
 
 function AccountPage() {
   const { t } = useTranslation('account');
   const session = useSession();
   return (
-    <main className="grid gap-8 p-5">
-      <h1 className="text-xl font-semibold">{t('title')}</h1>
+    <div className="grid gap-8 p-5">
+      <PageHeading>{t('title')}</PageHeading>
       {session.status === 'authenticated' ? (
         <>
           <section className="grid gap-4" aria-labelledby="account-profile">
@@ -30,6 +34,6 @@ function AccountPage() {
           </section>
         </>
       ) : null}
-    </main>
+    </div>
   );
 }

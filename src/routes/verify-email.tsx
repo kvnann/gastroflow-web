@@ -6,6 +6,7 @@ import { VerifyEmailView } from '@/features/auth/verify-email-view';
 
 export const Route = createFileRoute('/verify-email')({
   validateSearch: tokenSearchSchema,
+  staticData: { titleKey: 'app:titles.verifyEmail' },
   component: VerifyEmailPage,
 });
 

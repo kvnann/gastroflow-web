@@ -7,6 +7,7 @@ import { useSearchToken } from '@/features/auth/use-search-token';
 
 export const Route = createFileRoute('/reset-password')({
   validateSearch: tokenSearchSchema,
+  staticData: { titleKey: 'auth:reset.title' },
   component: ResetPasswordPage,
 });
 

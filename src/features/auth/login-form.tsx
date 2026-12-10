@@ -1,6 +1,6 @@
 import { ApiError, endpoints, loginRequestSchema } from '@kvnann/gastroflow-contracts';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -88,6 +88,11 @@ function TotpStep({
 }) {
   const { t } = useTranslation(['auth', 'common']);
   const form = useAuthForm(totpSchema, { totpCode: '' });
+  const { setFocus } = form;
+  // The submit button that had focus is gone; the code field is where the user continues.
+  useEffect(() => {
+    setFocus('totpCode');
+  }, [setFocus]);
   return (
     <Form {...form}>
       <form

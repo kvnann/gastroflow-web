@@ -7,6 +7,7 @@ import { redirectSearchSchema } from '@/features/auth/search';
 
 export const Route = createFileRoute('/login')({
   validateSearch: redirectSearchSchema,
+  staticData: { titleKey: 'auth:login.title' },
   component: LoginPage,
 });
 

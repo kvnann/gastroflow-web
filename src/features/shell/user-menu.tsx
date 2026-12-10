@@ -1,6 +1,7 @@
 import type { Locale } from '@kvnann/gastroflow-contracts';
 import { Link } from '@tanstack/react-router';
 import { ChevronDownIcon, LogOutIcon, UserIcon } from 'lucide-react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useChangeLocale } from '@/features/account/use-change-locale';
+import { focusPageHeading } from '@/features/navigation/focus-page';
 import { useSession } from '@/features/session/use-session';
 
 const locales: Locale[] = ['de', 'en'];
@@ -22,11 +24,16 @@ export function UserMenu() {
   const { t, i18n } = useTranslation();
   const session = useSession();
   const { changeLocale, isPending } = useChangeLocale();
+  const navigating = useRef(false);
   if (session.status !== 'authenticated') return null;
   const { firstName, lastName } = session.me;
   const current = locales.find((locale) => locale === i18n.language) ?? 'de';
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (open) navigating.current = false;
+      }}
+    >
       <DropdownMenuTrigger asChild>
         <Button variant="ghost">
           <UserIcon aria-hidden />
@@ -35,7 +42,16 @@ export function UserMenu() {
           <ChevronDownIcon aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-48">
+      <DropdownMenuContent
+        align="end"
+        className="min-w-48"
+        onCloseAutoFocus={(event) => {
+          // After leaving the page through the menu, the user continues on the new page.
+          if (!navigating.current) return;
+          event.preventDefault();
+          focusPageHeading();
+        }}
+      >
         <DropdownMenuLabel>{t('common:language')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={current}
@@ -51,11 +67,17 @@ export function UserMenu() {
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem
+          asChild
+          onSelect={() => {
+            navigating.current = true;
+          }}
+        >
           <Link to="/account">{t('nav:account')}</Link>
         </DropdownMenuItem>
         <DropdownMenuItem
           onSelect={() => {
+            navigating.current = true;
             void session.signOut();
           }}
         >
