@@ -60,6 +60,21 @@ describe('_app layout route', () => {
     });
   });
 
+  test('a sign-out in another tab sends this tab to plain login', async () => {
+    renderWithProviders(<AppRouter />, { route: '/account', session: 'authenticated' });
+    await screen.findByRole('heading', { level: 1, name: t('account:title') });
+    const otherTab = new BroadcastChannel('gf.session');
+    try {
+      otherTab.postMessage({ type: 'signedOut' });
+      await waitFor(() => {
+        expect(location()).toBe('/login');
+      });
+      expect(screen.queryByText(t('common:sessionExpired'))).not.toBeInTheDocument();
+    } finally {
+      otherTab.close();
+    }
+  });
+
   test('anonymous user is sent to login with redirect', async () => {
     renderWithProviders(<AppRouter />, { route: '/dashboard', session: 'anonymous' });
     await waitFor(() => {

@@ -3,11 +3,19 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { act } from '@testing-library/react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { i18n } from '@/lib/i18n';
 import { sessionEvents } from '@/lib/session-events';
-import { endpointUrl, failRefresh, okMe, okRefresh, server, testMe } from '@/test/msw';
-import { tokenStore } from '@/lib/api';
+import {
+  accessTokenFor,
+  endpointUrl,
+  failRefresh,
+  okMe,
+  okRefresh,
+  server,
+  testMe,
+} from '@/test/msw';
+import { api, tokenStore } from '@/lib/api';
 import { renderWithProviders } from '@/test/render';
 import { useSession } from './use-session';
 
@@ -202,7 +210,7 @@ describe('SessionProvider', () => {
         http.post(endpointUrl(endpoints.auth.refresh), async () => {
           await gate;
           return HttpResponse.json({
-            accessToken: 'restored-token',
+            accessToken: accessTokenFor(testMe.id),
             accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
           });
         }),
@@ -346,5 +354,241 @@ describe('SessionProvider', () => {
     await delay(200);
     expect(screen.getByText('Newer')).toBeInTheDocument();
     expect(tokenStore.getAccessToken()).toBe('new-token');
+  });
+
+  test('a restore superseded by a sign-out does not switch the language', async () => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), async () => {
+        await gate;
+        return HttpResponse.json({
+          accessToken: accessTokenFor(testMe.id),
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      }),
+      okMe({ locale: 'en' }),
+      http.post(endpointUrl(endpoints.auth.logout), () => new HttpResponse(null, { status: 204 })),
+    );
+    renderWithProviders(<Probe />);
+    await userEvent.click(screen.getByRole('button', { name: 'out' }));
+    release();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(screen.getByText('anonymous')).toBeInTheDocument();
+    expect(i18n.language).toBe('de');
+  });
+});
+
+const jonas = { ...testMe, id: '0195f3a0-7b1c-7d2e-8f3a-000000000002', firstName: 'Jonas' };
+
+/** Answers `me` for whichever user the bearer token belongs to. */
+function meByToken() {
+  return http.get(endpointUrl(endpoints.me.get), ({ request }) =>
+    HttpResponse.json(
+      request.headers.get('authorization') === `Bearer ${accessTokenFor(jonas.id)}`
+        ? jonas
+        : testMe,
+    ),
+  );
+}
+
+describe('SessionProvider across tabs', () => {
+  const channels: BroadcastChannel[] = [];
+
+  /** Stands in for another tab of the same origin. */
+  function otherTab(): { messages: unknown[]; post: (message: unknown) => void } {
+    const channel = new BroadcastChannel('gf.session');
+    channels.push(channel);
+    const messages: unknown[] = [];
+    channel.onmessage = (event: MessageEvent<unknown>) => {
+      messages.push(event.data);
+    };
+    return {
+      messages,
+      post: (message) => {
+        channel.postMessage(message);
+      },
+    };
+  }
+
+  afterEach(() => {
+    for (const channel of channels.splice(0)) channel.close();
+  });
+
+  test('a sign-out in another tab ends this session without a logout request', async () => {
+    const logout = vi.fn();
+    server.use(
+      okRefresh(),
+      okMe(),
+      http.post(endpointUrl(endpoints.auth.logout), () => {
+        logout();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { queryClient } = renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+    queryClient.setQueryData(['cached'], 1);
+
+    otherTab().post({ type: 'signedOut' });
+
+    expect(await screen.findByText('anonymous')).toBeInTheDocument();
+    expect(queryClient.getQueryData(['cached'])).toBeUndefined();
+    expect(tokenStore.getAccessToken()).toBeNull();
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  test('a sign-in of another user in another tab replaces this identity', async () => {
+    let refreshes = 0;
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), () => {
+        refreshes += 1;
+        return HttpResponse.json({
+          accessToken: accessTokenFor(refreshes === 1 ? testMe.id : jonas.id),
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      }),
+      meByToken(),
+    );
+    const { queryClient } = renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+    queryClient.setQueryData(['cached'], 1);
+
+    otherTab().post({ type: 'signedIn', userId: jonas.id });
+
+    expect(await screen.findByText('authenticated:Jonas')).toBeInTheDocument();
+    expect(queryClient.getQueryData(['cached'])).toBeUndefined();
+    expect(tokenStore.getAccessToken()).toBe(accessTokenFor(jonas.id));
+  });
+
+  test('a sign-in of the same user in another tab changes nothing', async () => {
+    const refresh = vi.fn();
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), () => {
+        refresh();
+        return HttpResponse.json({
+          accessToken: accessTokenFor(testMe.id),
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      }),
+      okMe(),
+    );
+    const { queryClient } = renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+    queryClient.setQueryData(['cached'], 1);
+    const tab = otherTab();
+    tab.post({ type: 'signedIn', userId: testMe.id });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(screen.getByText('authenticated:Mia')).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(queryClient.getQueryData(['cached'])).toBe(1);
+  });
+
+  test('signing in and out tells other tabs the event and user id only', async () => {
+    server.use(
+      failRefresh(401),
+      okMe(),
+      http.post(endpointUrl(endpoints.auth.logout), () => new HttpResponse(null, { status: 204 })),
+    );
+    const tab = otherTab();
+    renderWithProviders(<Probe />);
+    await screen.findByText('anonymous');
+
+    await userEvent.click(screen.getByRole('button', { name: 'in' }));
+    await screen.findByText('authenticated:Mia');
+    await userEvent.click(screen.getByRole('button', { name: 'out' }));
+    await screen.findByText('anonymous');
+
+    await waitFor(() => {
+      expect(tab.messages).toEqual([
+        { type: 'signedIn', userId: testMe.id },
+        { type: 'signedOut' },
+      ]);
+    });
+  });
+
+  test('without BroadcastChannel a sign-out in another tab arrives through storage', async () => {
+    vi.stubGlobal('BroadcastChannel', undefined);
+    try {
+      renderWithProviders(<Probe />, { session: 'authenticated' });
+      await screen.findByText('authenticated:Mia');
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent('storage', {
+            key: 'gf.session.event',
+            newValue: JSON.stringify({ type: 'signedOut' }),
+          }),
+        );
+      });
+      expect(await screen.findByText('anonymous')).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('SessionProvider identity check after a refresh', () => {
+  test('tokens of another user drop this identity instead of retrying as that user', async () => {
+    let refreshes = 0;
+    const patches: (string | null)[] = [];
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), () => {
+        refreshes += 1;
+        return HttpResponse.json({
+          accessToken: accessTokenFor(refreshes === 1 ? testMe.id : jonas.id),
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      }),
+      meByToken(),
+      http.patch(endpointUrl(endpoints.me.update), ({ request }) => {
+        patches.push(request.headers.get('authorization'));
+        return HttpResponse.json({ code: 'UNAUTHENTICATED', message: 'expired' }, { status: 401 });
+      }),
+    );
+    const { queryClient } = renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+    queryClient.setQueryData(['cached'], 1);
+
+    let failure: unknown;
+    await act(async () => {
+      failure = await api.call(endpoints.me.update, { body: { firstName: 'Changed' } }).then(
+        () => null,
+        (error: unknown) => error,
+      );
+    });
+
+    expect(failure).toBeInstanceOf(Error);
+    expect(patches).toEqual([`Bearer ${accessTokenFor(testMe.id)}`]);
+    expect(await screen.findByText('authenticated:Jonas')).toBeInTheDocument();
+    expect(queryClient.getQueryData(['cached'])).toBeUndefined();
+  });
+
+  test('a refresh for the same user keeps the session', async () => {
+    let patches = 0;
+    server.use(
+      okRefresh(),
+      okMe(),
+      http.patch(endpointUrl(endpoints.me.update), () => {
+        patches += 1;
+        return patches === 1
+          ? HttpResponse.json({ code: 'UNAUTHENTICATED', message: 'expired' }, { status: 401 })
+          : HttpResponse.json(testMe);
+      }),
+    );
+    const { queryClient } = renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+    queryClient.setQueryData(['cached'], 1);
+    await act(async () => {
+      await api.call(endpoints.me.update, { body: { firstName: 'Mia' } });
+    });
+    expect(patches).toBe(2);
+    expect(screen.getByText('authenticated:Mia')).toBeInTheDocument();
+    expect(queryClient.getQueryData(['cached'])).toBe(1);
   });
 });
