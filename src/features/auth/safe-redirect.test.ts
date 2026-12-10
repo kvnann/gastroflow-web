@@ -17,6 +17,14 @@ describe('safeRedirect', () => {
     ['/a\nb', '/dashboard'],
     ['/a\tb', '/dashboard'],
     ['/\u0000x', '/dashboard'],
+    ['/login', '/dashboard'],
+    ['/login?redirect=/login', '/dashboard'],
+    ['/register', '/dashboard'],
+    ['/forgot-password', '/dashboard'],
+    ['/reset-password?token=abc', '/dashboard'],
+    ['/verify-email#top', '/dashboard'],
+    ['/LOGIN/', '/dashboard'],
+    ['/login-history', '/login-history'],
   ])('safeRedirect(%j) -> %s', (input, expected) => {
     expect(safeRedirect(input)).toBe(expected);
   });
