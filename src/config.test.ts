@@ -28,6 +28,21 @@ describe('getConfig', () => {
     expect(() => getConfig()).toThrow(/apiUrl/);
   });
 
+  test('accepts an origin with port and trailing slash', () => {
+    window.__GF_CONFIG__ = { apiUrl: 'http://localhost:3000/' };
+    expect(getConfig().apiUrl).toBe('http://localhost:3000');
+  });
+
+  test.each([
+    'https://api.example.com/v1',
+    'https://user:secret@api.example.com',
+    'https://api.example.com?x=1',
+    'https://api.example.com#x',
+  ])('rejects %s, which is more than an origin', (apiUrl) => {
+    window.__GF_CONFIG__ = { apiUrl };
+    expect(() => getConfig()).toThrow(/apiUrl/);
+  });
+
   test('throws when neither source is set', () => {
     vi.stubEnv('VITE_API_URL', '');
     expect(() => getConfig()).toThrow(/apiUrl/);
