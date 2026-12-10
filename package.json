@@ -15,6 +15,7 @@
     "lint": "eslint . && prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
     "format": "prettier --write ."
   },
   "prettier": "@kvnann/gastroflow-config/prettier",
@@ -42,6 +43,7 @@
   "devDependencies": {
     "@kvnann/gastroflow-config": "0.3.0",
     "@kvnann/gastroflow-ui-tokens": "0.3.0",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/router-plugin": "1.170.1",
     "@testing-library/jest-dom": "8.0.0",
