@@ -1,4 +1,4 @@
-// Must run before any module that parses with zod at import time (the API client reads its config).
+// Must run before any zod schema is built; the build keeps it in the zod chunk for the same reason.
 import '@/lib/zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

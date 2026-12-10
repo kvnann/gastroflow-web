@@ -38,6 +38,13 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              // Chunks run their module bodies when loaded, so zod's JIT setting has to ship
+              // with zod itself: schemas built while other chunks load would probe for eval.
+              name: 'zod',
+              test: /node_modules[\\/]zod[\\/]|src[\\/]lib[\\/]zod-config\.ts$/,
+              priority: 50,
+            },
+            {
               name: 'react',
               test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
               priority: 40,
