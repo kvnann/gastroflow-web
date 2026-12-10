@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { endpointUrl, failEndpoint, okMe, server, testTokens } from '@/test/msw';
 import { location, renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
+import { trackLogout } from '@/lib/pending-logout';
 import { AppRouter } from '@/router';
 
 async function renderRegister() {
@@ -66,5 +67,29 @@ describe('register form', () => {
     expect(
       await screen.findByText(t('auth:validation.passwordLength', { min: 10, max: 128 })),
     ).toBeInTheDocument();
+  });
+
+  test('waits for a pending logout before sending the register request', async () => {
+    const order: string[] = [];
+    server.use(
+      http.post(endpointUrl(endpoints.auth.register), () => {
+        order.push('register');
+        return HttpResponse.json(testTokens);
+      }),
+      okMe(),
+    );
+    const user = await renderRegister();
+    trackLogout(
+      new Promise<void>((resolve) => {
+        setTimeout(() => {
+          order.push('logout-end');
+          resolve();
+        }, 100);
+      }),
+    );
+    await fill(user);
+    await waitFor(() => {
+      expect(order).toEqual(['logout-end', 'register']);
+    });
   });
 });
