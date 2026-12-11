@@ -1,0 +1,8 @@
+{
+  "documentTitle": "{{page}} · {{appName}}",
+  "skipToContent": "Skip to content",
+  "notifications": "Notifications (Alt+T)",
+  "titles": {
+    "verifyEmail": "Verify email address"
+  }
+}
