@@ -83,5 +83,22 @@
     "rejected": "The permissions were not saved. Check the marked sections.",
     "loadError": "The permissions could not be loaded.",
     "notAssigned": "This person is not assigned to this store."
+  },
+  "contracts": {
+    "errors": {
+      "validFrom": "Enter the start date.",
+      "money": "Enter an amount in euros with at most two decimals.",
+      "hours": "Enter weekly hours between 0 and 60 with at most two decimals.",
+      "vacation": "Enter vacation days, in steps of half a day, up to 60.",
+      "invalid": "The contract data is incomplete or inconsistent."
+    },
+    "history": {
+      "period": "Valid",
+      "open": "open-ended"
+    },
+    "payOverride": {
+      "title": "Pay in {{store}}",
+      "save": "Save rate"
+    }
   }
 }

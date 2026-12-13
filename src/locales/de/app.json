@@ -83,5 +83,22 @@
     "rejected": "Die Berechtigungen wurden nicht gespeichert. Prüfen Sie die markierten Bereiche.",
     "loadError": "Die Berechtigungen konnten nicht geladen werden.",
     "notAssigned": "Diese Person ist diesem Standort nicht zugeordnet."
+  },
+  "contracts": {
+    "errors": {
+      "validFrom": "Gib das Startdatum ein.",
+      "money": "Gib einen Betrag in Euro mit höchstens zwei Nachkommastellen ein.",
+      "hours": "Gib Wochenstunden zwischen 0 und 60 mit höchstens zwei Nachkommastellen ein.",
+      "vacation": "Gib Urlaubstage in halben Tagen ein, höchstens 60.",
+      "invalid": "Die Vertragsdaten sind unvollständig oder widersprüchlich."
+    },
+    "history": {
+      "period": "Gültig",
+      "open": "unbefristet"
+    },
+    "payOverride": {
+      "title": "Vergütung in {{store}}",
+      "save": "Satz speichern"
+    }
   }
 }

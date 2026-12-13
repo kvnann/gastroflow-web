@@ -6,6 +6,9 @@ import { PageHeading } from '@/components/page-heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAccess } from '@/features/access/use-access';
+import { ContractForm } from '@/features/contracts/contract-form';
+import { ContractHistory } from '@/features/contracts/contract-history';
+import { PayOverrideForm } from '@/features/contracts/pay-override-form';
 import { errorMessage } from '@/features/auth/auth-errors';
 import { useMemberships } from '@/features/context/use-memberships';
 import { PermissionMatrix } from '@/features/permissions/permission-matrix';
@@ -94,6 +97,26 @@ function Page() {
       </div>
       <MemberProfileCard member={member} />
       <MemberStoresCard businessId={businessId} member={member} canEdit={canEdit} />
+      {access.can('workers', 'view') ? (
+        <ContractHistory businessId={businessId} memberId={member.id} />
+      ) : null}
+      {canEdit && access.can('payroll', 'edit') ? (
+        <ContractForm businessId={businessId} memberId={member.id} />
+      ) : null}
+      {access.can('payroll', 'view')
+        ? member.stores
+            .filter((entry) => entry.active && visibleStores.has(entry.storeId))
+            .map((entry) => (
+              <PayOverrideForm
+                key={entry.storeId}
+                businessId={businessId}
+                memberId={member.id}
+                storeId={entry.storeId}
+                storeName={storeNames.get(entry.storeId) ?? '–'}
+                canEdit={canEdit && access.can('payroll', 'edit')}
+              />
+            ))
+        : null}
       {member.isOwner ? (
         <p className="text-sm text-muted-foreground">{t('permissions:ownerImplicit')}</p>
       ) : (

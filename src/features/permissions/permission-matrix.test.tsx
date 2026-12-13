@@ -50,6 +50,10 @@ function renderMatrix({ actor, held = {}, targetRole = 'worker', memberId = targ
       ),
     ),
     http.get(endpointUrl(endpoints.permissions.getForMember), () => HttpResponse.json(stored)),
+    http.get(endpointUrl(endpoints.contracts.list), () => HttpResponse.json([])),
+    http.get(endpointUrl(endpoints.payOverrides.get), () =>
+      HttpResponse.json({ payOverride: null }),
+    ),
     http.put(endpointUrl(endpoints.permissions.putForMember), async ({ request }) => {
       const body = (await request.json()) as { grants: MemberPermissions['grants'] };
       puts.push(body);
