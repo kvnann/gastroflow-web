@@ -1,6 +1,7 @@
 import type { Section } from '@kvnann/gastroflow-domain';
 import { linkOptions, type LinkProps } from '@tanstack/react-router';
 import {
+  Building2,
   History,
   LayoutDashboard,
   Settings,
@@ -20,6 +21,8 @@ export interface NavItem {
   /** Section the user needs at least `view` on; null when the item has no section. */
   section: Section | null;
   ownerOnly?: boolean;
+  /** Shown to Gastroflow's own staff only. */
+  platformOnly?: boolean;
   link: (context: StoreContext) => LinkProps;
 }
 
@@ -77,16 +80,27 @@ export const navItems: NavItem[] = [
     link: (context) =>
       linkOptions({ to: '/b/$businessId/s/$storeId/permissions-review', params: context }),
   },
+  {
+    id: 'platform',
+    labelKey: 'nav:platform',
+    icon: Building2,
+    segment: null,
+    section: null,
+    platformOnly: true,
+    link: () => linkOptions({ to: '/platform' }),
+  },
 ];
 
 interface NavAccess {
   isOwner: boolean;
+  isPlatformAdmin: boolean;
   can: (section: Section, level: 'view' | 'edit') => boolean;
 }
 
 /** The items a member may open: owner-only items for owners, section items from `view` upwards. */
 export function visibleNavItems(items: readonly NavItem[], access: NavAccess): NavItem[] {
   return items.filter((item) => {
+    if (item.platformOnly) return access.isPlatformAdmin;
     if (item.ownerOnly && !access.isOwner) return false;
     return item.section === null || access.can(item.section, 'view');
   });

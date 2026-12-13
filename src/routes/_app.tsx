@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useGuardsReady } from '@/features/access/guards-ready';
 import { FullPageSpinner } from '@/features/auth/full-page-spinner';
+import { SuspendedBanner } from '@/features/platform/suspended-banner';
 import { Owner2faBanner } from '@/features/security/owner-2fa-banner';
 import { AppShell } from '@/features/shell/app-shell';
 import { useSession } from '@/features/session/use-session';
@@ -51,6 +52,7 @@ function AppLayout() {
   if (status !== 'authenticated' || !guardsReady) return <FullPageSpinner />;
   return (
     <AppShell>
+      <SuspendedBanner />
       <Owner2faBanner />
       <Outlet />
     </AppShell>

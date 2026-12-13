@@ -20,6 +20,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app/onboarding'
+import { Route as AppPlatformRouteImport } from './routes/_app/platform'
 import { Route as AppBBusinessIdRouteImport } from './routes/_app/b.$businessId'
 import { Route as AppBBusinessIdStoresRouteImport } from './routes/_app/b.$businessId/stores'
 import { Route as AppBBusinessIdSStoreIdRouteImport } from './routes/_app/b.$businessId/s.$storeId'
@@ -84,6 +85,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlatformRoute = AppPlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBBusinessIdRoute = AppBBusinessIdRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AppAccountRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/platform': typeof AppPlatformRoute
   '/b/$businessId': typeof AppBBusinessIdRouteWithChildren
   '/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
@@ -184,6 +191,7 @@ export interface FileRoutesByTo {
   '/account': typeof AppAccountRoute
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/platform': typeof AppPlatformRoute
   '/b/$businessId': typeof AppBBusinessIdRouteWithChildren
   '/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
   '/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/_app/account': typeof AppAccountRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/onboarding': typeof AppOnboardingRoute
+  '/_app/platform': typeof AppPlatformRoute
   '/_app/b/$businessId': typeof AppBBusinessIdRouteWithChildren
   '/_app/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
   '/_app/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
@@ -232,6 +241,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/dashboard'
     | '/onboarding'
+    | '/platform'
     | '/b/$businessId'
     | '/b/$businessId/stores'
     | '/b/$businessId/s/$storeId'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/dashboard'
     | '/onboarding'
+    | '/platform'
     | '/b/$businessId'
     | '/b/$businessId/stores'
     | '/b/$businessId/s/$storeId/activities'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/_app/account'
     | '/_app/dashboard'
     | '/_app/onboarding'
+    | '/_app/platform'
     | '/_app/b/$businessId'
     | '/_app/b/$businessId/stores'
     | '/_app/b/$businessId/s/$storeId'
@@ -378,6 +390,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AppOnboardingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/platform': {
+      id: '/_app/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof AppPlatformRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/b/$businessId': {
@@ -524,6 +543,7 @@ interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
+  AppPlatformRoute: typeof AppPlatformRoute
   AppBBusinessIdRoute: typeof AppBBusinessIdRouteWithChildren
 }
 
@@ -531,6 +551,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppOnboardingRoute: AppOnboardingRoute,
+  AppPlatformRoute: AppPlatformRoute,
   AppBBusinessIdRoute: AppBBusinessIdRouteWithChildren,
 }
 

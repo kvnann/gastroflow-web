@@ -146,5 +146,10 @@
     "keep": "Beibehalten",
     "revoked": "Berechtigung für {{name}} gesenkt.",
     "revokeFailed": "Die Berechtigung konnte nicht geändert werden."
+  },
+  "platform": {
+    "reasonRequired": "Bitte geben Sie einen Grund für die Sperrung an.",
+    "noMatches": "Keine Unternehmen entsprechen Ihrer Suche.",
+    "actions": "Aktionen"
   }
 }

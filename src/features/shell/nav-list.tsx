@@ -3,8 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useAccess } from '@/features/access/use-access';
+import type { StoreContext } from '@/features/context/resolve-context';
 import { useStoreContext } from '@/features/context/use-store-context';
+import { useSession } from '@/features/session/use-session';
 import { navItems, visibleNavItems } from './nav-items';
+
+const noContext: StoreContext = { businessId: '', storeId: '' };
+
+function useSessionAdmin(): { isPlatformAdmin: boolean } {
+  const session = useSession();
+  return { isPlatformAdmin: session.status === 'authenticated' && session.me.isPlatformAdmin };
+}
 
 interface NavListProps {
   collapsed: boolean;
@@ -16,14 +25,19 @@ export function NavList({ collapsed, onNavigate }: NavListProps) {
   const { t } = useTranslation();
   const context = useStoreContext();
   const access = useAccess();
-  if (!context) return null;
+  const { isPlatformAdmin } = useSessionAdmin();
+  // Platform staff without a membership have no store context; their one item needs none.
+  const items = visibleNavItems(navItems, { ...access, isPlatformAdmin }).filter(
+    (item) => context !== null || item.platformOnly,
+  );
+  if (items.length === 0) return null;
   return (
     <ul className="grid gap-1">
-      {visibleNavItems(navItems, access).map((item) => {
+      {items.map((item) => {
         const label = t(item.labelKey);
         const link = (
           <Link
-            {...item.link(context)}
+            {...item.link(context ?? noContext)}
             {...(collapsed ? { 'aria-label': label } : {})}
             {...(onNavigate ? { onClick: onNavigate } : {})}
             className={cn(

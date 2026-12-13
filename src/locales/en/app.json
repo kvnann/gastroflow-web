@@ -146,5 +146,10 @@
     "keep": "Keep",
     "revoked": "Permission lowered for {{name}}.",
     "revokeFailed": "The permission could not be changed."
+  },
+  "platform": {
+    "reasonRequired": "Please give a reason for the suspension.",
+    "noMatches": "No businesses match your search.",
+    "actions": "Actions"
   }
 }

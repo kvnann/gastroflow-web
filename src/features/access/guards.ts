@@ -1,6 +1,6 @@
 import { ApiError } from '@kvnann/gastroflow-contracts';
 import { hasAccess, type Section } from '@kvnann/gastroflow-domain';
-import { redirect } from '@tanstack/react-router';
+import { notFound, redirect } from '@tanstack/react-router';
 import { membershipsQuery } from '@/features/context/use-memberships';
 import type { RouterContext } from '@/router-context';
 import { myPermissionsQuery, toActor } from './use-access';
@@ -67,4 +67,11 @@ export async function requireBusinessOwner(
   const memberships = await context.queryClient.query(membershipsQuery);
   const membership = memberships.find((candidate) => candidate.business.id === params.businessId);
   if (!membership?.isOwner) toLanding();
+}
+
+/** Lets the platform area through for platform admins; everyone else gets the not-found page. */
+export function requirePlatformAdmin(context: RouterContext): void {
+  if (context.session.status !== 'authenticated') return;
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- notFound() is the router's control-flow signal
+  if (!context.session.me.isPlatformAdmin) throw notFound();
 }
