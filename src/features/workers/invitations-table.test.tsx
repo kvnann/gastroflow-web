@@ -69,7 +69,7 @@ async function renderInvitations(invitations: Invitation[], canEdit = true) {
 }
 
 describe('invitations', () => {
-  test('lists status, expiry and who invited; only pending ones have actions', async () => {
+  test('lists status, expiry and who invited; pending ones can be resent or revoked, expired ones resent', async () => {
     await renderInvitations([
       invitation(1),
       invitation(2, { status: 'expired' }),
@@ -86,7 +86,9 @@ describe('invitations', () => {
       new Intl.DateTimeFormat('de', { dateStyle: 'medium' }).format(new Date('2030-01-15')),
     );
     expect(within(defined(rows[0])).getAllByRole('button')).toHaveLength(2);
-    for (const row of rows.slice(1)) expect(within(row).queryAllByRole('button')).toHaveLength(0);
+    const expired = within(defined(rows[1])).getAllByRole('button');
+    expect(expired.map((b) => b.textContent)).toEqual([t('invitations:actions.resend')]);
+    for (const row of rows.slice(2)) expect(within(row).queryAllByRole('button')).toHaveLength(0);
   });
 
   test('resends a pending invitation', async () => {

@@ -125,7 +125,7 @@ export function InvitationsTable({
               <td className="py-2 pr-4">{date.format(new Date(invitation.expiresAt))}</td>
               <td className="py-2 pr-4">{invitation.invitedBy.name}</td>
               <td className="py-2 text-right">
-                {canEdit && invitation.status === 'pending' ? (
+                {canEdit && (invitation.status === 'pending' || invitation.status === 'expired') ? (
                   <div className="flex justify-end gap-2">
                     <Button
                       variant="outline"
@@ -137,15 +137,17 @@ export function InvitationsTable({
                     >
                       {t('invitations:actions.resend')}
                     </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setTarget(invitation);
-                      }}
-                    >
-                      {t('invitations:actions.revoke')}
-                    </Button>
+                    {invitation.status === 'pending' ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setTarget(invitation);
+                        }}
+                      >
+                        {t('invitations:actions.revoke')}
+                      </Button>
+                    ) : null}
                   </div>
                 ) : null}
                 {rowError?.id === invitation.id ? (
