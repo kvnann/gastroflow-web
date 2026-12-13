@@ -1,6 +1,7 @@
 import { endpoints, type Me, type TokenResponse } from '@kvnann/gastroflow-contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import { api, bindTokenUser, tokenStore } from '@/lib/api';
 import { i18n } from '@/lib/i18n';
 import { logoutSettled, trackLogout } from '@/lib/pending-logout';
@@ -20,8 +21,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   // Mirrors `state` so callbacks can judge the identity synchronously.
   const latest = useRef<SessionState>(state);
   const broadcast = useRef<SessionBroadcast | null>(null);
+  const lastUserId = useRef<string | null>(null);
+  // Who the last expired session belonged to, so a different user signing in afterwards does
+  // not land on the previous user's page.
+  const [expiredUserId, setExpiredUserId] = useState<string | null>(null);
 
   const commit = useCallback((next: SessionState): void => {
+    if (next.status === 'authenticated') {
+      // Toasts describe what the previous identity did; the next one must not see them.
+      if (lastUserId.current !== null && lastUserId.current !== next.me.id) toast.dismiss();
+      lastUserId.current = next.me.id;
+    }
     latest.current = next;
     bindTokenUser(next.status === 'authenticated' ? next.me.id : null);
     setState(next);
@@ -43,7 +53,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       } catch {
         // Network or server failure: the session cannot be shown, so the user sees the sign-in.
       }
-      if (epoch.current !== mine) return;
+      if (epoch.current !== mine) {
+        // A sign-out that overtook this restore has already cleared the store, but the refresh
+        // that was still in flight stored its token afterwards.
+        if (latest.current.status === 'anonymous') await tokenStore.clear();
+        return;
+      }
       // The language follows only a result that is still current.
       if (next.status === 'authenticated') await i18n.changeLanguage(next.me.locale);
       if (epoch.current === mine) commit(next);
@@ -57,6 +72,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const mine = epoch.current;
     commit({ status: 'loading' });
     queryClient.clear();
+    toast.dismiss();
     await tokenStore.clear();
     await restore(mine);
   }, [commit, queryClient, restore]);
@@ -64,6 +80,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void restore(epoch.current);
     const offExpired = sessionEvents.on('expired', () => {
+      const current = latest.current;
+      if (current.status === 'authenticated') setExpiredUserId(current.me.id);
       epoch.current += 1;
       commit({ status: 'anonymous', reason: 'expired' });
       queryClient.clear();
@@ -127,6 +145,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const mine = epoch.current;
     // Anonymous first, so a profile response landing during the logout request cannot apply.
     commit({ status: 'anonymous', reason: 'signedOut' });
+    setExpiredUserId(null);
     queryClient.clear();
     const request = api.call(endpoints.auth.logout, { body: {} }).then(() => undefined);
     trackLogout(request);
@@ -135,10 +154,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch {
       // The local session ends even when the server cannot be reached.
     }
+    // A sign-in that started meanwhile owns the token store and the other tabs' session now.
+    if (epoch.current !== mine) return;
     // Told only now: a sign-in in another tab must not race this response's cookie deletion.
     broadcast.current?.post({ type: 'signedOut' });
-    // A sign-in that started meanwhile owns the token store now.
-    if (epoch.current === mine) await tokenStore.clear();
+    await tokenStore.clear();
   }, [commit, queryClient]);
 
   const refreshMe = useCallback(async (): Promise<void> => {
@@ -167,8 +187,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<SessionValue>(
-    () => ({ ...state, signIn, signOut, refreshMe, applyMe }),
-    [state, signIn, signOut, refreshMe, applyMe],
+    () => ({ ...state, expiredUserId, signIn, signOut, refreshMe, applyMe }),
+    [state, expiredUserId, signIn, signOut, refreshMe, applyMe],
   );
 
   return <SessionContext value={value}>{children}</SessionContext>;

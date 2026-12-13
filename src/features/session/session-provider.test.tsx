@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { act } from '@testing-library/react';
+import { toast } from 'sonner';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { i18n } from '@/lib/i18n';
 import { sessionEvents } from '@/lib/session-events';
@@ -517,6 +518,104 @@ describe('SessionProvider across tabs', () => {
         { type: 'signedIn', userId: testMe.id },
         { type: 'signedOut' },
       ]);
+    });
+  });
+
+  test('a sign-out that another tab superseded does not sign the other tabs out', async () => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let refreshes = 0;
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), () => {
+        refreshes += 1;
+        const userId = refreshes === 1 ? testMe.id : jonas.id;
+        return HttpResponse.json({
+          userId,
+          accessToken: accessTokenFor(userId),
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      }),
+      meByToken(),
+      http.post(endpointUrl(endpoints.auth.logout), async () => {
+        await gate;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const tab = otherTab();
+    renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+
+    await userEvent.click(screen.getByRole('button', { name: 'out' }));
+    tab.post({ type: 'signedIn', userId: jonas.id });
+    await screen.findByText('authenticated:Jonas');
+    release();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(tab.messages).not.toContainEqual({ type: 'signedOut' });
+    expect(screen.getByText('authenticated:Jonas')).toBeInTheDocument();
+  });
+
+  test('a restore overtaken by a sign-out in another tab keeps no access token', async () => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), async () => {
+        await gate;
+        return HttpResponse.json({
+          userId: testMe.id,
+          accessToken: accessTokenFor(testMe.id),
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      }),
+      okMe(),
+    );
+    const tab = otherTab();
+    renderWithProviders(<Probe />);
+    await screen.findByText('loading');
+
+    tab.post({ type: 'signedOut' });
+    await screen.findByText('anonymous');
+    release();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+
+    expect(screen.getByText('anonymous')).toBeInTheDocument();
+    expect(tokenStore.getAccessToken()).toBeNull();
+  });
+
+  test('toasts of the previous identity are dismissed when another user takes over', async () => {
+    let refreshes = 0;
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), () => {
+        refreshes += 1;
+        const userId = refreshes === 1 ? testMe.id : jonas.id;
+        return HttpResponse.json({
+          userId,
+          accessToken: accessTokenFor(userId),
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      }),
+      meByToken(),
+    );
+    renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+    act(() => {
+      toast('Error of the previous identity', { duration: Infinity });
+    });
+    expect(await screen.findByText('Error of the previous identity')).toBeInTheDocument();
+
+    otherTab().post({ type: 'signedIn', userId: jonas.id });
+    await screen.findByText('authenticated:Jonas');
+
+    await waitFor(() => {
+      expect(screen.queryByText('Error of the previous identity')).not.toBeInTheDocument();
     });
   });
 

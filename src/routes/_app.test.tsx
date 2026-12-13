@@ -45,6 +45,31 @@ describe('_app layout route', () => {
     });
   });
 
+  test('after expiry, a different user signing in does not get the previous page', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AppRouter />, { route: '/dashboard?tab=1', session: 'authenticated' });
+    await screen.findByText(t('home:empty'));
+    act(() => {
+      sessionEvents.emit('expired');
+    });
+    await waitFor(() => {
+      expect(location()).toBe('/login?redirect=%2Fdashboard%3Ftab%3D1');
+    });
+    const jonasId = '0195f3a0-7b1c-7d2e-8f3a-000000000002';
+    server.use(
+      http.post(endpointUrl(endpoints.auth.login), () =>
+        HttpResponse.json({ ...testTokens, userId: jonasId }),
+      ),
+      okMe({ id: jonasId, firstName: 'Jonas' }),
+    );
+    await user.type(await screen.findByLabelText(t('auth:login.email')), 'jonas@example.com');
+    await user.type(screen.getByLabelText(t('auth:login.password')), 'correct horse battery');
+    await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
+    await waitFor(() => {
+      expect(location()).toBe('/dashboard');
+    });
+  });
+
   test('an explicit sign-out goes to plain login without a redirect', async () => {
     const user = userEvent.setup();
     server.use(okEndpoint(endpoints.auth.logout));
