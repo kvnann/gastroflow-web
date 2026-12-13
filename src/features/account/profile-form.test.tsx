@@ -1,12 +1,12 @@
 import { endpoints, type Me } from '@kvnann/gastroflow-contracts';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { delay, http, HttpResponse } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { i18n } from '@/lib/i18n';
 import { AppRouter } from '@/router';
 import { endpointUrl, failEndpoint, okEndpoint, okRefresh, server, testMe } from '@/test/msw';
-import { renderWithProviders } from '@/test/render';
+import { location, renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
 
 let requests: { path: string; body: unknown }[] = [];
@@ -22,7 +22,7 @@ function lastRequest(path: string): { body: unknown } {
 }
 
 /** A stateful profile: PATCH merges into it and later GETs see the change. */
-async function renderAccount(initial: Partial<Me> = {}, patchDelayMs = 0) {
+async function renderAccount(initial: Partial<Me> = {}, patchGate?: Promise<void>) {
   let me: Me = { ...testMe, ...initial };
   server.use(
     okRefresh(),
@@ -30,7 +30,7 @@ async function renderAccount(initial: Partial<Me> = {}, patchDelayMs = 0) {
     http.patch(endpointUrl(endpoints.me.update), async ({ request }) => {
       const body = (await request.json()) as Partial<Me>;
       requests.push({ path: '/v1/me', body });
-      if (patchDelayMs) await delay(patchDelayMs);
+      await patchGate;
       me = { ...me, ...body };
       return HttpResponse.json(me);
     }),
@@ -133,13 +133,25 @@ describe('profile form', () => {
 
   test('a slow save does not switch language after the user signed out', async () => {
     const user = userEvent.setup();
-    await renderAccount({}, 150);
+    let releasePatch: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      releasePatch = resolve;
+    });
+    await renderAccount({}, gate);
     server.use(okEndpoint(endpoints.auth.logout));
     await user.selectOptions(screen.getByLabelText(t('common:language')), 'Englisch');
     await user.click(screen.getByRole('button', { name: t('common:save') }));
+    await waitFor(() => {
+      expect(requests).toHaveLength(1);
+    });
     await user.click(screen.getByRole('button', { name: new RegExp(testMe.firstName) }));
     await user.click(await screen.findByRole('menuitem', { name: t('nav:logout') }));
-    await delay(300);
+    await waitFor(() => {
+      expect(location()).toBe('/login');
+    });
+    // The save is held open until the sign-out is complete, so the order is not left to timers.
+    releasePatch();
+    await new Promise((resolve) => setTimeout(resolve, 100));
     expect(i18n.language).toBe('de');
   });
 });
