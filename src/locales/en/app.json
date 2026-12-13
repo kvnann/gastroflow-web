@@ -100,5 +100,51 @@
       "title": "Pay in {{store}}",
       "save": "Save rate"
     }
+  },
+  "audit": {
+    "loadError": "The activities could not be loaded.",
+    "loadMore": "Load more",
+    "allActions": "All actions",
+    "showChanges": "Show changes",
+    "hideChanges": "Hide changes",
+    "noChanges": "No field changes recorded.",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "empty": "None",
+    "hidden": "Hidden",
+    "hiddenHint": "You are not allowed to see pay figures.",
+    "reason": "Reason: {{reason}}",
+    "invalidRange": "The start date is after the end date.",
+    "filtersLabel": "Filters",
+    "entityTypes": {
+      "member": "Team member",
+      "store": "Store",
+      "business": "Business",
+      "invitation": "Invitation",
+      "contract": "Contract"
+    }
+  },
+  "permissionReview": {
+    "description": "Permissions that were given by people who no longer have the right to give them.",
+    "loadError": "The review list could not be loaded.",
+    "empty": "Nothing to review.",
+    "columns": {
+      "member": "Team member",
+      "section": "Section",
+      "grant": "Grant",
+      "grantedBy": "Given by",
+      "reason": "Reason",
+      "actions": "Actions"
+    },
+    "withGrant": ", can grant",
+    "reasons": {
+      "NO_GRANT_RIGHT": "The giver can no longer grant this section.",
+      "EXCEEDS_OWN_LEVEL": "The giver now has a lower level in this section."
+    },
+    "revoke": "Revoke",
+    "keep": "Keep",
+    "revoked": "Permission lowered for {{name}}.",
+    "revokeFailed": "The permission could not be changed."
   }
 }

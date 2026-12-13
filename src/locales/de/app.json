@@ -100,5 +100,51 @@
       "title": "Vergütung in {{store}}",
       "save": "Satz speichern"
     }
+  },
+  "audit": {
+    "loadError": "Die Aktivitäten konnten nicht geladen werden.",
+    "loadMore": "Mehr laden",
+    "allActions": "Alle Aktionen",
+    "showChanges": "Änderungen anzeigen",
+    "hideChanges": "Änderungen ausblenden",
+    "noChanges": "Keine Feldänderungen aufgezeichnet.",
+    "field": "Feld",
+    "before": "Vorher",
+    "after": "Nachher",
+    "empty": "Leer",
+    "hidden": "Verborgen",
+    "hiddenHint": "Sie dürfen Gehaltsangaben nicht einsehen.",
+    "reason": "Grund: {{reason}}",
+    "invalidRange": "Das Startdatum liegt nach dem Enddatum.",
+    "filtersLabel": "Filter",
+    "entityTypes": {
+      "member": "Teammitglied",
+      "store": "Standort",
+      "business": "Betrieb",
+      "invitation": "Einladung",
+      "contract": "Vertrag"
+    }
+  },
+  "permissionReview": {
+    "description": "Berechtigungen, die von Personen vergeben wurden, die dieses Recht inzwischen nicht mehr haben.",
+    "loadError": "Die Prüfliste konnte nicht geladen werden.",
+    "empty": "Nichts zu prüfen.",
+    "columns": {
+      "member": "Teammitglied",
+      "section": "Bereich",
+      "grant": "Berechtigung",
+      "grantedBy": "Vergeben von",
+      "reason": "Grund",
+      "actions": "Aktionen"
+    },
+    "withGrant": ", darf weitergeben",
+    "reasons": {
+      "NO_GRANT_RIGHT": "Die vergebende Person darf diesen Bereich nicht mehr vergeben.",
+      "EXCEEDS_OWN_LEVEL": "Die vergebende Person hat in diesem Bereich inzwischen eine niedrigere Stufe."
+    },
+    "revoke": "Entziehen",
+    "keep": "Beibehalten",
+    "revoked": "Berechtigung für {{name}} gesenkt.",
+    "revokeFailed": "Die Berechtigung konnte nicht geändert werden."
   }
 }
