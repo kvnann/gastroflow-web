@@ -192,6 +192,34 @@ describe('access-aware navigation', () => {
     });
   });
 
+  test('a cold load never renders a section the member cannot open', async () => {
+    let shown = false;
+    const observer = new MutationObserver(() => {
+      if (
+        Array.from(document.querySelectorAll('h1')).some(
+          (heading) => heading.textContent === t('nav:workers'),
+        )
+      ) {
+        shown = true;
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    try {
+      renderWithProviders(<AppRouter />, {
+        route: storePath('workers'),
+        session: 'authenticated',
+        permissions: memberPermissions('worker', {}),
+      });
+      await waitFor(() => {
+        expect(location()).toBe(storePath());
+      });
+      await screen.findByRole('heading', { level: 1, name: /Mia/ });
+      expect(shown).toBe(false);
+    } finally {
+      observer.disconnect();
+    }
+  });
+
   test('owner-only pages redirect managers to the dashboard', async () => {
     await renderShell(storePath('permissions-review'), undefined, {
       permissions: memberPermissions('manager', { workers: 'edit' }),

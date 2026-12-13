@@ -94,6 +94,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         // The other tab already ended the server session; this one only forgets it.
         epoch.current += 1;
         commit({ status: 'anonymous', reason: 'signedOut' });
+        setExpiredUserId(null);
         queryClient.clear();
         void tokenStore.clear();
         return;

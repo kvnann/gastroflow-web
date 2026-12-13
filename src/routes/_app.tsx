@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, useRouter } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { useGuardsReady } from '@/features/access/guards-ready';
 import { FullPageSpinner } from '@/features/auth/full-page-spinner';
 import { AppShell } from '@/features/shell/app-shell';
 import { useSession } from '@/features/session/use-session';
@@ -13,6 +14,7 @@ function AppLayout() {
   const { t } = useTranslation('common');
   const session = useSession();
   const router = useRouter();
+  const guardsReady = useGuardsReady();
   const { status } = session;
   const signedOut = session.status === 'anonymous' && session.reason === 'signedOut';
 
@@ -45,7 +47,7 @@ function AppLayout() {
     }
   }, [status, signedOut, router]);
 
-  if (status !== 'authenticated') return <FullPageSpinner />;
+  if (status !== 'authenticated' || !guardsReady) return <FullPageSpinner />;
   return (
     <AppShell>
       <Outlet />

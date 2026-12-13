@@ -33,9 +33,10 @@ export async function requireSection(
 ): Promise<void> {
   if (context.session.status !== 'authenticated') return;
   try {
-    const permissions = await context.queryClient.query(
-      myPermissionsQuery(params.businessId, params.storeId),
-    );
+    const permissions = await context.queryClient.query({
+      ...myPermissionsQuery(params.businessId, params.storeId),
+      staleTime: 0,
+    });
     if (!hasAccess(toActor(permissions), section, level)) toDashboard(params);
   } catch (error) {
     // A store the user cannot see answers 404 (visibility first), which the landing resolves.
@@ -50,9 +51,10 @@ export async function requireStoreOwner(
   params: StoreParams,
 ): Promise<void> {
   if (context.session.status !== 'authenticated') return;
-  const permissions = await context.queryClient.query(
-    myPermissionsQuery(params.businessId, params.storeId),
-  );
+  const permissions = await context.queryClient.query({
+    ...myPermissionsQuery(params.businessId, params.storeId),
+    staleTime: 0,
+  });
   if (!permissions.isOwner) toDashboard(params);
 }
 
