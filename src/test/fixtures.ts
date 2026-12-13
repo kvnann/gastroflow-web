@@ -3,6 +3,7 @@ import {
   type Business,
   type Membership,
   type MyPermissions,
+  type Store,
 } from '@kvnann/gastroflow-contracts';
 import type { PermissionLevel, Section } from '@kvnann/gastroflow-domain';
 import { http, HttpResponse } from 'msw';
@@ -127,4 +128,28 @@ export function okBusiness(createdAt?: string) {
 /** An ISO instant `days` full days (plus an hour) in the past. */
 export function daysAgo(days: number): string {
   return new Date(Date.now() - days * 86_400_000 - 3_600_000).toISOString();
+}
+
+/** A store as the stores endpoints return it. */
+export function testStore(spec: Partial<Store> & { id: string }): Store {
+  return {
+    businessId,
+    name: 'Stammhaus',
+    address: { street: 'Hauptstraße 1', postalCode: '10115', city: 'Berlin' },
+    region: 'DE-BE',
+    timezone: 'Europe/Berlin',
+    phone: null,
+    status: 'active',
+    ...spec,
+  };
+}
+
+/** Answers store lookups from `stores`, by id. */
+export function okStoreGet(stores: Store[]) {
+  return http.get(endpointUrl(endpoints.stores.get), ({ params }) => {
+    const store = stores.find((candidate) => candidate.id === params.storeId);
+    return store
+      ? HttpResponse.json(store)
+      : HttpResponse.json({ code: 'NOT_FOUND', message: 'NOT_FOUND' }, { status: 404 });
+  });
 }

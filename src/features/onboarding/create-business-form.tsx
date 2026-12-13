@@ -20,8 +20,7 @@ import { api } from '@/lib/api';
 import { SelectField } from '@/lib/form/select-field';
 import { TextField } from '@/lib/form/text-field';
 import { useZodForm } from '@/lib/form/use-zod-form';
-
-const DEFAULT_TIMEZONE = 'Europe/Berlin';
+import { DEFAULT_TIMEZONE, timezoneOptions } from '@/features/stores/timezone-options';
 
 const requestShape = createBusinessRequestSchema.shape;
 const storeShape = requestShape.store.shape;
@@ -76,12 +75,6 @@ const businessFields = [
   'address.city',
   'taxNumber',
 ] as const;
-
-function timezoneOptions(): { value: string; label: string }[] {
-  const zones = new Set<string>(Intl.supportedValuesOf('timeZone'));
-  zones.add(DEFAULT_TIMEZONE);
-  return [...zones].sort().map((zone) => ({ value: zone, label: zone.replaceAll('_', ' ') }));
-}
 
 /** Two steps: the business, then its first store with the address prefilled from the business. */
 export function CreateBusinessForm() {
