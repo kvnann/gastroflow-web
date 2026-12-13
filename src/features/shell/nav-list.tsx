@@ -2,7 +2,9 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { navItems } from './nav-items';
+import { useAccess } from '@/features/access/use-access';
+import { useStoreContext } from '@/features/context/use-store-context';
+import { navItems, visibleNavItems } from './nav-items';
 
 interface NavListProps {
   collapsed: boolean;
@@ -12,13 +14,16 @@ interface NavListProps {
 /** Nav links; when collapsed the label stays available to screen readers and as a tooltip. */
 export function NavList({ collapsed, onNavigate }: NavListProps) {
   const { t } = useTranslation();
+  const context = useStoreContext();
+  const access = useAccess();
+  if (!context) return null;
   return (
     <ul className="grid gap-1">
-      {navItems.map((item) => {
+      {visibleNavItems(navItems, access).map((item) => {
         const label = t(item.labelKey);
         const link = (
           <Link
-            to={item.to}
+            {...item.link(context)}
             {...(collapsed ? { 'aria-label': label } : {})}
             {...(onNavigate ? { onClick: onNavigate } : {})}
             className={cn(

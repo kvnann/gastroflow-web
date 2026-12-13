@@ -8,6 +8,7 @@ import { i18n } from '@/lib/i18n';
 import { AppRouter, createAppRouter } from '@/router';
 import { endpointUrl, failEndpoint, okEndpoint, okMe, server, testTokens } from '@/test/msw';
 import { renderWithProviders, type SessionPreset } from '@/test/render';
+import { storePath } from '@/test/fixtures';
 import { t } from '@/test/translate';
 
 interface RouteInfo {
@@ -15,6 +16,9 @@ interface RouteInfo {
   isRoot: boolean;
   options: { component?: unknown; staticData?: { titleKey?: string } };
 }
+
+// Layouts only render their children.
+const layoutRoutes = new Set(['/_app', '/_app/b/$businessId', '/_app/b/$businessId/s/$storeId']);
 
 function documentTitle(pageKey: string): string {
   return t('app:documentTitle', { page: t(pageKey), appName: t('common:appName') });
@@ -28,7 +32,9 @@ describe('document title', () => {
     ['/reset-password?token=abc', 'auth:reset.title', 'anonymous'],
     ['/verify-email?token=title-1', 'app:titles.verifyEmail', 'anonymous'],
     ['/does-not-exist', 'common:notFound.title', 'anonymous'],
-    ['/dashboard', 'nav:dashboard', 'authenticated'],
+    [storePath(), 'nav:dashboard', 'authenticated'],
+    [storePath('workers'), 'nav:workers', 'authenticated'],
+    ['/onboarding', 'business:onboarding.title', 'authenticated'],
     ['/account', 'account:title', 'authenticated'],
   ])('%s is titled with %s', async (route, key, session) => {
     server.use(okEndpoint(endpoints.auth.verifyEmail));
@@ -53,7 +59,7 @@ describe('document title', () => {
     const router = createAppRouter({ history: createMemoryHistory() });
     const routes = Object.values(router.routesById as unknown as Record<string, RouteInfo>);
     const pages = routes.filter(
-      (route) => !route.isRoot && route.options.component && route.id !== '/_app',
+      (route) => !route.isRoot && route.options.component && !layoutRoutes.has(route.id),
     );
     expect(pages.length).toBeGreaterThan(0);
     for (const route of pages) {
@@ -80,7 +86,7 @@ describe('page structure', () => {
   });
 
   test.each([
-    ['/dashboard', () => t('home:greeting', { firstName: 'Mia' })],
+    [storePath(), () => t('home:greeting', { firstName: 'Mia' })],
     ['/account', () => t('account:title')],
   ])('%s has one main, owned by the shell, holding the h1', async (route, heading) => {
     renderWithProviders(<AppRouter />, { route, session: 'authenticated' });
@@ -93,7 +99,7 @@ describe('page structure', () => {
 
   test('the shell offers a skip link that focuses the main content', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<AppRouter />, { route: '/dashboard', session: 'authenticated' });
+    renderWithProviders(<AppRouter />, { route: storePath(), session: 'authenticated' });
     await screen.findByRole('heading', { level: 1 });
     const skip = screen.getByRole('link', { name: t('app:skipToContent') });
     expect(skip).toHaveAttribute('href', '#content');
@@ -148,7 +154,7 @@ describe('focus after navigation', () => {
 
   test('opening the account page from the user menu focuses its heading', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<AppRouter />, { route: '/dashboard', session: 'authenticated' });
+    renderWithProviders(<AppRouter />, { route: storePath(), session: 'authenticated' });
     await user.click(await screen.findByRole('button', { name: new RegExp(t('nav:userMenu')) }));
     await user.click(await screen.findByRole('menuitem', { name: t('nav:account') }));
     const heading = await screen.findByRole('heading', { level: 1, name: t('account:title') });

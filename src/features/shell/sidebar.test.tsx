@@ -7,8 +7,16 @@ import { describe, expect, test } from 'vitest';
 import { i18n } from '@/lib/i18n';
 import { AppRouter } from '@/router';
 import { useSession } from '@/features/session/use-session';
+import {
+  memberPermissions,
+  secondStoreId,
+  storePath,
+  testMembership,
+  businessId,
+  storeId,
+} from '@/test/fixtures';
 import { endpointUrl, failEndpoint, okEndpoint, server, testMe } from '@/test/msw';
-import { location, renderWithProviders } from '@/test/render';
+import { location, renderWithProviders, type RenderOptions } from '@/test/render';
 import { t } from '@/test/translate';
 import { setViewport } from '@/test/viewport';
 
@@ -16,13 +24,27 @@ import { setViewport } from '@/test/viewport';
 const userMenuName = () => new RegExp(t('nav:userMenu'));
 const nav = () => screen.getByRole('navigation', { name: t('nav:main') });
 
-async function renderShell(route = '/dashboard', alongside?: ReactNode) {
+async function renderShell(
+  route = storePath(),
+  alongside?: ReactNode,
+  options: Pick<RenderOptions, 'memberships' | 'permissions'> = {},
+) {
   const view = renderWithProviders(<AppRouter />, {
     route,
     session: 'authenticated',
+    ...options,
     ...(alongside ? { alongside } : {}),
   });
   await screen.findByRole('button', { name: userMenuName() });
+  // The links depend on the member's permissions, so a store page is ready once they are cached.
+  const storePage = /^\/b\/([^/]+)\/s\/([^/]+)\//.exec(route);
+  if (storePage) {
+    await waitFor(() => {
+      expect(
+        view.queryClient.getQueryData([storePage[1], storePage[2], 'my-permissions']),
+      ).toBeDefined();
+    });
+  }
   return view;
 }
 
@@ -95,6 +117,110 @@ describe('sidebar', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+  });
+});
+
+const navLinks = () =>
+  within(nav())
+    .getAllByRole('link')
+    .map((link) => link.textContent);
+
+describe('access-aware navigation', () => {
+  test('worker without grants sees only dashboard', async () => {
+    await renderShell(storePath(), undefined, { permissions: memberPermissions('worker', {}) });
+    expect(navLinks()).toEqual([t('nav:dashboard')]);
+  });
+
+  test('manager with workers view sees Workers', async () => {
+    await renderShell(storePath(), undefined, {
+      permissions: memberPermissions('manager', { workers: 'view' }),
+    });
+    expect(navLinks()).toEqual([t('nav:dashboard'), t('nav:workers')]);
+  });
+
+  test('a grant of level none shows nothing', async () => {
+    await renderShell(storePath(), undefined, {
+      permissions: memberPermissions('manager', { workers: 'none', activities: 'view' }),
+    });
+    expect(navLinks()).toEqual([t('nav:dashboard'), t('nav:activities')]);
+  });
+
+  test('owner sees stores and permission review', async () => {
+    await renderShell();
+    expect(navLinks()).toEqual([
+      t('nav:dashboard'),
+      t('nav:workers'),
+      t('nav:storeSettings'),
+      t('nav:activities'),
+      t('nav:stores'),
+      t('nav:permissionReview'),
+    ]);
+  });
+
+  test('a manager never sees owner-only items', async () => {
+    await renderShell(storePath(), undefined, {
+      permissions: memberPermissions('manager', { workers: 'edit', store_settings: 'edit' }),
+    });
+    expect(navLinks()).not.toContain(t('nav:stores'));
+    expect(navLinks()).not.toContain(t('nav:permissionReview'));
+  });
+
+  test('links point into the current store', async () => {
+    const user = userEvent.setup();
+    await renderShell();
+    await user.click(within(nav()).getByRole('link', { name: t('nav:workers') }));
+    await waitFor(() => {
+      expect(location()).toBe(storePath('workers'));
+    });
+  });
+
+  test('outside a store page the links use the last valid context', async () => {
+    localStorage.setItem('gf.lastContext', JSON.stringify({ businessId, storeId: secondStoreId }));
+    await renderShell('/account');
+    expect(await within(nav()).findByRole('link', { name: t('nav:workers') })).toHaveAttribute(
+      'href',
+      storePath('workers', secondStoreId),
+    );
+  });
+
+  test('a store the user cannot manage redirects a section page to the dashboard', async () => {
+    await renderShell(storePath('workers'), undefined, {
+      permissions: memberPermissions('worker', {}),
+    });
+    await waitFor(() => {
+      expect(location()).toBe(storePath());
+    });
+  });
+
+  test('owner-only pages redirect managers to the dashboard', async () => {
+    await renderShell(storePath('permissions-review'), undefined, {
+      permissions: memberPermissions('manager', { workers: 'edit' }),
+    });
+    await waitFor(() => {
+      expect(location()).toBe(storePath());
+    });
+  });
+
+  test('the stores page is only open to owners of the business', async () => {
+    await renderShell(`/b/${businessId}/stores`, undefined, {
+      memberships: [
+        testMembership({
+          businessId,
+          name: 'Schneider Gastro',
+          stores: [{ id: storeId, name: 'Stammhaus', role: 'manager' }],
+        }),
+      ],
+      permissions: memberPermissions('manager', { workers: 'edit' }),
+    });
+    await waitFor(() => {
+      expect(location()).toBe(storePath());
+    });
+  });
+
+  test('owners reach the stores page', async () => {
+    await renderShell(`/b/${businessId}/stores`);
+    expect(await screen.findByRole('heading', { name: t('stores:title') })).toBeInTheDocument();
+    expect(location()).toBe(`/b/${businessId}/stores`);
   });
 });
 
@@ -200,7 +326,7 @@ describe('profile updates racing the session', () => {
       }),
       okEndpoint(endpoints.auth.logout),
     );
-    await renderShell('/dashboard', <Probe />);
+    await renderShell(storePath(), <Probe />);
     await user.click(screen.getByRole('button', { name: userMenuName() }));
     await user.click(await screen.findByRole('menuitemradio', { name: 'Englisch' }));
     await user.click(screen.getByRole('button', { name: 'probe-sign-out' }));
@@ -213,7 +339,7 @@ describe('profile updates racing the session', () => {
 
   test('a profile request started earlier does not overwrite a newer applied profile', async () => {
     const user = userEvent.setup();
-    await renderShell('/dashboard', <Probe />);
+    await renderShell(storePath(), <Probe />);
     server.use(
       http.get(endpointUrl(endpoints.me.get), async () => {
         await delay(100);

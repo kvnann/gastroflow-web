@@ -1,13 +1,93 @@
-import type { LinkProps } from '@tanstack/react-router';
-import { LayoutDashboard, type LucideIcon } from 'lucide-react';
+import type { Section } from '@kvnann/gastroflow-domain';
+import { linkOptions, type LinkProps } from '@tanstack/react-router';
+import {
+  History,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  Store,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import type { StoreContext } from '@/features/context/resolve-context';
 
 export interface NavItem {
   id: string;
   labelKey: string;
   icon: LucideIcon;
-  to: NonNullable<LinkProps['to']>;
+  /** Path below `/b/<business>/s/<store>/` that identifies the item in the current URL; null for business pages. */
+  segment: string | null;
+  /** Section the user needs at least `view` on; null when the item has no section. */
+  section: Section | null;
+  ownerOnly?: boolean;
+  link: (context: StoreContext) => LinkProps;
 }
 
 export const navItems: NavItem[] = [
-  { id: 'dashboard', labelKey: 'nav:dashboard', icon: LayoutDashboard, to: '/dashboard' },
+  {
+    id: 'dashboard',
+    labelKey: 'nav:dashboard',
+    icon: LayoutDashboard,
+    segment: 'dashboard',
+    section: null,
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/dashboard', params: context }),
+  },
+  {
+    id: 'workers',
+    labelKey: 'nav:workers',
+    icon: Users,
+    segment: 'workers',
+    section: 'workers',
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/workers', params: context }),
+  },
+  {
+    id: 'store-settings',
+    labelKey: 'nav:storeSettings',
+    icon: Settings,
+    segment: 'store-settings',
+    section: 'store_settings',
+    link: (context) =>
+      linkOptions({ to: '/b/$businessId/s/$storeId/store-settings', params: context }),
+  },
+  {
+    id: 'activities',
+    labelKey: 'nav:activities',
+    icon: History,
+    segment: 'activities',
+    section: 'activities',
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/activities', params: context }),
+  },
+  {
+    id: 'stores',
+    labelKey: 'nav:stores',
+    icon: Store,
+    segment: null,
+    section: null,
+    ownerOnly: true,
+    link: (context) =>
+      linkOptions({ to: '/b/$businessId/stores', params: { businessId: context.businessId } }),
+  },
+  {
+    id: 'permissions-review',
+    labelKey: 'nav:permissionReview',
+    icon: ShieldCheck,
+    segment: 'permissions-review',
+    section: null,
+    ownerOnly: true,
+    link: (context) =>
+      linkOptions({ to: '/b/$businessId/s/$storeId/permissions-review', params: context }),
+  },
 ];
+
+interface NavAccess {
+  isOwner: boolean;
+  can: (section: Section, level: 'view' | 'edit') => boolean;
+}
+
+/** The items a member may open: owner-only items for owners, section items from `view` upwards. */
+export function visibleNavItems(items: readonly NavItem[], access: NavAccess): NavItem[] {
+  return items.filter((item) => {
+    if (item.ownerOnly && !access.isOwner) return false;
+    return item.section === null || access.can(item.section, 'view');
+  });
+}
