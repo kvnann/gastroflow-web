@@ -9,8 +9,10 @@ import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
 import { logoutSettled } from '@/lib/pending-logout';
 import { errorMessage } from './auth-errors';
-import { TextField } from './text-field';
-import { useAuthForm } from './use-auth-form';
+import { authMessages } from './auth-validation';
+
+import { TextField } from '@/lib/form/text-field';
+import { useZodForm } from '@/lib/form/use-zod-form';
 
 // The locale is the UI language at submit time, not a field the user fills in.
 const formSchema = registerRequestSchema.omit({ locale: true });
@@ -20,7 +22,11 @@ export function RegisterForm() {
   const { t, i18n } = useTranslation('auth');
   const { signIn } = useSession();
   const [error, setError] = useState<string | null>(null);
-  const form = useAuthForm(formSchema, { firstName: '', lastName: '', email: '', password: '' });
+  const form = useZodForm(
+    formSchema,
+    { firstName: '', lastName: '', email: '', password: '' },
+    authMessages,
+  );
 
   const onSubmit = form.handleSubmit(async (values) => {
     setError(null);

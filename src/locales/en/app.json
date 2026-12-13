@@ -4,5 +4,10 @@
   "notifications": "Notifications (Alt+T)",
   "titles": {
     "verifyEmail": "Verify email address"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Please enter a valid email address.",
+    "invalid": "Please check your input."
   }
 }

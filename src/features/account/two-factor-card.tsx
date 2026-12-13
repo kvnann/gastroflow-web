@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 import { errorMessage } from '@/features/auth/auth-errors';
-import { TextField } from '@/features/auth/text-field';
-import { useAuthForm } from '@/features/auth/use-auth-form';
+import { authMessages } from '@/features/auth/auth-validation';
+import { TextField } from '@/lib/form/text-field';
+import { useZodForm } from '@/lib/form/use-zod-form';
 import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
 
@@ -29,7 +30,7 @@ function ConfirmationForm({
   error: string | null;
 }) {
   const { t } = useTranslation(['auth', 'common']);
-  const form = useAuthForm(twoFactorEnableRequestSchema, { code: '', password: '' });
+  const form = useZodForm(twoFactorEnableRequestSchema, { code: '', password: '' }, authMessages);
   return (
     <Form {...form}>
       <form

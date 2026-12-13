@@ -103,8 +103,17 @@ describe('login form', () => {
   test('shows translated field errors for an empty submit', async () => {
     const user = await renderLogin();
     await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
-    const required = await screen.findAllByText(t('auth:validation.required'));
+    const required = await screen.findAllByText(t('app:validation.required'));
     expect(required).toHaveLength(2);
+  });
+
+  test('errors on screen follow a language change on the page', async () => {
+    const user = await renderLogin();
+    await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
+    await screen.findAllByText(t('app:validation.required'));
+    await user.selectOptions(screen.getByLabelText(t('common:language')), 'en');
+    expect(await screen.findAllByText('This field is required.')).toHaveLength(2);
+    expect(screen.queryByText('Dieses Feld ist erforderlich.')).not.toBeInTheDocument();
   });
 
   test('shows the email format error', async () => {
@@ -112,7 +121,7 @@ describe('login form', () => {
     await user.type(screen.getByLabelText(t('auth:login.email')), 'not-an-email');
     await user.type(screen.getByLabelText(t('auth:login.password')), 'x');
     await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
-    expect(await screen.findByText(t('auth:validation.email'))).toBeInTheDocument();
+    expect(await screen.findByText(t('app:validation.email'))).toBeInTheDocument();
   });
 
   test('returns to the redirect target after signing in', async () => {

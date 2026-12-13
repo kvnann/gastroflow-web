@@ -4,5 +4,10 @@
   "notifications": "Benachrichtigungen (Alt+T)",
   "titles": {
     "verifyEmail": "E-Mail-Adresse bestätigen"
+  },
+  "validation": {
+    "required": "Dieses Feld ist erforderlich.",
+    "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    "invalid": "Bitte überprüfen Sie Ihre Eingabe."
   }
 }

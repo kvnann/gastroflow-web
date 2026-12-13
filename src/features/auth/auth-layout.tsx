@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CONTENT_ID } from '@/features/navigation/focus-page';
+import { LanguageSwitch } from './language-switch';
 
 export function AuthLayout({
   title,
@@ -36,6 +37,7 @@ export function AuthLayout({
           ) : null}
           <CardContent className="grid gap-4">{children}</CardContent>
         </Card>
+        <LanguageSwitch />
       </div>
     </main>
   );
