@@ -1,4 +1,9 @@
-import { endpoints, type Membership, type MyPermissions } from '@kvnann/gastroflow-contracts';
+import {
+  endpoints,
+  type Business,
+  type Membership,
+  type MyPermissions,
+} from '@kvnann/gastroflow-contracts';
 import type { PermissionLevel, Section } from '@kvnann/gastroflow-domain';
 import { http, HttpResponse } from 'msw';
 import { endpointUrl } from './msw';
@@ -96,4 +101,30 @@ export function okMyPermissions(permissions: PermissionsFor) {
 /** URL of a store page in the default context. */
 export function storePath(section = 'dashboard', store: string = storeId): string {
   return `/b/${businessId}/s/${store}/${section}`;
+}
+
+/** A business as the API returns it; `createdAt` drives the owner two-factor deadline. */
+export function testBusiness(id: string, createdAt: string = new Date().toISOString()): Business {
+  return {
+    id,
+    country: 'DE',
+    status: 'active',
+    createdAt,
+    displayName: 'Schneider Gastro',
+    legalName: 'Schneider Gastro GmbH',
+    address: { street: 'Hauptstraße 1', postalCode: '10115', city: 'Berlin' },
+    taxNumber: null,
+  };
+}
+
+/** Answers every business lookup with a business created at `createdAt` (default: just now). */
+export function okBusiness(createdAt?: string) {
+  return http.get(endpointUrl(endpoints.businesses.get), ({ params }) =>
+    HttpResponse.json(testBusiness(String(params.businessId), createdAt)),
+  );
+}
+
+/** An ISO instant `days` full days (plus an hour) in the past. */
+export function daysAgo(days: number): string {
+  return new Date(Date.now() - days * 86_400_000 - 3_600_000).toISOString();
 }

@@ -25,3 +25,9 @@ export function stringifySearch(search: Record<string, unknown>): string {
   const text = params.toString();
   return text ? `?${text}` : '';
 }
+
+/** Search params of the account page when a blocked write sent the owner to set up two-factor. */
+export const accountSearchSchema = z.object({
+  setup2fa: z.string().optional().catch(undefined),
+  return: z.string().optional().catch(undefined),
+});

@@ -7,7 +7,7 @@ import { errorMessage } from '@/features/auth/auth-errors';
 import { api } from '@/lib/api';
 
 /** Shown while the email address is unverified; offers to send the verification mail again. */
-export function VerifyEmailNotice() {
+export function VerifyEmailNotice({ message }: { message?: string }) {
   const { t } = useTranslation();
   const resend = useMutation({
     mutationFn: () => api.call(endpoints.auth.resendVerification),
@@ -17,7 +17,7 @@ export function VerifyEmailNotice() {
   });
   return (
     <div className="grid max-w-md gap-2 rounded-md border p-3 text-sm">
-      <p>{t('auth:verify.notVerified')}</p>
+      <p>{message ?? t('auth:verify.notVerified')}</p>
       {resend.isError ? (
         <p role="alert" className="text-destructive">
           {errorMessage(t, resend.error)}

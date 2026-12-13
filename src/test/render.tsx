@@ -8,6 +8,7 @@ import { AppProviders } from '@/app-providers';
 import { createAppRouter, type AppRouterInstance } from '@/router';
 import {
   defaultMemberships,
+  okBusiness,
   okMemberships,
   okMyPermissions,
   ownerPermissions,
@@ -27,6 +28,8 @@ export interface RenderOptions {
   memberships?: Membership[];
   /** My permissions per store; defaults to owner rights. */
   permissions?: PermissionsFor;
+  /** When the owned businesses were created; defaults to just now. */
+  businessCreatedAt?: string;
   /** Rendered next to `ui` inside the providers, e.g. a probe that drives the session. */
   alongside?: ReactNode;
 }
@@ -48,6 +51,7 @@ function presetHandlers(session: SessionPreset, options: RenderOptions) {
   const afterSignIn = [
     okMemberships(options.memberships ?? defaultMemberships),
     okMyPermissions(options.permissions ?? ownerPermissions),
+    okBusiness(options.businessCreatedAt),
   ];
   if (session === 'anonymous') return [failRefresh(401), ...afterSignIn];
   return [okRefresh(), okMe(session === 'authenticated' ? {} : session), ...afterSignIn];

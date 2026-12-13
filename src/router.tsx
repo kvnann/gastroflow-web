@@ -3,6 +3,7 @@ import { createRouter, RouterProvider, type RouterHistory } from '@tanstack/reac
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { GuardsReadyContext } from '@/features/access/guards-ready';
 import { parseSearch, stringifySearch } from '@/features/auth/search';
+import { useOwner2faRedirect } from '@/features/security/handle-owner-2fa';
 import { useSession } from '@/features/session/use-session';
 import type { RouterContext } from './router-context';
 import { routeTree } from './routeTree.gen';
@@ -34,6 +35,7 @@ declare module '@tanstack/react-router' {
 export function AppRouter({ router }: { router?: AppRouterInstance }) {
   const [fallback] = useState(() => router ?? createAppRouter());
   const active = router ?? fallback;
+  useOwner2faRedirect(active);
   const queryClient = useQueryClient();
   const session = useSession();
   // Guards read the session, so they run again whenever the signed-in identity changes. A page
