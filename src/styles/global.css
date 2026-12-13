@@ -1,0 +1,56 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme inline {
+  --color-background: var(--gf-color-bg);
+  --color-foreground: var(--gf-color-text);
+  --color-card: var(--gf-color-bg);
+  --color-card-foreground: var(--gf-color-text);
+  --color-popover: var(--gf-color-bg);
+  --color-popover-foreground: var(--gf-color-text);
+  --color-primary: var(--gf-color-primary);
+  --color-primary-foreground: var(--gf-color-primary-text);
+  --color-secondary: var(--gf-color-surface);
+  --color-secondary-foreground: var(--gf-color-text);
+  --color-muted: var(--gf-color-surface);
+  --color-muted-foreground: var(--gf-color-text-muted);
+  --color-accent: var(--gf-color-surface);
+  --color-accent-foreground: var(--gf-color-text);
+  --color-destructive: var(--gf-color-danger);
+  --color-warning: var(--gf-color-warning);
+  --color-success: var(--gf-color-success);
+  --color-open-shift: var(--gf-color-open-shift);
+  --color-border: var(--gf-color-border);
+  --color-input: var(--gf-color-border);
+  --color-ring: var(--gf-color-primary);
+
+  --radius-sm: var(--gf-radius-sm);
+  --radius-md: var(--gf-radius-md);
+  --radius-lg: var(--gf-radius-lg);
+
+  --spacing: var(--gf-space-1);
+
+  --font-sans: var(--gf-font-family);
+
+  --text-xs: var(--gf-font-size-xs);
+  --text-sm: var(--gf-font-size-sm);
+  --text-base: var(--gf-font-size-md);
+  --text-lg: var(--gf-font-size-lg);
+  --text-xl: var(--gf-font-size-xl);
+
+  --font-weight-normal: var(--gf-font-weight-regular);
+  --font-weight-medium: var(--gf-font-weight-medium);
+  --font-weight-semibold: var(--gf-font-weight-semibold);
+
+  --shadow-sm: var(--gf-shadow-sm);
+  --shadow-md: var(--gf-shadow-md);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
