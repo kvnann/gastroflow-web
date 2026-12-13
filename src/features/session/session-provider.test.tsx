@@ -35,6 +35,7 @@ function Probe() {
         type="button"
         onClick={() =>
           void session.signIn({
+            userId: testMe.id,
             accessToken: 'signed-in-token',
             accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
           })
@@ -174,6 +175,7 @@ describe('SessionProvider', () => {
       http.post(endpointUrl(endpoints.auth.refresh), () => {
         refresh();
         return HttpResponse.json({
+          userId: testMe.id,
           accessToken: 'test-access-token',
           accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
         });
@@ -210,6 +212,7 @@ describe('SessionProvider', () => {
         http.post(endpointUrl(endpoints.auth.refresh), async () => {
           await gate;
           return HttpResponse.json({
+            userId: testMe.id,
             accessToken: accessTokenFor(testMe.id),
             accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
           });
@@ -338,6 +341,7 @@ describe('SessionProvider', () => {
             onClick={() => {
               void session.signOut();
               void session.signIn({
+                userId: testMe.id,
                 accessToken: 'new-token',
                 accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
               });
@@ -365,6 +369,7 @@ describe('SessionProvider', () => {
       http.post(endpointUrl(endpoints.auth.refresh), async () => {
         await gate;
         return HttpResponse.json({
+          userId: testMe.id,
           accessToken: accessTokenFor(testMe.id),
           accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
         });
@@ -447,6 +452,7 @@ describe('SessionProvider across tabs', () => {
       http.post(endpointUrl(endpoints.auth.refresh), () => {
         refreshes += 1;
         return HttpResponse.json({
+          userId: refreshes === 1 ? testMe.id : jonas.id,
           accessToken: accessTokenFor(refreshes === 1 ? testMe.id : jonas.id),
           accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
         });
@@ -470,6 +476,7 @@ describe('SessionProvider across tabs', () => {
       http.post(endpointUrl(endpoints.auth.refresh), () => {
         refresh();
         return HttpResponse.json({
+          userId: testMe.id,
           accessToken: accessTokenFor(testMe.id),
           accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
         });
@@ -541,6 +548,7 @@ describe('SessionProvider identity check after a refresh', () => {
       http.post(endpointUrl(endpoints.auth.refresh), () => {
         refreshes += 1;
         return HttpResponse.json({
+          userId: refreshes === 1 ? testMe.id : jonas.id,
           accessToken: accessTokenFor(refreshes === 1 ? testMe.id : jonas.id),
           accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
         });
