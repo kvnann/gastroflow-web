@@ -36,7 +36,7 @@ function BackLink() {
 
 function Page() {
   const { t } = useTranslation(['app', 'common', 'permissions', 'workers']);
-  const { businessId, memberId } = Route.useParams();
+  const { businessId, storeId, memberId } = Route.useParams();
   const access = useAccess();
   const { data: memberships } = useMemberships();
   const { data: member, error, refetch } = useQuery(memberQuery(businessId, memberId));
@@ -87,7 +87,9 @@ function Page() {
           {access.isOwner && active ? (
             <OwnerActions businessId={businessId} member={member} />
           ) : null}
-          {canEdit ? <LeaveDialog businessId={businessId} member={member} /> : null}
+          {canEdit ? (
+            <LeaveDialog businessId={businessId} storeId={storeId} member={member} />
+          ) : null}
         </div>
       </div>
       <MemberProfileCard member={member} />

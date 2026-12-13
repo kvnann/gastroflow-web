@@ -115,7 +115,11 @@ export function PermissionMatrix({
     setRejections(new Map());
     try {
       await save.mutateAsync({
-        grants: sections.map((section) => ({ section, ...values[section] })),
+        grants: sections.map((section) => ({
+          section,
+          level: values[section].level,
+          canGrant: values[section].level === 'none' ? false : values[section].canGrant,
+        })),
       });
       setDraft(null);
       toast.success(t('permissions:saved'));
@@ -174,6 +178,10 @@ export function PermissionMatrix({
             const rejection = rejections.get(section);
             const name = t(`permissions:sections.${section}.name`);
             const toggled = { level: value.level, canGrant: !value.canGrant };
+            const toggleReason =
+              value.level === 'none'
+                ? t('permissions:rejections.CANNOT_DELEGATE_WITHOUT_ACCESS')
+                : verdict(section, toggled);
             return (
               <tr
                 key={section}
@@ -216,13 +224,13 @@ export function PermissionMatrix({
                   );
                 })}
                 <td className="px-3 py-2 text-center">
-                  <Explained reason={verdict(section, toggled)}>
+                  <Explained reason={toggleReason}>
                     <input
                       type="checkbox"
                       role="switch"
                       aria-label={t('app:permissions.canGrantFor', { section: name })}
-                      checked={value.canGrant}
-                      disabled={verdict(section, toggled) !== null}
+                      checked={value.canGrant && value.level !== 'none'}
+                      disabled={toggleReason !== null}
                       onChange={() => {
                         change(section, toggled);
                       }}

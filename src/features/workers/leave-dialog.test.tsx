@@ -2,24 +2,32 @@ import { endpoints } from '@kvnann/gastroflow-contracts';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AppRouter } from '@/router';
-import { memberPermissions, storePath, testMember, testId } from '@/test/fixtures';
+import {
+  memberPermissions,
+  okStoreGet,
+  storeId,
+  storePath,
+  testId,
+  testMember,
+  testStore,
+} from '@/test/fixtures';
 import { endpointUrl, failEndpoint, server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
 
 function today(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${String(now.getFullYear())}-${month}-${day}`;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
 }
 
-function renderDetail(options: { owner?: boolean; permissions?: 'owner' | 'worker' } = {}) {
+function renderDetail(
+  options: { owner?: boolean; permissions?: 'owner' | 'worker'; timezone?: string } = {},
+) {
   const bodies: unknown[] = [];
   const member = testMember({ isOwner: options.owner ?? false, stores: [] });
   server.use(
+    okStoreGet([testStore({ id: storeId, timezone: options.timezone ?? 'Europe/Berlin' })]),
     http.get(endpointUrl(endpoints.members.get), () => HttpResponse.json(member)),
     http.get(endpointUrl(endpoints.permissions.getForMember), () =>
       HttpResponse.json({ memberId: member.id, storeId: testId(11), role: 'worker', grants: [] }),
@@ -44,7 +52,21 @@ async function openDialog(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole('dialog');
 }
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('leave dialog', () => {
+  test.each([
+    ['Pacific/Auckland', '2027-03-02'],
+    ['Pacific/Pago_Pago', '2027-03-01'],
+  ])('proposes the day in the store time zone (%s)', async (timezone, expected) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-01T23:30:00Z') });
+    const { user } = renderDetail({ timezone });
+    const dialog = await openDialog(user);
+    expect(within(dialog).getByLabelText(t('workers:leave.date'))).toHaveValue(expected);
+  });
+
   test('proposes today and says what ends: access, the current contract, future contracts', async () => {
     const { user } = renderDetail();
     const dialog = await openDialog(user);

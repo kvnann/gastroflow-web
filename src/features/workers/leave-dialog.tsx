@@ -1,4 +1,5 @@
 import type { Member } from '@kvnann/gastroflow-contracts';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -15,22 +16,34 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/features/auth/auth-errors';
+import { storeQuery } from '@/features/stores/use-store-queries';
 import { useLeave } from './use-member-queries';
 
-/** Today in the browser's calendar as an ISO date, the default leaving date. */
-function today(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${String(now.getFullYear())}-${month}-${day}`;
+/** Today as an ISO date in the store's time zone: the store's day is the day that counts for a leave. */
+function today(timeZone: string | undefined): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    ...(timeZone ? { timeZone } : {}),
+  }).format(new Date());
 }
 
 /** Records that a member leaves the business on a date; says what that ends, contracts included. */
-export function LeaveDialog({ businessId, member }: { businessId: string; member: Member }) {
+export function LeaveDialog({
+  businessId,
+  storeId,
+  member,
+}: {
+  businessId: string;
+  storeId: string;
+  member: Member;
+}) {
   const { t } = useTranslation(['workers', 'common', 'app']);
   const leave = useLeave(businessId, member.id);
+  const { data: store } = useQuery(storeQuery(businessId, storeId));
   const [open, setOpen] = useState(false);
-  const [leftOn, setLeftOn] = useState(today);
+  const [leftOn, setLeftOn] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (): Promise<void> => {
@@ -54,7 +67,7 @@ export function LeaveDialog({ businessId, member }: { businessId: string; member
       onOpenChange={(next) => {
         setOpen(next);
         if (next) {
-          setLeftOn(today());
+          setLeftOn(today(store?.timezone));
           setError(null);
         }
       }}

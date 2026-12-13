@@ -191,6 +191,23 @@ describe('permission matrix', () => {
     expect(availabilityRow).not.toHaveAttribute('aria-invalid');
   });
 
+  test('the can-grant switch is off-limits at none and saving clears grant rights there', async () => {
+    const { user, puts } = renderMatrix({
+      actor: 'owner',
+      held: { absences: { level: 'none', canGrant: true } },
+    });
+    const name = t('app:permissions.canGrantFor', { section: sectionName('absences') });
+    expect(await screen.findByRole('switch', { name })).toBeDisabled();
+    expect(screen.getByRole('switch', { name })).not.toBeChecked();
+    await user.click(await cell('shifts', 'view'));
+    await user.click(screen.getByRole('button', { name: t('common:save') }));
+    await waitFor(() => {
+      expect(puts).toHaveLength(1);
+    });
+    const body = puts[0] as { grants: { section: string; canGrant: boolean }[] };
+    expect(body.grants).toContainEqual({ section: 'absences', level: 'none', canGrant: false });
+  });
+
   test('own permissions are read-only', async () => {
     renderMatrix({ actor: 'owner', memberId: testId(900) });
     expect(await cell('shifts', 'view')).toBeDisabled();
