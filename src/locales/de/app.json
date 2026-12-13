@@ -9,5 +9,34 @@
     "required": "Dieses Feld ist erforderlich.",
     "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
     "invalid": "Bitte überprüfen Sie Ihre Eingabe."
+  },
+  "workers": {
+    "tablist": "Teamansichten",
+    "statusFilter": "Statusfilter",
+    "allStatuses": "Alle",
+    "name": "Name",
+    "noRole": "Nicht zugeordnet",
+    "loadMore": "Mehr laden",
+    "loadError": "Das Team konnte nicht geladen werden.",
+    "invite": {
+      "title": "Teammitglied einladen",
+      "description": "Die Person erhält eine E-Mail mit einem Link zum Beitreten.",
+      "store": "Standort",
+      "role": "Rolle",
+      "noStores": "Du kannst für keinen Standort Einladungen verschicken.",
+      "managerRestricted": "Nur Inhaber und Manager eines Standorts können dort Manager einladen.",
+      "duplicateStore": "Jeder Standort kann nur einmal hinzugefügt werden.",
+      "storeRequired": "Füge mindestens einen Standort hinzu.",
+      "emailTaken": "Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.",
+      "rateLimited": "Du hast zu viele Einladungen verschickt. Bitte versuche es später erneut."
+    },
+    "invitations": {
+      "name": "Person",
+      "actions": "Aktionen",
+      "resent": "Die Einladung wurde erneut gesendet.",
+      "revokeConfirm": "Die Einladung für {{email}} ist danach nicht mehr gültig.",
+      "resendRateLimited": "Diese Einladung wurde zu oft erneut gesendet. Bitte versuche es später erneut.",
+      "loadError": "Die Einladungen konnten nicht geladen werden."
+    }
   }
 }

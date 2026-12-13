@@ -9,5 +9,34 @@
     "required": "This field is required.",
     "email": "Please enter a valid email address.",
     "invalid": "Please check your input."
+  },
+  "workers": {
+    "tablist": "Team views",
+    "statusFilter": "Status filter",
+    "allStatuses": "All",
+    "name": "Name",
+    "noRole": "Not assigned",
+    "loadMore": "Load more",
+    "loadError": "The team could not be loaded.",
+    "invite": {
+      "title": "Invite team member",
+      "description": "The person receives an email with a link to join.",
+      "store": "Store",
+      "role": "Role",
+      "noStores": "You can't invite people to any store.",
+      "managerRestricted": "Only owners and managers of a store can invite managers there.",
+      "duplicateStore": "Each store can only be added once.",
+      "storeRequired": "Add at least one store.",
+      "emailTaken": "There is already an open invitation for this email address.",
+      "rateLimited": "You have sent too many invitations. Please try again later."
+    },
+    "invitations": {
+      "name": "Person",
+      "actions": "Actions",
+      "resent": "The invitation was sent again.",
+      "revokeConfirm": "The invitation for {{email}} will no longer be valid.",
+      "resendRateLimited": "This invitation was resent too often. Please try again later.",
+      "loadError": "The invitations could not be loaded."
+    }
   }
 }

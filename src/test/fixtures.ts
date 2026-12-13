@@ -153,3 +153,9 @@ export function okStoreGet(stores: Store[]) {
       : HttpResponse.json({ code: 'NOT_FOUND', message: 'NOT_FOUND' }, { status: 404 });
   });
 }
+
+/** Narrows an indexed access in a test; fails loudly instead of asserting. */
+export function defined<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error('Expected a value');
+  return value;
+}

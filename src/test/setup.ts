@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { tokenStore } from '@/lib/api';
 import { i18n, initI18n } from '@/lib/i18n';
 import { server } from './msw';
+import { installIntersectionObserver } from './intersection';
 import { matchMediaMock, resetViewport } from './viewport';
 
 await initI18n('de');
@@ -40,3 +41,6 @@ globalThis.ResizeObserver = class {
   unobserve = vi.fn();
   disconnect = vi.fn();
 };
+
+// The team list loads its next page when its end scrolls into view; jsdom cannot observe that.
+installIntersectionObserver();
