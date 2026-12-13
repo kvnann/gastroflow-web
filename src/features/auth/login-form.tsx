@@ -4,7 +4,7 @@ import {
   loginRequestSchema,
   totpCodeSchema,
 } from '@kvnann/gastroflow-contracts';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -39,6 +39,7 @@ function CredentialsStep({
   error: string | null;
 }) {
   const { t } = useTranslation('auth');
+  const redirect = useSearch({ strict: false }).redirect;
   const form = useZodForm(credentialsSchema, { email: initialEmail, password: '' });
   return (
     <Form {...form}>
@@ -73,7 +74,7 @@ function CredentialsStep({
           <Link to="/forgot-password" className="underline">
             {t('login.forgot')}
           </Link>
-          <Link to="/register" className="underline">
+          <Link to="/register" search={redirect ? { redirect } : {}} className="underline">
             {t('login.noAccount')}
           </Link>
         </div>

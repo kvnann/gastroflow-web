@@ -6,6 +6,7 @@ import {
   writeLastContext,
   type StoreContext,
 } from './resolve-context';
+import { readPendingInvite } from '@/features/invitations/pending-invite';
 import { myPermissionsQuery } from '@/features/access/use-access';
 import { membershipsQuery } from './use-memberships';
 
@@ -15,6 +16,12 @@ import { membershipsQuery } from './use-memberships';
  */
 export async function redirectToLanding(context: RouterContext): Promise<void> {
   if (context.session.status !== 'authenticated') return;
+  // An invitation opened before sign-up or sign-in is finished first (the verify-email detour loses the redirect).
+  const pendingInvite = readPendingInvite();
+  if (pendingInvite !== null) {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- redirect() is the router's control-flow signal
+    throw redirect({ to: '/invite', search: { token: pendingInvite }, replace: true });
+  }
   const memberships = await context.queryClient.query(membershipsQuery);
   const target = resolveContext(memberships, readLastContext());
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- redirect() is the router's control-flow signal

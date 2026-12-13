@@ -1,6 +1,6 @@
 import { endpoints, registerRequestSchema } from '@kvnann/gastroflow-contracts';
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ const formSchema = registerRequestSchema.omit({ locale: true });
 export function RegisterForm() {
   const { t, i18n } = useTranslation('auth');
   const { signIn } = useSession();
+  const redirect = useSearch({ strict: false }).redirect;
   const [error, setError] = useState<string | null>(null);
   const form = useZodForm(
     formSchema,
@@ -78,7 +79,11 @@ export function RegisterForm() {
         <Button type="submit" disabled={form.formState.isSubmitting}>
           {t('register.submit')}
         </Button>
-        <Link to="/login" className="text-center text-sm underline">
+        <Link
+          to="/login"
+          search={redirect ? { redirect } : {}}
+          className="text-center text-sm underline"
+        >
           {t('register.hasAccount')}
         </Link>
       </form>
