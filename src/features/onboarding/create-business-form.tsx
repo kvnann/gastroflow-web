@@ -23,27 +23,40 @@ import { useZodForm } from '@/lib/form/use-zod-form';
 
 const DEFAULT_TIMEZONE = 'Europe/Berlin';
 
-/** Optional inputs are plain strings in the form; empty ones are left out of the request. */
+const requestShape = createBusinessRequestSchema.shape;
+const storeShape = requestShape.store.shape;
+
+/** An empty optional input counts as absent before the contract's rule for the value applies. */
+function optionalText(schema: z.ZodType<string | null | undefined, string | null | undefined>) {
+  return z
+    .string()
+    .transform((value): string | null | undefined => value.trim() || undefined)
+    .pipe(schema);
+}
+
+/**
+ * Every rule sits on its field, so each step reports its own errors; a rule behind a final
+ * `.pipe` would stay hidden until all fields of both steps are valid.
+ */
 const formSchema = z
   .object({
-    displayName: z.string(),
-    legalName: z.string(),
+    displayName: requestShape.displayName,
+    legalName: requestShape.legalName,
     address: addressSchema,
-    taxNumber: z.string(),
+    taxNumber: optionalText(requestShape.taxNumber),
     store: z.object({
-      name: z.string(),
+      name: storeShape.name,
       address: addressSchema,
       region: regionSchema,
-      timezone: z.string(),
-      phone: z.string(),
+      timezone: storeShape.timezone,
+      phone: optionalText(storeShape.phone),
     }),
   })
   .transform(({ taxNumber, store: { phone, ...store }, ...business }): CreateBusinessRequest => ({
     ...business,
-    ...(taxNumber.trim() ? { taxNumber: taxNumber.trim() } : {}),
-    store: { ...store, ...(phone.trim() ? { phone: phone.trim() } : {}) },
-  }))
-  .pipe(createBusinessRequestSchema);
+    ...(taxNumber ? { taxNumber } : {}),
+    store: { ...store, ...(phone ? { phone } : {}) },
+  }));
 
 const emptyAddress = { street: '', postalCode: '', city: '' };
 
@@ -77,6 +90,8 @@ export function CreateBusinessForm() {
   const queryClient = useQueryClient();
   const [step, setStep] = useState<'business' | 'store'>('business');
   const [error, setError] = useState<string | null>(null);
+  // Set once the business exists; from then on only the navigation may be retried.
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const form = useZodForm(formSchema, defaultValues);
   const zones = useMemo(() => timezoneOptions(), []);
   const regionOptions = regions.map((region) => ({
@@ -94,7 +109,28 @@ export function CreateBusinessForm() {
     setStep('store');
   };
 
+  const finish = async (businessId: string): Promise<void> => {
+    setError(null);
+    try {
+      // The response carries no store id; the memberships do.
+      const memberships = await queryClient.query({ ...membershipsQuery, staleTime: 0 });
+      const store = memberships
+        .find((membership) => membership.business.id === businessId)
+        ?.stores.find((candidate) => candidate.status === 'active');
+      if (!store) {
+        await router.navigate({ to: '/dashboard' });
+        return;
+      }
+      const context = { businessId, storeId: store.id };
+      writeLastContext(context);
+      await router.navigate({ to: '/b/$businessId/s/$storeId/dashboard', params: context });
+    } catch (caught) {
+      setError(errorMessage(t, caught));
+    }
+  };
+
   const submit = form.handleSubmit(async (body: CreateBusinessRequest) => {
+    if (createdId !== null) return;
     setError(null);
     let businessId: string;
     try {
@@ -103,25 +139,30 @@ export function CreateBusinessForm() {
       setError(errorMessage(t, caught));
       return;
     }
-    // The response carries no store id; the memberships do.
-    const memberships = await queryClient.query({ ...membershipsQuery, staleTime: 0 });
-    const store = memberships
-      .find((membership) => membership.business.id === businessId)
-      ?.stores.find((candidate) => candidate.status === 'active');
-    if (!store) {
-      await router.navigate({ to: '/dashboard' });
-      return;
-    }
-    const context = { businessId, storeId: store.id };
-    writeLastContext(context);
-    await router.navigate({ to: '/b/$businessId/s/$storeId/dashboard', params: context });
+    setCreatedId(businessId);
+    await finish(businessId);
   });
 
   return (
     <Form {...form}>
       <form noValidate className="grid max-w-md gap-4" onSubmit={(event) => void submit(event)}>
         <h2 className="text-lg font-medium">{t(`business:onboarding.steps.${step}`)}</h2>
-        {step === 'business' ? (
+        {createdId !== null ? (
+          <>
+            {error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
+            <Button
+              type="button"
+              className="justify-self-start"
+              onClick={() => void finish(createdId)}
+            >
+              {t('common:retry')}
+            </Button>
+          </>
+        ) : step === 'business' ? (
           <>
             <TextField
               control={form.control}
@@ -206,6 +247,7 @@ export function CreateBusinessForm() {
               <Button
                 type="button"
                 variant="ghost"
+                disabled={form.formState.isSubmitting}
                 onClick={() => {
                   setStep('business');
                 }}

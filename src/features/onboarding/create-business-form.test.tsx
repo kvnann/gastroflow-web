@@ -126,4 +126,51 @@ describe('create business form', () => {
     expect(await screen.findByText(t('errors:EMAIL_NOT_VERIFIED'))).toBeInTheDocument();
     expect(location()).toBe('/onboarding');
   });
+
+  test('step one rejects empty names even when the address is valid', async () => {
+    const { user } = renderOnboarding();
+    await user.type(await screen.findByLabelText(t('stores:fields.street')), 'Hauptstraße 1');
+    await user.type(screen.getByLabelText(t('stores:fields.postalCode')), '10115');
+    await user.type(screen.getByLabelText(t('stores:fields.city')), 'Berlin');
+    await user.click(screen.getByRole('button', { name: t('business:onboarding.next') }));
+    expect(await screen.findAllByText(t('app:validation.required'))).toHaveLength(2);
+    expect(screen.queryByLabelText(t('stores:fields.name'))).not.toBeInTheDocument();
+  });
+
+  test('a failing memberships refetch never allows a second business', async () => {
+    const { user, bodies } = renderOnboarding();
+    await fillBusiness(user);
+    await user.click(screen.getByRole('button', { name: t('business:onboarding.next') }));
+    await user.type(await screen.findByLabelText(t('stores:fields.name')), 'Stammhaus');
+    await user.selectOptions(screen.getByLabelText(t('stores:fields.region')), 'DE-BY');
+    server.use(
+      http.post(endpointUrl(endpoints.businesses.create), async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json(testBusiness(newBusinessId), { status: 201 });
+      }),
+      failEndpoint(endpoints.me.memberships, 500, 'INTERNAL'),
+    );
+    await user.click(screen.getByRole('button', { name: t('business:create.submit') }));
+    expect(await screen.findByText(t('errors:INTERNAL'))).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: t('business:create.submit') }),
+    ).not.toBeInTheDocument();
+    server.use(
+      http.get(endpointUrl(endpoints.me.memberships), () =>
+        HttpResponse.json([
+          testMembership({
+            businessId: newBusinessId,
+            name: 'Schneider Gastro',
+            owner: true,
+            stores: [{ id: newStoreId, name: 'Stammhaus' }],
+          }),
+        ]),
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: t('common:retry') }));
+    await waitFor(() => {
+      expect(location()).toBe(`/b/${newBusinessId}/s/${newStoreId}/dashboard`);
+    });
+    expect(bodies).toHaveLength(1);
+  });
 });
