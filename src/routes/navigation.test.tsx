@@ -18,7 +18,12 @@ interface RouteInfo {
 }
 
 // Layouts only render their children.
-const layoutRoutes = new Set(['/_app', '/_app/b/$businessId', '/_app/b/$businessId/s/$storeId']);
+const layoutRoutes = new Set([
+  '/_app',
+  '/_app/b/$businessId',
+  '/_app/b/$businessId/s/$storeId',
+  '/_app/b/$businessId/s/$storeId/workers',
+]);
 
 function documentTitle(pageKey: string): string {
   return t('app:documentTitle', { page: t(pageKey), appName: t('common:appName') });

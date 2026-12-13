@@ -1,6 +1,7 @@
 import {
   endpoints,
   type Business,
+  type Member,
   type Membership,
   type MyPermissions,
   type Store,
@@ -158,4 +159,23 @@ export function okStoreGet(stores: Store[]) {
 export function defined<T>(value: T | undefined): T {
   if (value === undefined) throw new Error('Expected a value');
   return value;
+}
+
+/** A team member of the default business, assigned to the first store as a worker. */
+export function testMember(spec: Partial<Member> = {}): Member {
+  return {
+    id: testId(500),
+    userId: testId(501),
+    firstName: 'Jonas',
+    lastName: 'Weber',
+    email: 'jonas.weber@example.com',
+    isOwner: false,
+    clockCode: 4711,
+    status: 'active',
+    birthDate: null,
+    joinedAt: '2026-01-01T00:00:00.000Z',
+    leftOn: null,
+    stores: [{ storeId, role: 'worker', active: true }],
+    ...spec,
+  };
 }

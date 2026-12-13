@@ -37,6 +37,51 @@
       "revokeConfirm": "Die Einladung für {{email}} ist danach nicht mehr gültig.",
       "resendRateLimited": "Diese Einladung wurde zu oft erneut gesendet. Bitte versuche es später erneut.",
       "loadError": "Die Einladungen konnten nicht geladen werden."
+    },
+    "detail": {
+      "back": "Zurück zum Team",
+      "loadError": "Die Person konnte nicht geladen werden.",
+      "notFoundTitle": "Person nicht gefunden",
+      "notFoundDescription": "Diese Person gibt es nicht oder Sie dürfen sie nicht sehen.",
+      "profile": {
+        "title": "Profil",
+        "notSet": "Nicht angegeben",
+        "joinedAt": "Eingetreten",
+        "leftOn": "Ausgetreten am",
+        "owner": "Inhaber:in des Unternehmens"
+      },
+      "stores": {
+        "ownerNoStores": "Inhaber:innen haben Zugriff auf alle Standorte und keine Standortzuordnungen.",
+        "store": "Standort",
+        "role": "Rolle",
+        "roleOf": "Rolle in {{store}}",
+        "noneLeft": "Es gibt keinen weiteren Standort, dem Sie diese Person zuordnen können.",
+        "managerRestricted": "Nur Inhaber:innen und Manager:innen eines Standorts können dort Manager:innen zuordnen.",
+        "demoteHint": "Wird eine Manager:in zur Mitarbeiter:in, entfallen ihre Berechtigungen für Lohnabrechnung und Zeiterfassung.",
+        "removed": "Die Standortzuordnung wurde entfernt.",
+        "readOnly": "Sie dürfen die Standortzuordnungen dieser Person nicht ändern."
+      },
+      "owners": {
+        "title": "Inhaber:in",
+        "makeClears": "Inhaber:innen haben keine Standortzuordnungen und keine einzelnen Berechtigungen: Beides wird bei {{name}} entfernt.",
+        "removeKeeps": "{{name}} bleibt Teil des Unternehmens, ohne Standorte.",
+        "asOwner": "{{name}} ist Inhaber:in dieses Unternehmens."
+      },
+      "leave": {
+        "contracts": "Der an diesem Tag gültige Vertrag endet an diesem Tag. Verträge, die noch nicht begonnen haben, werden storniert.",
+        "left": "Diese Person ist am {{date}} ausgetreten.",
+        "invalidDate": "Geben Sie das Austrittsdatum ein."
+      }
     }
+  },
+  "permissions": {
+    "title": "Berechtigungen in {{store}}",
+    "cell": "{{section}}: {{level}}",
+    "section": "Bereich",
+    "canGrantFor": "Darf vergeben: {{section}}",
+    "managerOnlyHint": "Nur für Manager:innen",
+    "rejected": "Die Berechtigungen wurden nicht gespeichert. Prüfen Sie die markierten Bereiche.",
+    "loadError": "Die Berechtigungen konnten nicht geladen werden.",
+    "notAssigned": "Diese Person ist diesem Standort nicht zugeordnet."
   }
 }

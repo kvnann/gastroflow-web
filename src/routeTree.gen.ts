@@ -28,6 +28,8 @@ import { Route as AppBBusinessIdSStoreIdDashboardRouteImport } from './routes/_a
 import { Route as AppBBusinessIdSStoreIdPermissionsReviewRouteImport } from './routes/_app/b.$businessId/s.$storeId/permissions-review'
 import { Route as AppBBusinessIdSStoreIdStoreSettingsRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings'
 import { Route as AppBBusinessIdSStoreIdWorkersRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers'
+import { Route as AppBBusinessIdSStoreIdWorkersIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers.index'
+import { Route as AppBBusinessIdSStoreIdWorkersMemberIdRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers.$memberId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -129,6 +131,18 @@ const AppBBusinessIdSStoreIdWorkersRoute =
     path: '/workers',
     getParentRoute: () => AppBBusinessIdSStoreIdRoute,
   } as any)
+const AppBBusinessIdSStoreIdWorkersIndexRoute =
+  AppBBusinessIdSStoreIdWorkersIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppBBusinessIdSStoreIdWorkersRoute,
+  } as any)
+const AppBBusinessIdSStoreIdWorkersMemberIdRoute =
+  AppBBusinessIdSStoreIdWorkersMemberIdRouteImport.update({
+    id: '/$memberId',
+    path: '/$memberId',
+    getParentRoute: () => AppBBusinessIdSStoreIdWorkersRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -147,8 +161,10 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
   '/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   '/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsRoute
-  '/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersRoute
+  '/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersRouteWithChildren
   '/b/$businessId/s/$storeId/': typeof AppBBusinessIdSStoreIdIndexRoute
+  '/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
+  '/b/$businessId/s/$storeId/workers/': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -166,8 +182,9 @@ export interface FileRoutesByTo {
   '/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
   '/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   '/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsRoute
-  '/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersRoute
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdIndexRoute
+  '/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
+  '/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -188,8 +205,10 @@ export interface FileRoutesById {
   '/_app/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
   '/_app/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   '/_app/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsRoute
-  '/_app/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersRoute
+  '/_app/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersRouteWithChildren
   '/_app/b/$businessId/s/$storeId/': typeof AppBBusinessIdSStoreIdIndexRoute
+  '/_app/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
+  '/_app/b/$businessId/s/$storeId/workers/': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -212,6 +231,8 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/store-settings'
     | '/b/$businessId/s/$storeId/workers'
     | '/b/$businessId/s/$storeId/'
+    | '/b/$businessId/s/$storeId/workers/$memberId'
+    | '/b/$businessId/s/$storeId/workers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -229,8 +250,9 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/dashboard'
     | '/b/$businessId/s/$storeId/permissions-review'
     | '/b/$businessId/s/$storeId/store-settings'
-    | '/b/$businessId/s/$storeId/workers'
     | '/b/$businessId/s/$storeId'
+    | '/b/$businessId/s/$storeId/workers/$memberId'
+    | '/b/$businessId/s/$storeId/workers'
   id:
     | '__root__'
     | '/'
@@ -252,6 +274,8 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/s/$storeId/store-settings'
     | '/_app/b/$businessId/s/$storeId/workers'
     | '/_app/b/$businessId/s/$storeId/'
+    | '/_app/b/$businessId/s/$storeId/workers/$memberId'
+    | '/_app/b/$businessId/s/$storeId/workers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -399,15 +423,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBBusinessIdSStoreIdWorkersRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdRoute
     }
+    '/_app/b/$businessId/s/$storeId/workers/': {
+      id: '/_app/b/$businessId/s/$storeId/workers/'
+      path: '/'
+      fullPath: '/b/$businessId/s/$storeId/workers/'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdWorkersIndexRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdWorkersRoute
+    }
+    '/_app/b/$businessId/s/$storeId/workers/$memberId': {
+      id: '/_app/b/$businessId/s/$storeId/workers/$memberId'
+      path: '/$memberId'
+      fullPath: '/b/$businessId/s/$storeId/workers/$memberId'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdWorkersMemberIdRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdWorkersRoute
+    }
   }
 }
+
+interface AppBBusinessIdSStoreIdWorkersRouteChildren {
+  AppBBusinessIdSStoreIdWorkersMemberIdRoute: typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
+  AppBBusinessIdSStoreIdWorkersIndexRoute: typeof AppBBusinessIdSStoreIdWorkersIndexRoute
+}
+
+const AppBBusinessIdSStoreIdWorkersRouteChildren: AppBBusinessIdSStoreIdWorkersRouteChildren =
+  {
+    AppBBusinessIdSStoreIdWorkersMemberIdRoute:
+      AppBBusinessIdSStoreIdWorkersMemberIdRoute,
+    AppBBusinessIdSStoreIdWorkersIndexRoute:
+      AppBBusinessIdSStoreIdWorkersIndexRoute,
+  }
+
+const AppBBusinessIdSStoreIdWorkersRouteWithChildren =
+  AppBBusinessIdSStoreIdWorkersRoute._addFileChildren(
+    AppBBusinessIdSStoreIdWorkersRouteChildren,
+  )
 
 interface AppBBusinessIdSStoreIdRouteChildren {
   AppBBusinessIdSStoreIdActivitiesRoute: typeof AppBBusinessIdSStoreIdActivitiesRoute
   AppBBusinessIdSStoreIdDashboardRoute: typeof AppBBusinessIdSStoreIdDashboardRoute
   AppBBusinessIdSStoreIdPermissionsReviewRoute: typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   AppBBusinessIdSStoreIdStoreSettingsRoute: typeof AppBBusinessIdSStoreIdStoreSettingsRoute
-  AppBBusinessIdSStoreIdWorkersRoute: typeof AppBBusinessIdSStoreIdWorkersRoute
+  AppBBusinessIdSStoreIdWorkersRoute: typeof AppBBusinessIdSStoreIdWorkersRouteWithChildren
   AppBBusinessIdSStoreIdIndexRoute: typeof AppBBusinessIdSStoreIdIndexRoute
 }
 
@@ -420,7 +476,8 @@ const AppBBusinessIdSStoreIdRouteChildren: AppBBusinessIdSStoreIdRouteChildren =
       AppBBusinessIdSStoreIdPermissionsReviewRoute,
     AppBBusinessIdSStoreIdStoreSettingsRoute:
       AppBBusinessIdSStoreIdStoreSettingsRoute,
-    AppBBusinessIdSStoreIdWorkersRoute: AppBBusinessIdSStoreIdWorkersRoute,
+    AppBBusinessIdSStoreIdWorkersRoute:
+      AppBBusinessIdSStoreIdWorkersRouteWithChildren,
     AppBBusinessIdSStoreIdIndexRoute: AppBBusinessIdSStoreIdIndexRoute,
   }
 

@@ -1,4 +1,5 @@
 import type { Member } from '@kvnann/gastroflow-contracts';
+import { Link } from '@tanstack/react-router';
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,9 +45,13 @@ export function WorkersTable({ businessId, storeId }: { businessId: string; stor
           header: t('app:workers.name'),
           cell: ({ row }) => (
             <div>
-              <div className="font-medium">
+              <Link
+                to="/b/$businessId/s/$storeId/workers/$memberId"
+                params={{ businessId, storeId, memberId: row.original.id }}
+                className="font-medium underline-offset-2 hover:underline"
+              >
                 {row.original.firstName} {row.original.lastName}
-              </div>
+              </Link>
               <div className="text-xs text-muted-foreground">{row.original.email}</div>
             </div>
           ),
@@ -75,7 +80,7 @@ export function WorkersTable({ businessId, storeId }: { businessId: string; stor
           cell: ({ row }) => t(`workers:status.${row.original.status}`),
         }),
       ]),
-    [t, storeId],
+    [t, businessId, storeId],
   );
   const table = useTable({ features, columns, data: members, getRowId: (member) => member.id });
 
