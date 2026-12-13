@@ -24,10 +24,8 @@ test.beforeAll(async ({ browser }) => {
     await page.getByLabel(de.auth.register.email).fill(email);
     await page.getByLabel(de.auth.register.password).fill(PASSWORD);
     await page.getByRole('button', { name: de.auth.register.submit }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(
-      page.getByRole('heading', { name: de.home.greeting.replace('{{firstName}}', 'Mia') }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page.getByRole('heading', { name: de.business.onboarding.title })).toBeVisible();
   } finally {
     await page.close();
   }
@@ -42,7 +40,7 @@ async function login(page: Page, password: string): Promise<void> {
   await page.getByLabel(de.auth.login.email).fill(email);
   await page.getByLabel(de.auth.login.password).fill(password);
   await page.getByRole('button', { name: de.auth.login.submit }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\/onboarding$/);
 }
 
 test('log in, verify, use the shell, switch language and log out', async ({ page }) => {
@@ -52,9 +50,7 @@ test('log in, verify, use the shell, switch language and log out', async ({ page
   await page.goto(verifyLink);
   await expect(page.getByRole('heading', { name: de.auth.verify.success })).toBeVisible();
   await page.getByRole('link', { name: de.auth.verify.continue }).click();
-  await expect(
-    page.getByRole('heading', { name: de.home.greeting.replace('{{firstName}}', 'Mia') }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: de.business.onboarding.title })).toBeVisible();
 
   await page.getByRole('button', { name: de.nav.collapse }).click();
   await expect(page.getByRole('button', { name: de.nav.expand })).toBeVisible();
@@ -63,13 +59,9 @@ test('log in, verify, use the shell, switch language and log out', async ({ page
 
   await page.getByRole('button', { name: de.nav.userMenu }).click();
   await page.getByRole('menuitemradio', { name: de.common.languages.en }).click();
-  await expect(
-    page.getByRole('heading', { name: en.home.greeting.replace('{{firstName}}', 'Mia') }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: en.business.onboarding.title })).toBeVisible();
   await page.reload();
-  await expect(
-    page.getByRole('heading', { name: en.home.greeting.replace('{{firstName}}', 'Mia') }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: en.business.onboarding.title })).toBeVisible();
   await expect(page.getByRole('button', { name: en.nav.expand })).toBeVisible();
 
   await page.getByRole('button', { name: en.nav.userMenu }).click();
@@ -91,5 +83,9 @@ test('reset a forgotten password and log in with the new one', async ({ page }) 
 
   await login(page, NEW_PASSWORD);
   // The account language depends on whether the other test already switched it.
-  await expect(page.getByRole('heading', { name: /^(Hallo|Hello), Mia$/ })).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name: new RegExp(`^(${de.business.onboarding.title}|${en.business.onboarding.title})$`),
+    }),
+  ).toBeVisible();
 });
