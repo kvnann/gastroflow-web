@@ -210,6 +210,8 @@
     "coverageWindow": "{{from}}–{{to}}: {{planned}} von {{required}} geplant",
     "weekSection": "Woche {{range}}",
     "inactive": "ausgeschieden",
-    "tabs": "Bereiche des Schichtplans"
+    "tabs": "Bereiche des Schichtplans",
+    "dayLockedRefused": "Die Schicht kann nicht auf einen abgeschlossenen Tag verschoben werden.",
+    "invalidTime": "Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht. Bitte wähle eine andere Zeit."
   }
 }

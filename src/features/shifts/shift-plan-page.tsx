@@ -1,5 +1,4 @@
 import { todayIn } from '@kvnann/gastroflow-domain';
-import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
@@ -17,7 +16,6 @@ import { HistoryFilter } from './history-filter';
 import { PlanGrid, type StaffingData } from './plan-grid';
 import { defaultRange, normalizeRange, type PlanRange } from './plan-range';
 import { ShiftEditor, type EditorTarget } from './shift-editor';
-import { toastShiftError } from './shift-errors';
 import { planViewQuery, useShiftMutations, type ShiftPatch } from './use-shift-queries';
 import type { Shift } from '@kvnann/gastroflow-contracts';
 
@@ -66,8 +64,7 @@ function PlanLoader({
   isCurrent: boolean;
   onSearchChange: (next: PlanRange | null) => void;
 }) {
-  const { t, i18n } = useTranslation(['shifts', 'app']);
-  const locale = resolveLocale(i18n.language);
+  const { t } = useTranslation(['shifts', 'app']);
   const access = useAccess();
   const canEdit = access.ready && access.can('shifts', 'edit');
   const viewQuery = useQuery(planViewQuery(businessId, storeId, range));
@@ -99,16 +96,9 @@ function PlanLoader({
   }, []);
   const moveShift = useCallback(
     (shift: Shift, patch: ShiftPatch) => {
-      update(
-        { shift, patch },
-        {
-          onError: (error) => {
-            toastShiftError(t, locale, error);
-          },
-        },
-      );
+      update({ shift, patch });
     },
-    [update, t, locale],
+    [update],
   );
 
   const staffing = useMemo<StaffingData | undefined>(

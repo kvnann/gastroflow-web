@@ -1,5 +1,5 @@
 import { endpoints, type Shift } from '@kvnann/gastroflow-contracts';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { testId } from '@/test/fixtures';
@@ -186,5 +186,26 @@ describe('shift editor', () => {
         within(dialog).getByLabelText(t('shifts:editor.start'), { selector: 'input' }),
       ).toHaveValue('10:00');
     });
+  });
+
+  test('a time in the daylight saving gap is explained', async () => {
+    const { user } = renderPlan({ view: planView([lenaShift]) });
+    const dialog = await openEditor(user, lenaShift);
+    fireEvent.change(within(dialog).getByLabelText(t('shifts:editor.date')), {
+      target: { value: '2026-03-29' },
+    });
+    fireEvent.change(
+      within(dialog).getByLabelText(t('shifts:editor.start'), { selector: 'input' }),
+      {
+        target: { value: '02:30' },
+      },
+    );
+    fireEvent.change(within(dialog).getByLabelText(t('shifts:editor.end'), { selector: 'input' }), {
+      target: { value: '03:00' },
+    });
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      t('app:shiftPlan.invalidTime'),
+    );
+    expect(within(dialog).getByRole('button', { name: t('common:save') })).toBeDisabled();
   });
 });

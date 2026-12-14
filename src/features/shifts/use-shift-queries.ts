@@ -6,7 +6,10 @@ import {
 } from '@kvnann/gastroflow-contracts';
 import { isoWeekStart, shiftInterval } from '@kvnann/gastroflow-domain';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toastShiftError } from './shift-errors';
 import { api } from '@/lib/api';
 import type { PlanRange } from './plan-range';
 
@@ -58,6 +61,8 @@ export function useShiftMutations(businessId: string, storeId: string, range: Pl
     void queryClient.invalidateQueries({ queryKey: key });
   };
   const view = () => queryClient.getQueryData<PlanView>(key);
+  const { t, i18n } = useTranslation(['shifts']);
+  const locale = resolveLocale(i18n.language);
   // Writes to one shift run one after the other, each with the version the previous one produced.
   const chains = useRef(new Map<string, Promise<unknown>>());
   const pending = useRef(new Map<string, number>());
@@ -75,7 +80,8 @@ export function useShiftMutations(businessId: string, storeId: string, range: Pl
 
   const update = useMutation({
     mutationKey: ['shift-write'],
-    mutationFn: ({ shift, patch }: { shift: Shift; patch: ShiftPatch }) =>
+    // `quiet` leaves the message to the caller (the editor shows it inline).
+    mutationFn: ({ shift, patch }: { shift: Shift; patch: ShiftPatch; quiet?: boolean }) =>
       enqueue(shift.id, () => {
         const current = view()?.shifts.find((candidate) => candidate.id === shift.id);
         return api.call(endpoints.shifts.update, {
@@ -96,8 +102,10 @@ export function useShiftMutations(businessId: string, storeId: string, range: Pl
       }
       return { original };
     },
-    onError: (_error, { shift }, context) => {
+    onError: (error, { shift, quiet }, context) => {
       count(shift.id, -1);
+      // Reported here, not per call: TanStack runs per-call callbacks for the latest call only.
+      if (quiet !== true) toastShiftError(t, locale, error);
       queryClient.setQueryData(
         key,
         mapShift(view(), shift.id, () => context?.original ?? shift),
@@ -168,10 +176,14 @@ export function useShiftMutations(businessId: string, storeId: string, range: Pl
   const remove = useMutation({
     mutationKey: ['shift-delete'],
     mutationFn: (shift: Shift) =>
-      api.call(endpoints.shifts.remove, {
-        params: { businessId, storeId, shiftId: shift.id },
-        query: { version: view()?.shifts.find((s) => s.id === shift.id)?.version ?? shift.version },
-      }),
+      enqueue(shift.id, () =>
+        api.call(endpoints.shifts.remove, {
+          params: { businessId, storeId, shiftId: shift.id },
+          query: {
+            version: view()?.shifts.find((s) => s.id === shift.id)?.version ?? shift.version,
+          },
+        }),
+      ),
     onMutate: async (shift) => {
       await queryClient.cancelQueries({ queryKey: key });
       const before = view();

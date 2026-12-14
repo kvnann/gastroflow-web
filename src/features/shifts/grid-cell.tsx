@@ -61,11 +61,11 @@ export const GridCell = memo(function GridCell({
   renderProbe.onCell?.(id);
   const editable = canEdit && !locked;
   return (
-    <CellShell id={id} disabled={!editable} locked={locked}>
+    // Locked cells stay targets for editors so that a drop there can be refused with a message.
+    <CellShell id={id} disabled={!canEdit} locked={locked}>
       {editable && (
         <button
           type="button"
-          tabIndex={-1}
           aria-label={t('grid.addShift')}
           className="absolute inset-0 cursor-pointer hover:bg-primary/5"
           onClick={() => {
@@ -74,7 +74,12 @@ export const GridCell = memo(function GridCell({
         />
       )}
       {shifts.map((shift) => (
-        <ShiftChip key={shift.id} shift={shift} editable={editable} />
+        <ShiftChip
+          key={shift.id}
+          shift={shift}
+          // A shift still being created has no server id to move or open yet.
+          editable={editable && !shift.id.startsWith('pending-')}
+        />
       ))}
     </CellShell>
   );

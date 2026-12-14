@@ -6,11 +6,11 @@ import type {
   StaffingRequirement,
 } from '@kvnann/gastroflow-contracts';
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DragLayer } from './drag-layer';
 import { GridEnvContext, type GridEnv } from './grid-env';
-import { gridRows, groupShifts } from './group-shifts';
+import { createGroupCache, gridRows, groupShifts } from './group-shifts';
 import { staffingCoverage, type CoverageWindow } from './staffing-coverage';
 import { usePlanDnd } from './use-plan-dnd';
 import type { ShiftPatch } from './use-shift-queries';
@@ -46,7 +46,13 @@ export const PlanGrid = memo(function PlanGrid({
 }) {
   const { t, i18n } = useTranslation(['shifts', 'app']);
   const locale = resolveLocale(i18n.language);
-  const { cells, weeks } = useMemo(() => groupShifts(view), [view]);
+  const [cache] = useState(createGroupCache);
+  // Whoever cannot edit sees published shifts only, whatever the server sent.
+  const shown = useMemo(
+    () => (canEdit ? view : { ...view, shifts: view.shifts.filter((shift) => shift.published) }),
+    [canEdit, view],
+  );
+  const { cells, weeks } = useMemo(() => groupShifts(shown, cache), [shown, cache]);
   const openLabel = t('shifts:grid.openShifts');
   const rows = useMemo(() => gridRows(view, openLabel), [view, openLabel]);
   const env = useMemo<GridEnv>(

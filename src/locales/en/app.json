@@ -210,6 +210,8 @@
     "coverageWindow": "{{from}}–{{to}}: {{planned}} of {{required}} planned",
     "weekSection": "Week {{range}}",
     "inactive": "left",
-    "tabs": "Shift plan sections"
+    "tabs": "Shift plan sections",
+    "dayLockedRefused": "The shift cannot be moved to a closed day.",
+    "invalidTime": "This time does not exist on that day because the clocks change. Please choose another time."
   }
 }

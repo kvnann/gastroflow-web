@@ -12,7 +12,16 @@ export interface GroupedShifts {
   weeks: string[][];
 }
 
-let previousCells = new Map<string, Shift[]>();
+/** The cells of the previous grouping; one per grid, so grids never share or retain each other's shifts. */
+export interface GroupCache {
+  previous: Map<string, Shift[]>;
+}
+
+export function createGroupCache(): GroupCache {
+  return { previous: new Map() };
+}
+
+const sharedCache = createGroupCache();
 
 function violationSignature(shift: Shift): string {
   return shift.violations
@@ -59,7 +68,7 @@ function weeksOf(from: string, to: string): string[][] {
  * a refetch. Changes are detected by shift id and version plus the fields a refetch can alter
  * without a version bump (violations, pending claims).
  */
-export function groupShifts(view: PlanView): GroupedShifts {
+export function groupShifts(view: PlanView, cache: GroupCache = sharedCache): GroupedShifts {
   const cells = new Map<string, Shift[]>();
   for (const shift of view.shifts) {
     const key = cellKey(shift.assigneeMemberId, shift.date);
@@ -69,10 +78,10 @@ export function groupShifts(view: PlanView): GroupedShifts {
   }
   for (const [key, cell] of cells) {
     cell.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    const before = previousCells.get(key);
+    const before = cache.previous.get(key);
     if (before && sameCell(before, cell)) cells.set(key, before);
   }
-  previousCells = cells;
+  cache.previous = cells;
   return { cells, weeks: weeksOf(view.from, view.to) };
 }
 

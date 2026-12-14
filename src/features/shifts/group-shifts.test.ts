@@ -2,7 +2,7 @@ import type { Shift } from '@kvnann/gastroflow-contracts';
 import { describe, expect, test } from 'vitest';
 import { testId } from '@/test/fixtures';
 import { testRoster, testShift, testView } from '@/test/shifts';
-import { cellKey, gridRows, groupShifts } from './group-shifts';
+import { cellKey, createGroupCache, gridRows, groupShifts } from './group-shifts';
 
 const lena = testId(401);
 const sara = testId(402);
@@ -104,6 +104,20 @@ describe('groupShifts', () => {
           },
         ],
       }),
+    );
+    expect(b.cells.get(`${lena}|2026-12-15`)).not.toBe(a.cells.get(`${lena}|2026-12-15`));
+  });
+});
+
+describe('group cache', () => {
+  test('separate caches do not share cells', () => {
+    const view = testView({
+      shifts: [testShift({ id: testId(1), assigneeMemberId: lena, date: '2026-12-15' })],
+    });
+    const a = groupShifts(view, createGroupCache());
+    const b = groupShifts(
+      { ...view, shifts: view.shifts.map((s) => ({ ...s })) },
+      createGroupCache(),
     );
     expect(b.cells.get(`${lena}|2026-12-15`)).not.toBe(a.cells.get(`${lena}|2026-12-15`));
   });

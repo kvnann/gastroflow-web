@@ -114,6 +114,7 @@ describe('plan grid', () => {
     );
     await dragShift(user, testId(3), `${lena}|2026-12-15`);
     expect(seen).toEqual([]);
+    expect(await screen.findByText(t('app:shiftPlan.dayLockedRefused'))).toBeVisible();
     expect(chipIn(`${lena}|2026-12-16`)).toBeInTheDocument();
   });
 
@@ -277,5 +278,59 @@ describe('plan grid', () => {
     });
     await ready();
     expect(document.querySelector('[data-coverage]')).toBeNull();
+  });
+
+  test('every failed move is reported, also when drags overlap', async () => {
+    installGridLayout();
+    const first = testShift({ id: testId(1), date: '2026-12-15', assigneeMemberId: lena });
+    const second = testShift({ id: testId(2), date: '2026-12-16', assigneeMemberId: lena });
+    server.use(
+      http.patch(endpointUrl(endpoints.shifts.update), async ({ params }) => {
+        if (params.shiftId === first.id) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          return HttpResponse.json(
+            { code: 'VERSION_CONFLICT', message: '', details: { currentVersion: 5 } },
+            { status: 409 },
+          );
+        }
+        return HttpResponse.json({
+          shift: { ...second, assigneeMemberId: sara, version: 2 },
+          warnings: [],
+        });
+      }),
+    );
+    const { user } = renderPlan({ view: planView([first, second]) });
+    await ready();
+    await dragShift(user, first.id, `${sara}|2026-12-15`);
+    await dragShift(user, second.id, `${sara}|2026-12-16`);
+    expect(
+      await screen.findByText(t('shifts:editor.conflict'), {}, { timeout: 3000 }),
+    ).toBeVisible();
+    expect(chipIn(`${lena}|2026-12-15`, first.id)).toBeInTheDocument();
+  }, 15_000);
+
+  test('a worker does not see unpublished shifts of a published week', async () => {
+    renderPlan({
+      role: 'worker',
+      view: planView(
+        [
+          { ...lenaShift, published: true },
+          { ...lenaShift, id: testId(8), published: false, startTime: '05:00' },
+        ],
+        {
+          canEdit: false,
+          plans: [testPlan({ id: testId(300), weekStart: '2026-12-14', status: 'published' })],
+        },
+      ),
+    });
+    await ready();
+    expect(document.querySelectorAll('[data-shift-id]')).toHaveLength(1);
+  });
+
+  test('empty cells offer a keyboard reachable add button', async () => {
+    renderPlan({ view: planView([]) });
+    await ready();
+    const button = document.querySelector('[data-cell-key] button');
+    expect(button).not.toHaveAttribute('tabindex', '-1');
   });
 });

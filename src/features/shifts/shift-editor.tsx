@@ -189,7 +189,7 @@ function EditorForm({
   error: unknown;
   onError: (error: unknown) => void;
 }) {
-  const { t, i18n } = useTranslation(['shifts', 'common']);
+  const { t, i18n } = useTranslation(['shifts', 'common', 'app']);
   const locale = resolveLocale(i18n.language);
   const [draft, setDraft] = useState<Draft>(() =>
     shift
@@ -210,6 +210,8 @@ function EditorForm({
 
   const interval = shiftInterval(draft, view.timezone);
   const breakMinutes = Number(draft.breakMinutes);
+  // A wall-clock time the clocks skip has no length; say so instead of just blocking the save.
+  const inGap = interval === null && draft.startTime !== '' && draft.endTime !== '';
   const parsed = createShiftRequestSchema.safeParse(toBody(draft));
   const valid = parsed.success && interval !== null && draft.breakMinutes !== '';
 
@@ -282,7 +284,7 @@ function EditorForm({
       onClose();
       return;
     }
-    mutations.update.mutate({ shift, patch }, { onSuccess: onClose, onError: fail });
+    mutations.update.mutate({ shift, patch, quiet: true }, { onSuccess: onClose, onError: fail });
   };
 
   const remove = (): void => {
@@ -336,7 +338,7 @@ function EditorForm({
           <Input
             id="shift-start"
             type="time"
-            step={300}
+            step={900}
             required
             value={draft.startTime}
             onChange={(event) => {
@@ -349,7 +351,7 @@ function EditorForm({
           <Input
             id="shift-end"
             type="time"
-            step={300}
+            step={900}
             required
             value={draft.endTime}
             onChange={(event) => {
@@ -431,6 +433,11 @@ function EditorForm({
             ))}
           </ul>
         </section>
+      )}
+      {inGap && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('app:shiftPlan.invalidTime')}
+        </p>
       )}
       {error !== null && refused.length === 0 && (
         <p role="alert" className="text-sm text-destructive">
