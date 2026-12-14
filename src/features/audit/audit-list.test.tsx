@@ -30,6 +30,7 @@ function entry(n: number, overrides: Partial<AuditEntry> = {}): AuditEntry {
     after: { name: 'Neu' },
     reason: null,
     createdAt: '2026-03-02T11:30:00.000Z',
+    redacted: false,
     ...overrides,
   };
 }
@@ -112,6 +113,7 @@ describe('activities', () => {
         entityType: 'contract',
         before: null,
         after: { hourlyRateCents: null, weeklyMinutes: 1200 },
+        redacted: true,
       }),
     ]);
     const user = renderList({
