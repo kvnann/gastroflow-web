@@ -186,5 +186,30 @@
     "exceptionSaved": "Die Ausnahme wurde gespeichert.",
     "exceptionDeleted": "Die Ausnahme wurde gelöscht.",
     "dateRequired": "Bitte ein Datum wählen."
+  },
+  "shiftPlan": {
+    "timeBar": "Schichtzeit auf der 24-Stunden-Leiste",
+    "period": "Zeitraum",
+    "from": "Von",
+    "to": "Bis",
+    "backToCurrent": "Zurück zu den aktuellen Wochen",
+    "loadError": "Der Schichtplan konnte nicht geladen werden.",
+    "noPublishedWeeks": "Für diesen Zeitraum wurde kein Schichtplan veröffentlicht.",
+    "dragInstructions": "Mit der Leertaste die Schicht aufnehmen, mit den Pfeiltasten auf einen anderen Tag oder eine andere Person verschieben, mit der Leertaste ablegen und mit Escape abbrechen.",
+    "dragStart": "Schicht {{shift}} aufgenommen.",
+    "dragOver": "Schicht {{shift}} befindet sich über {{target}}.",
+    "dragOverNone": "Schicht {{shift}} befindet sich über keinem Tag.",
+    "dragEnd": "Schicht {{shift}} auf {{target}} abgelegt.",
+    "dragCancel": "Das Verschieben der Schicht {{shift}} wurde abgebrochen.",
+    "cellLabel": "{{member}}, {{date}}",
+    "pendingClaims_one": "{{count}} offene Anfrage",
+    "pendingClaims_other": "{{count}} offene Anfragen",
+    "breakShort": "{{minutes}} Min. Pause",
+    "hasNote": "Hat eine Notiz",
+    "coverage": "Besetzung",
+    "coverageWindow": "{{from}}–{{to}}: {{planned}} von {{required}} geplant",
+    "weekSection": "Woche {{range}}",
+    "inactive": "ausgeschieden",
+    "tabs": "Bereiche des Schichtplans"
   }
 }

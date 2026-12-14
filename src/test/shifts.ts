@@ -1,0 +1,104 @@
+import {
+  endpoints,
+  type ExternalShift,
+  type PlanView,
+  type RosterEntry,
+  type Shift,
+  type ShiftPlan,
+} from '@kvnann/gastroflow-contracts';
+import { shiftInterval } from '@kvnann/gastroflow-domain';
+import { http, HttpResponse } from 'msw';
+import { storeId, testId } from './fixtures';
+import { endpointUrl } from './msw';
+
+const timezone = 'Europe/Berlin';
+
+/** A shift as the plan view returns it; start and end instants follow the times in Berlin. */
+export function testShift(spec: Partial<Shift> & { id: string; date: string }): Shift {
+  const base = {
+    storeId,
+    planId: testId(300),
+    startTime: '09:00',
+    endTime: '17:00',
+    plannedBreakMinutes: 30,
+    description: null,
+    assigneeMemberId: null,
+    version: 1,
+    published: false,
+    pendingClaimCount: 0,
+    violations: [],
+    ...spec,
+  };
+  const interval = shiftInterval(base, timezone);
+  return {
+    startsAt: interval?.start.toISOString() ?? `${base.date}T00:00:00.000Z`,
+    endsAt: interval?.end.toISOString() ?? `${base.date}T00:00:00.000Z`,
+    ...base,
+  };
+}
+
+export function testRoster(spec: Partial<RosterEntry> & { memberId: string }): RosterEntry {
+  return {
+    firstName: 'Lena',
+    lastName: 'Hoffmann',
+    role: 'worker',
+    active: true,
+    birthDate: null,
+    ...spec,
+  };
+}
+
+export function testPlan(spec: Partial<ShiftPlan> & { weekStart: string }): ShiftPlan {
+  return {
+    id: testId(300),
+    storeId,
+    status: 'draft',
+    version: 1,
+    publishedAt: null,
+    ...spec,
+  };
+}
+
+/** A plan view; defaults to a four-week range starting on Monday 2026-12-14 with the editor flag set. */
+export function testView(spec: Partial<PlanView> = {}): PlanView {
+  return {
+    from: '2026-12-14',
+    to: '2027-01-10',
+    timezone,
+    today: '2026-12-14',
+    restMinutes: 660,
+    canEdit: true,
+    plans: [],
+    shifts: [],
+    roster: [],
+    externalShifts: [],
+    ...spec,
+  };
+}
+
+export function testExternalShift(
+  spec: Partial<ExternalShift> & { id: string; memberId: string; date: string },
+): ExternalShift {
+  const base = {
+    storeId: testId(12),
+    startTime: '18:00',
+    endTime: '02:00',
+    plannedBreakMinutes: 30,
+    timezone,
+    restMinutes: 660,
+    ...spec,
+  };
+  const interval = shiftInterval(base, timezone);
+  return {
+    startsAt: interval?.start.toISOString() ?? '',
+    endsAt: interval?.end.toISOString() ?? '',
+    ...base,
+  };
+}
+
+/** Answers the plan view endpoint; `view` may be a function so a test can change it between requests. */
+export function okPlanView(view: PlanView | (() => PlanView)) {
+  return http.get(endpointUrl(endpoints.shifts.range), () =>
+    HttpResponse.json(typeof view === 'function' ? view() : view),
+  );
+}
