@@ -1,8 +1,11 @@
 import { endpoints, type Shift } from '@kvnann/gastroflow-contracts';
 import { screen, waitFor, within } from '@testing-library/react';
+import { realtimeEvents } from '@kvnann/gastroflow-contracts';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
+import { act } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { testId } from '@/test/fixtures';
+import { lastSocket } from '@/test/fake-io';
+import { businessId, storeId, testId } from '@/test/fixtures';
 import { endpointUrl, server } from '@/test/msw';
 import { chipIn, dragShift, installGridLayout, renderPlan } from '@/test/plan';
 import { testPlan, testRoster, testShift, testView } from '@/test/shifts';
@@ -307,6 +310,59 @@ describe('plan grid', () => {
       await screen.findByText(t('shifts:editor.conflict'), {}, { timeout: 3000 }),
     ).toBeVisible();
     expect(chipIn(`${lena}|2026-12-15`, first.id)).toBeInTheDocument();
+  }, 15_000);
+
+  test('refetches and realtime echoes wait while shift writes are in flight', async () => {
+    installGridLayout();
+    const first = testShift({ id: testId(1), date: '2026-12-15', assigneeMemberId: lena });
+    const second = testShift({ id: testId(2), date: '2026-12-16', assigneeMemberId: lena });
+    let releaseSecond: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      releaseSecond = resolve;
+    });
+    let reads = 0;
+    server.use(
+      http.patch(endpointUrl(endpoints.shifts.update), async ({ params }) => {
+        if (params.shiftId === second.id) {
+          await gate;
+          return HttpResponse.json({
+            shift: { ...second, assigneeMemberId: sara, version: 2 },
+            warnings: [],
+          });
+        }
+        return HttpResponse.json({
+          shift: { ...first, assigneeMemberId: sara, version: 2 },
+          warnings: [],
+        });
+      }),
+    );
+    const { user } = renderPlan({
+      view: () => {
+        reads += 1;
+        return planView([first, second]);
+      },
+    });
+    await ready();
+    await dragShift(user, second.id, `${sara}|2026-12-16`);
+    await dragShift(user, first.id, `${sara}|2026-12-15`);
+    await waitFor(() => {
+      expect(chipIn(`${sara}|2026-12-15`, first.id)).toBeInTheDocument();
+    });
+    const before = reads;
+    act(() => {
+      lastSocket().receive(realtimeEvents.shiftsChanged, {
+        businessId,
+        storeId,
+        dates: ['2026-12-15', '2026-12-16'],
+      });
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(reads).toBe(before);
+    expect(chipIn(`${sara}|2026-12-16`, second.id)).toBeInTheDocument();
+    releaseSecond();
+    await waitFor(() => {
+      expect(reads).toBe(before + 1);
+    });
   }, 15_000);
 
   test('a worker does not see unpublished shifts of a published week', async () => {
