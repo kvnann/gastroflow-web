@@ -68,6 +68,23 @@ describe('owner two-factor handling', () => {
     expect(await screen.findByText(t('account:ownerTwoFactor.required'))).toBeInTheDocument();
   });
 
+  test('a refused write on the account page opens the setup explanation in place', async () => {
+    const user = userEvent.setup();
+    server.use(
+      ...signedInHandlers(),
+      http.get(endpointUrl(endpoints.me.get), () =>
+        HttpResponse.json({ ...testMe, twoFactorEnabled: false }),
+      ),
+      failEndpoint(endpoints.me.update, 403, 'OWNER_2FA_REQUIRED'),
+    );
+    renderWithProviders(<AppRouter />, { route: '/account', alongside: <WriteProbe /> });
+    await user.click(await screen.findByRole('button', { name: 'write' }));
+    await waitFor(() => {
+      expect(location()).toBe('/account?setup2fa=1');
+    });
+    expect(await screen.findByText(t('account:ownerTwoFactor.required'))).toBeInTheDocument();
+  });
+
   test('other write errors do not redirect', async () => {
     const user = userEvent.setup();
     server.use(failEndpoint(endpoints.me.update, 403, 'FORBIDDEN'));

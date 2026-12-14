@@ -8,8 +8,8 @@ import { api } from '@/lib/api';
 import { daysLeft } from './days-left';
 
 /**
- * Reminds owners without two-factor login of the deadline. The earliest owned business counts,
- * because the backend blocks writes once any owner membership is past its grace period.
+ * Reminds owners without two-factor login of the deadline. The backend guard is per business,
+ * so the owned business whose grace period ends first sets the countdown.
  */
 export function Owner2faBanner() {
   const { t } = useTranslation('account');
