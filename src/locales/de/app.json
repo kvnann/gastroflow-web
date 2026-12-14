@@ -27,7 +27,6 @@
       "managerRestricted": "Nur Inhaber und Manager eines Standorts können dort Manager einladen.",
       "duplicateStore": "Jeder Standort kann nur einmal hinzugefügt werden.",
       "storeRequired": "Füge mindestens einen Standort hinzu.",
-      "emailTaken": "Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.",
       "rateLimited": "Du hast zu viele Einladungen verschickt. Bitte versuche es später erneut."
     },
     "invitations": {

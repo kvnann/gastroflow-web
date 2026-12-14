@@ -171,7 +171,8 @@ describe('invite dialog', () => {
   });
 
   test.each([
-    [409, 'CONFLICT', 'app:workers.invite.emailTaken'],
+    [409, 'ALREADY_MEMBER', 'errors:ALREADY_MEMBER'],
+    [409, 'INVITATION_PENDING', 'errors:INVITATION_PENDING'],
     [429, 'RATE_LIMITED', 'app:workers.invite.rateLimited'],
   ])('shows a translated message for %i', async (status, code, key) => {
     const { user } = renderInviter();

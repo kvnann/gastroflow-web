@@ -27,7 +27,6 @@
       "managerRestricted": "Only owners and managers of a store can invite managers there.",
       "duplicateStore": "Each store can only be added once.",
       "storeRequired": "Add at least one store.",
-      "emailTaken": "There is already an open invitation for this email address.",
       "rateLimited": "You have sent too many invitations. Please try again later."
     },
     "invitations": {
