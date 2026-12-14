@@ -395,11 +395,14 @@ test.describe.serial('shift planning', () => {
       await expect(own.getByRole('heading', { name: de.shifts.editor.editTitle })).toBeVisible();
       await expect(other.getByRole('heading', { name: de.shifts.editor.editTitle })).toBeVisible();
 
+      // Mia's form is dirty before Jonas saves, so the live refresh keeps her input and her save
+      // still carries the old version; a clean form would simply take Jonas's values instead.
+      await own.getByLabel(de.shifts.editor.note).fill('Mia');
       await other.getByLabel(de.shifts.editor.note).fill('Jonas');
       await other.getByRole('button', { name: de.common.save }).click();
       await expect(other).toBeHidden();
 
-      await own.getByLabel(de.shifts.editor.note).fill('Mia');
+      await expect(own.getByLabel(de.shifts.editor.note)).toHaveValue('Mia');
       await own.getByRole('button', { name: de.common.save }).click();
       await expect(own.getByText(de.shifts.editor.conflict)).toBeVisible();
     } finally {
