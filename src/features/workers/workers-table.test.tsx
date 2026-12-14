@@ -107,11 +107,13 @@ describe('workers list', () => {
     await screen.findByText('Vorname3 Nachname3');
     await user.type(screen.getByRole('searchbox'), ' Vorname2 ');
     await waitFor(() => {
+      const searches = requests.map((url) => url.searchParams.get('search')).filter(Boolean);
+      expect(searches).toEqual(['Vorname2']);
+    });
+    await waitFor(() => {
       expect(screen.queryByText('Vorname3 Nachname3')).not.toBeInTheDocument();
     });
-    const searches = requests.map((url) => url.searchParams.get('search')).filter(Boolean);
-    expect(searches).toEqual(['Vorname2']);
-    expect(await screen.findByText('Vorname2 Nachname2')).toBeInTheDocument();
+    expect(screen.getByText('Vorname2 Nachname2')).toBeInTheDocument();
   });
 
   test('filters by status', async () => {
