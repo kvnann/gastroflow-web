@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAccess } from '@/features/access/use-access';
 import { errorMessage } from '@/features/auth/auth-errors';
-import { formatMinutesAsHours } from '@/lib/hours';
+import { formatMinutesAsHours } from '@/lib/time-format';
 import { formatCents } from '@/lib/money';
 import { contractsQuery } from './use-contract-queries';
 

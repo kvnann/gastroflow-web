@@ -153,5 +153,38 @@
     "reasonRequired": "Bitte geben Sie einen Grund für die Sperrung an.",
     "noMatches": "Keine Unternehmen entsprechen Ihrer Suche.",
     "actions": "Aktionen"
+  },
+  "storeSettings": {
+    "tabs": "Bereiche der Einstellungen",
+    "general": "Allgemein"
+  },
+  "scheduling": {
+    "hoursRange": "Gib Stunden zwischen {{min}} und {{max}} ein.",
+    "hoursInvalid": "Jeder Zeitraum braucht eine Öffnungs- und eine Schließzeit.",
+    "maxBelowMin": "Die längste Schicht darf nicht kürzer sein als die kürzeste.",
+    "restInvalid": "Wähle eine Ruhezeit aus der Liste.",
+    "removeRange": "Entfernen",
+    "minShift": "Kürzeste Schicht (Stunden)",
+    "maxShift": "Längste Schicht (Stunden)",
+    "rest": "Ruhezeit zwischen Schichten"
+  },
+  "staffing": {
+    "start": "Beginn",
+    "end": "Ende",
+    "window": "Zeitfenster",
+    "apply": "Übernehmen",
+    "delete": "Löschen",
+    "overlap": "Dieses Zeitfenster überschneidet sich mit einem anderen am selben Tag.",
+    "invalid": "Bitte Beginn, Ende und eine Anzahl zwischen 1 und 50 angeben.",
+    "saved": "Der Personalbedarf wurde gespeichert.",
+    "exceptionTitle": "Ausnahme",
+    "exceptionEdit": "Ausnahme bearbeiten",
+    "exceptionDelete": "Ausnahme löschen",
+    "exceptionNone": "Keine Ausnahmen in den nächsten 12 Monaten.",
+    "closedDay": "Geschlossen",
+    "note": "Notiz",
+    "exceptionSaved": "Die Ausnahme wurde gespeichert.",
+    "exceptionDeleted": "Die Ausnahme wurde gelöscht.",
+    "dateRequired": "Bitte ein Datum wählen."
   }
 }

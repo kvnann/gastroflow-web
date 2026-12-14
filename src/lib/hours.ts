@@ -12,16 +12,6 @@ export function parseHoursToMinutes(input: string, locale: Locale): number | nul
   return minutes <= maxWeeklyMinutes ? minutes : null;
 }
 
-/** Minutes as hours with up to two decimals and the locale's hour unit. */
-export function formatMinutesAsHours(minutes: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: 'hour',
-    unitDisplay: 'short',
-    maximumFractionDigits: 2,
-  }).format(minutes / 60);
-}
-
 /** Minutes as the plain hours number a user would type back into an hours field. */
 export function minutesToInput(minutes: number, locale: Locale): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(

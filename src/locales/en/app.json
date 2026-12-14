@@ -153,5 +153,38 @@
     "reasonRequired": "Please give a reason for the suspension.",
     "noMatches": "No businesses match your search.",
     "actions": "Actions"
+  },
+  "storeSettings": {
+    "tabs": "Settings sections",
+    "general": "General"
+  },
+  "scheduling": {
+    "hoursRange": "Enter hours between {{min}} and {{max}}.",
+    "hoursInvalid": "Every time range needs an opening and a closing time.",
+    "maxBelowMin": "The longest shift must not be shorter than the shortest.",
+    "restInvalid": "Choose a rest period from the list.",
+    "removeRange": "Remove",
+    "minShift": "Shortest shift (hours)",
+    "maxShift": "Longest shift (hours)",
+    "rest": "Rest between shifts"
+  },
+  "staffing": {
+    "start": "Start",
+    "end": "End",
+    "window": "Time window",
+    "apply": "Apply",
+    "delete": "Delete",
+    "overlap": "This time window overlaps another one on the same day.",
+    "invalid": "Please enter a start and end time and a headcount between 1 and 50.",
+    "saved": "The staffing needs have been saved.",
+    "exceptionTitle": "Exception",
+    "exceptionEdit": "Edit exception",
+    "exceptionDelete": "Delete exception",
+    "exceptionNone": "No exceptions in the next 12 months.",
+    "closedDay": "Closed",
+    "note": "Note",
+    "exceptionSaved": "The exception has been saved.",
+    "exceptionDeleted": "The exception has been deleted.",
+    "dateRequired": "Choose a date."
   }
 }
