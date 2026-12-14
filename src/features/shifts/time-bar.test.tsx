@@ -74,6 +74,15 @@ describe('TimeBar', () => {
     expect(onChange).toHaveBeenLastCalledWith({ startTime: '18:00', endTime: '00:00' });
   });
 
+  test('the end handle stops one step short of 24 hours after the start', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    renderBar('2026-12-15', '06:00', '05:45', onChange);
+    screen.getByRole('slider', { name: t('shifts:editor.end') }).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenLastCalledWith({ startTime: '06:00', endTime: '05:45' });
+  });
+
   test('the handles cannot cross each other', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();

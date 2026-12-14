@@ -67,7 +67,11 @@ export function TimeBar(props: TimeBarProps) {
   const limits = (handle: HandleName, other: number): { min: number; max: number } =>
     handle === 'start'
       ? { min: 0, max: Math.min(day.minutes - timeBarStepMinutes, other - timeBarStepMinutes) }
-      : { min: current.start + timeBarStepMinutes, max: total };
+      : {
+          min: current.start + timeBarStepMinutes,
+          // A later end would wrap to a wall-clock time that reads as a short shift.
+          max: Math.min(total, current.start + 24 * 60 - timeBarStepMinutes),
+        };
 
   const clamp = (handle: HandleName, value: number): number => {
     const { min, max } = limits(handle, current.end);

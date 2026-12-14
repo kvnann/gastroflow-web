@@ -1,7 +1,7 @@
 import { todayIn } from '@kvnann/gastroflow-domain';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Send } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useAccess } from '@/features/access/use-access';
@@ -29,13 +29,30 @@ interface PageProps {
   onSearchChange: (next: PlanRange | null) => void;
 }
 
+/** The store's local date; moves on after midnight in the store's zone without a reload. */
+function useToday(timeZone: string | undefined): string | null {
+  const [today, setToday] = useState<string | null>(timeZone ? todayIn(timeZone) : null);
+  useEffect(() => {
+    if (!timeZone) return;
+    const update = (): void => {
+      setToday(todayIn(timeZone));
+    };
+    update();
+    const timer = setInterval(update, 60_000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [timeZone]);
+  return timeZone ? (today ?? todayIn(timeZone)) : null;
+}
+
 /** The shift plan of a store: period filter, the week grid and the shift editor. */
 export function ShiftPlanPage({ businessId, storeId, search, onSearchChange }: PageProps) {
   const { t } = useTranslation(['app']);
   const { data: store, isError } = useQuery(storeQuery(businessId, storeId));
+  const today = useToday(store?.timezone);
   if (isError) return <p role="alert">{t('app:shiftPlan.loadError')}</p>;
-  if (!store) return null;
-  const today = todayIn(store.timezone);
+  if (!store || today === null) return null;
   const range = normalizeRange(search, today);
   const fallback = defaultRange(today);
   const isCurrent = range.from === fallback.from && range.to === fallback.to;

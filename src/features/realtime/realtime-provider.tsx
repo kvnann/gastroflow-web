@@ -6,29 +6,13 @@ import { toast } from 'sonner';
 import { notificationText } from '@/features/notifications/notification-text';
 import { useSession } from '@/features/session/use-session';
 import { getConfig } from '@/config';
-import { isExpiring } from '@/lib/access-token-expiry';
-import { api, tokenStore } from '@/lib/api';
 import { i18n } from '@/lib/i18n';
 import { createRealtime, type Realtime, type StoreRef } from '@/lib/realtime';
+import { invalidateShiftQueries } from '@/features/shifts/shift-sync';
+import { freshAccessToken } from './fresh-access-token';
 import { RealtimeContext, type RealtimeHandle } from './realtime-context';
 
 const noop = (): void => undefined;
-
-/**
- * A token valid for a handshake: the current one, or a refreshed one when it is (nearly)
- * expired. Without a token nothing is refreshed: the session has ended, and the still-valid
- * refresh cookie must not bring it back.
- */
-async function freshAccessToken(): Promise<string | null> {
-  const token = tokenStore.getAccessToken();
-  if (token === null || !isExpiring(token)) return token;
-  try {
-    if (!(await api.refreshSession())) return null;
-  } catch {
-    return null;
-  }
-  return tokenStore.getAccessToken();
-}
 
 interface DatedKey {
   from: string;
@@ -52,12 +36,7 @@ function invalidateShifts(queryClient: QueryClient, event: ShiftsChangedEvent): 
   const touches = (range: unknown): boolean =>
     // An unknown key shape is refetched rather than risking a stale grid.
     !isRange(range) || dates.some((date) => date >= range.from && date <= range.to);
-  for (const kind of ['shifts', 'open-shifts']) {
-    void queryClient.invalidateQueries({
-      queryKey: [businessId, storeId, kind],
-      predicate: (query) => touches(query.queryKey[3]),
-    });
-  }
+  invalidateShiftQueries(queryClient, businessId, storeId, (queryKey) => touches(queryKey[3]));
   void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'shift-claims'] });
   void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'publish-preview'] });
 }
@@ -66,7 +45,8 @@ function invalidateShifts(queryClient: QueryClient, event: ShiftsChangedEvent): 
 function invalidateAfterReconnect(queryClient: QueryClient, store: StoreRef | null): void {
   if (!store) return;
   const { businessId, storeId } = store;
-  for (const kind of ['shifts', 'open-shifts', 'shift-claims', 'publish-preview']) {
+  invalidateShiftQueries(queryClient, businessId, storeId);
+  for (const kind of ['shift-claims', 'publish-preview']) {
     void queryClient.invalidateQueries({ queryKey: [businessId, storeId, kind] });
   }
   void queryClient.invalidateQueries({ queryKey: [businessId, 'notifications'] });
@@ -106,7 +86,10 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (userId === null) return;
-    const live = createRealtime({ url: getConfig().apiUrl, getToken: freshAccessToken });
+    const live = createRealtime({
+      url: getConfig().apiUrl,
+      getToken: ({ force }) => freshAccessToken(force),
+    });
     const offShifts = live.on(realtimeEvents.shiftsChanged, (event) => {
       invalidateShifts(queryClient, event);
     });

@@ -11,6 +11,8 @@ export class FakeSocket {
   readonly handshakes: object[] = [];
   readonly emits: { event: string; args: unknown[] }[] = [];
   private readonly listeners = new Map<string, Set<Listener>>();
+  /** While set, every handshake is refused with UNAUTHENTICATED. */
+  refusing = false;
   private closed = false;
 
   constructor(
@@ -26,6 +28,12 @@ export class FakeSocket {
     (auth as (cb: AuthCallback) => void)((data) => {
       if (this.closed) return;
       this.handshakes.push(data);
+      if (this.refusing) {
+        this.connected = false;
+        this.active = false;
+        this.trigger('connect_error', new Error('UNAUTHENTICATED'));
+        return;
+      }
       this.connected = true;
       this.trigger('connect');
     });

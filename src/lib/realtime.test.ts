@@ -2,7 +2,7 @@ import { realtimeEvents } from '@kvnann/gastroflow-contracts';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { businessId, otherBusinessId, otherStoreId, storeId } from '@/test/fixtures';
 import { fakeIo, lastSocket } from '@/test/fake-io';
-import { createRealtime } from './realtime';
+import { createRealtime, type RealtimeOptions } from './realtime';
 
 const ctx = { businessId, storeId };
 
@@ -22,7 +22,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function connect(getToken = tokens(['t1', 't2', 't3'])) {
+function connect(getToken: RealtimeOptions['getToken'] = tokens(['t1', 't2', 't3'])) {
   const rt = createRealtime({ url: 'http://api.test', getToken, connect: fakeIo });
   return { rt, socket: lastSocket() };
 }
@@ -64,6 +64,43 @@ describe('createRealtime', () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(socket.connected).toBe(true);
     expect(socket.lastHandshake.auth).toEqual({ token: 't2' });
+  });
+
+  test('a refused handshake and a server disconnect force a renewed token', async () => {
+    const forced: boolean[] = [];
+    const { socket } = connect(({ force }) => {
+      forced.push(force);
+      return Promise.resolve('t');
+    });
+    await settle();
+    socket.rejectHandshake();
+    await vi.advanceTimersByTimeAsync(1_000);
+    socket.serverDisconnect();
+    await settle();
+    expect(forced).toEqual([false, true, true]);
+  });
+
+  test('retries stop after three refused handshakes in a row', async () => {
+    const { socket } = connect();
+    await settle();
+    socket.refusing = true;
+    socket.rejectHandshake();
+    await vi.advanceTimersByTimeAsync(300_000);
+    // The first refusal (rejectHandshake) counts, then two more handshakes are refused.
+    expect(socket.handshakes).toHaveLength(3);
+    expect(socket.connected).toBe(false);
+  });
+
+  test('a session that cannot be renewed ends the retries', async () => {
+    const answers: (string | null)[] = ['t1', null];
+    const { socket } = connect(() => Promise.resolve(answers.shift() ?? null));
+    await settle();
+    socket.rejectHandshake();
+    await vi.advanceTimersByTimeAsync(1_000);
+    socket.rejectHandshake();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(socket.handshakes).toHaveLength(2);
+    expect(socket.connected).toBe(false);
   });
 
   test('without a token the handshake carries an empty one instead of hanging', async () => {
