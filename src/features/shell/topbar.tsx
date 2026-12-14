@@ -3,6 +3,8 @@ import { MenuIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { ContextSwitcher } from '@/features/context/context-switcher';
+import { NotificationBell } from '@/features/notifications/notification-bell';
+import { StoreSubscription } from '@/features/realtime/store-subscription';
 import { UserMenu } from './user-menu';
 
 interface TopbarProps {
@@ -30,7 +32,11 @@ export function Topbar({ onOpenMenu, menuButtonRef }: TopbarProps) {
         <span className="text-base font-semibold">{t('common:appName')}</span>
         <ContextSwitcher />
       </div>
-      <UserMenu />
+      <div className="flex items-center gap-1">
+        <NotificationBell />
+        <UserMenu />
+      </div>
+      <StoreSubscription />
     </header>
   );
 }

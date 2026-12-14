@@ -240,5 +240,15 @@
     "loadError": "Dieser Bereich konnte nicht geladen werden.",
     "toPlan": "Schichtplan öffnen",
     "allClaims": "Alle Schichtanfragen"
+  },
+  "bell": {
+    "unread_one": "{{count}} ungelesene Benachrichtigung",
+    "unread_other": "{{count}} ungelesene Benachrichtigungen",
+    "loadError": "Benachrichtigungen konnten nicht geladen werden."
+  },
+  "notificationPreferences": {
+    "pushHint": "Gilt für die mobile App.",
+    "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
+    "loadError": "Die Einstellungen konnten nicht geladen werden."
   }
 }

@@ -4,18 +4,26 @@ import { cleanup } from '@testing-library/react';
 import { toast } from 'sonner';
 import { tokenStore } from '@/lib/api';
 import { i18n, initI18n } from '@/lib/i18n';
+import { resetFakeIo } from './fake-io';
 import { server } from './msw';
+import { okEmptyNotifications } from './notifications';
 import { installIntersectionObserver } from './intersection';
 import { matchMediaMock, resetViewport } from './viewport';
 
 await initI18n('de');
 
+// No test opens a real WebSocket; sockets are inspected and driven through `fake-io`.
+vi.mock('socket.io-client', async () => ({ io: (await import('./fake-io')).fakeIo }));
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
+  // The bell is on every page of the shell; tests override these where they care.
+  server.resetHandlers(...okEmptyNotifications());
 });
 
 afterEach(async () => {
   cleanup();
+  resetFakeIo();
   resetViewport();
   localStorage.clear();
   // Toasts live in a module-level store and would otherwise leak into the next test.

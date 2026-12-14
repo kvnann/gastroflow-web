@@ -240,5 +240,15 @@
     "loadError": "This section could not be loaded.",
     "toPlan": "Open the shift plan",
     "allClaims": "All shift requests"
+  },
+  "bell": {
+    "unread_one": "{{count}} unread notification",
+    "unread_other": "{{count}} unread notifications",
+    "loadError": "Notifications could not be loaded."
+  },
+  "notificationPreferences": {
+    "pushHint": "Applies to the mobile app.",
+    "saveError": "The settings could not be saved.",
+    "loadError": "The settings could not be loaded."
   }
 }
