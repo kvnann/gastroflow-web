@@ -114,6 +114,45 @@ describe('realtime provider', () => {
     });
   });
 
+  test('a reconnect refetches the store queries and the notifications', async () => {
+    let planRequests = 0;
+    let countRequests = 0;
+    server.use(
+      http.get(endpointUrl(endpoints.shifts.range), () => {
+        planRequests += 1;
+        return HttpResponse.json({
+          shifts: [],
+          plans: [],
+          roster: [],
+          externalShifts: [],
+          storeRules: null,
+        });
+      }),
+      http.get(endpointUrl(endpoints.notifications.unreadCount), () => {
+        countRequests += 1;
+        return HttpResponse.json({ count: 0 });
+      }),
+      okStoreGet([testStore({ id: storeId, timezone: 'Europe/Berlin' })]),
+      ...okEmptyDashboard(),
+    );
+    renderWithProviders(<AppRouter />, {
+      route: storePath('dashboard'),
+      session: 'authenticated',
+    });
+    await waitFor(() => {
+      expect(planRequests).toBeGreaterThan(0);
+      expect(countRequests).toBeGreaterThan(0);
+    });
+    const [plans, counts] = [planRequests, countRequests];
+    act(() => {
+      lastSocket().dropConnection();
+    });
+    await waitFor(() => {
+      expect(planRequests).toBe(plans + 1);
+      expect(countRequests).toBe(counts + 1);
+    });
+  });
+
   test('closes the connection on sign-out', async () => {
     server.use(
       okStoreGet([testStore({ id: storeId, timezone: 'Europe/Berlin' })]),

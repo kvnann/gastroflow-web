@@ -1,8 +1,7 @@
 #!/bin/sh
 # Runs before the envsubst hook (05 sorts before 20) so an invalid API_URL stops the
-# container before nginx renders a CSP from it. The file is deliberately not executable: the
-# entrypoint then sources it, so the exported API_WS_URL reaches the envsubst hook, and `exit`
-# stops the container.
+# container before nginx renders a CSP from it.
+set -eu
 
 api_url="${API_URL-}"
 
@@ -20,11 +19,3 @@ fi
 mkdir -p /tmp/gf/www /tmp/gf/conf
 # The validated charset contains no JSON metacharacters, so no further escaping is needed.
 printf 'window.__GF_CONFIG__={"apiUrl":"%s"}\n' "$api_url" > /tmp/gf/www/config.js
-
-# Socket.IO connects with ws(s) to the API origin, which connect-src 'self' and the http(s)
-# origin do not cover.
-case "$api_url" in
-  https://*) API_WS_URL="wss://${api_url#https://}" ;;
-  *) API_WS_URL="ws://${api_url#http://}" ;;
-esac
-export API_WS_URL

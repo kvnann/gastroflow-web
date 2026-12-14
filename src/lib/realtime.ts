@@ -40,6 +40,8 @@ export interface Realtime {
   subscribeStore(store: StoreRef): () => void;
   /** Listens to one server event; payloads that fail the contract are dropped. */
   on<E extends RealtimeEvent>(event: E, handler: (payload: EventPayloads[E]) => void): () => void;
+  /** Called after every connection except the first; events may have been missed meanwhile. */
+  onReconnect(handler: () => void): () => void;
   close(): void;
 }
 
@@ -92,9 +94,13 @@ export function createRealtime(options: RealtimeOptions): Realtime {
     }, delay);
   };
 
+  let connectedOnce = false;
+  const reconnectHandlers = new Set<() => void>();
   socket.on('connect', () => {
     attempts = 0;
     if (current) join(current);
+    if (connectedOnce) for (const handler of [...reconnectHandlers]) handler();
+    connectedOnce = true;
   });
   socket.on('disconnect', (reason) => {
     if (reason === 'io server disconnect') {
@@ -135,8 +141,15 @@ export function createRealtime(options: RealtimeOptions): Realtime {
         socket.off(name, listener);
       };
     },
+    onReconnect(handler) {
+      reconnectHandlers.add(handler);
+      return () => {
+        reconnectHandlers.delete(handler);
+      };
+    },
     close() {
       closed = true;
+      reconnectHandlers.clear();
       clearTimeout(retry);
       socket.removeAllListeners();
       socket.disconnect();

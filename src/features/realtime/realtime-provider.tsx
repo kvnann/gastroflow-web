@@ -59,6 +59,17 @@ function invalidateShifts(queryClient: QueryClient, event: ShiftsChangedEvent): 
     });
   }
   void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'shift-claims'] });
+  void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'publish-preview'] });
+}
+
+/** Events may have been missed while disconnected, so everything they touch is refetched. */
+function invalidateAfterReconnect(queryClient: QueryClient, store: StoreRef | null): void {
+  if (!store) return;
+  const { businessId, storeId } = store;
+  for (const kind of ['shifts', 'open-shifts', 'shift-claims', 'publish-preview']) {
+    void queryClient.invalidateQueries({ queryKey: [businessId, storeId, kind] });
+  }
+  void queryClient.invalidateQueries({ queryKey: [businessId, 'notifications'] });
 }
 
 /**
@@ -110,11 +121,15 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
       );
       toast(title);
     });
+    const offReconnect = live.onReconnect(() => {
+      invalidateAfterReconnect(queryClient, wanted.current);
+    });
     connection.current = live;
     if (wanted.current) leaveStore.current = live.subscribeStore(wanted.current);
     return () => {
       offShifts();
       offNotification();
+      offReconnect();
       leaveStore.current = noop;
       connection.current = null;
       live.close();

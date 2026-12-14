@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { AppRouter } from '@/router';
 import { businessId, okStoreGet, storeId, storePath, testStore } from '@/test/fixtures';
 import { lastSocket } from '@/test/fake-io';
-import { endpointUrl, server } from '@/test/msw';
+import { endpointUrl, failEndpoint, server } from '@/test/msw';
 import { testNotification } from '@/test/notifications';
 import { location, renderWithProviders } from '@/test/render';
 import { okEmptyDashboard } from '@/test/shifts';
@@ -90,6 +90,21 @@ describe('notification bell', () => {
       expect(location()).toContain('/shifts?from=2026-12-14&to=2026-12-20');
     });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  test('a failed mark-read rolls the badge back', async () => {
+    const item = testNotification({ n: 1 });
+    const { user } = setup({ unread: 1, items: [item] });
+    server.use(failEndpoint(endpoints.notifications.markRead, 500, 'INTERNAL'));
+    await user.click(
+      await screen.findByRole('button', { name: t('app:bell.unread', { count: 1 }) }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: t('notifications:inbox.markAllRead') }),
+    );
+    expect(
+      await screen.findByRole('button', { name: t('app:bell.unread', { count: 1 }) }),
+    ).toBeVisible();
   });
 
   test('shows the empty state', async () => {

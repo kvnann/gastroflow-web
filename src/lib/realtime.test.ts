@@ -108,6 +108,17 @@ describe('createRealtime', () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  test('onReconnect fires after every connection except the first', async () => {
+    const { rt, socket } = connect();
+    const handler = vi.fn();
+    rt.onReconnect(handler);
+    await settle();
+    expect(handler).not.toHaveBeenCalled();
+    socket.dropConnection();
+    await settle();
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
   test('close stops reconnecting', async () => {
     const { rt, socket } = connect();
     await settle();

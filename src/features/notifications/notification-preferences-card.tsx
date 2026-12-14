@@ -30,7 +30,6 @@ export function NotificationPreferencesCard() {
           type="checkbox"
           className="mt-1"
           checked={current.push}
-          disabled={save.isPending}
           onChange={(event) => {
             update({ ...current, push: event.target.checked });
           }}
@@ -40,7 +39,7 @@ export function NotificationPreferencesCard() {
           <span className="text-muted-foreground">{t('app:notificationPreferences.pushHint')}</span>
         </label>
       </div>
-      <fieldset className="grid gap-2" disabled={save.isPending}>
+      <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">{t('notifications:preferences.email')}</legend>
         {emailOptions.map(([value, key]) => (
           <label key={value} className="flex items-center gap-2 text-sm">
