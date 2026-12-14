@@ -5,6 +5,7 @@ import { PageHeading } from '@/components/page-heading';
 import { ProfileForm } from '@/features/account/profile-form';
 import { TwoFactorCard } from '@/features/account/two-factor-card';
 import { VerifyEmailNotice } from '@/features/account/verify-email-notice';
+import { NotificationPreferencesCard } from '@/features/notifications/notification-preferences-card';
 import { accountSearchSchema } from '@/features/auth/search';
 import { safeRedirect } from '@/features/auth/safe-redirect';
 import { useSession } from '@/features/session/use-session';
@@ -17,6 +18,7 @@ export const Route = createFileRoute('/_app/account')({
 
 function AccountPage() {
   const { t } = useTranslation('account');
+  const { t: tn } = useTranslation('notifications');
   const session = useSession();
   const router = useRouter();
   const { setup2fa, return: returnTo } = Route.useSearch();
@@ -51,6 +53,12 @@ function AccountPage() {
               </p>
             ) : null}
             <TwoFactorCard me={session.me} />
+          </section>
+          <section className="grid max-w-xl gap-4" aria-labelledby="account-notifications">
+            <h2 id="account-notifications" className="text-lg font-medium">
+              {tn('preferences.title')}
+            </h2>
+            <NotificationPreferencesCard />
           </section>
         </>
       ) : null}

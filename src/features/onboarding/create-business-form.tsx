@@ -6,7 +6,7 @@ import {
   regionSchema,
   type CreateBusinessRequest,
 } from '@kvnann/gastroflow-contracts';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -85,6 +85,9 @@ export function CreateBusinessForm() {
   const [error, setError] = useState<string | null>(null);
   // Set once the business exists; from then on only the navigation may be retried.
   const [createdId, setCreatedId] = useState<string | null>(null);
+  const create = useMutation({
+    mutationFn: (body: CreateBusinessRequest) => api.call(endpoints.businesses.create, { body }),
+  });
   const form = useZodForm(formSchema, defaultValues);
   const zones = useMemo(() => timezoneOptions(), []);
   const regionOptions = regions.map((region) => ({
@@ -127,7 +130,7 @@ export function CreateBusinessForm() {
     setError(null);
     let businessId: string;
     try {
-      ({ id: businessId } = await api.call(endpoints.businesses.create, { body }));
+      ({ id: businessId } = await create.mutateAsync(body));
     } catch (caught) {
       setError(errorMessage(t, caught));
       return;

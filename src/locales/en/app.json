@@ -27,7 +27,6 @@
       "managerRestricted": "Only owners and managers of a store can invite managers there.",
       "duplicateStore": "Each store can only be added once.",
       "storeRequired": "Add at least one store.",
-      "emailTaken": "There is already an open invitation for this email address.",
       "rateLimited": "You have sent too many invitations. Please try again later."
     },
     "invitations": {
@@ -154,5 +153,103 @@
     "reasonRequired": "Please give a reason for the suspension.",
     "noMatches": "No businesses match your search.",
     "actions": "Actions"
+  },
+  "storeSettings": {
+    "tabs": "Settings sections",
+    "general": "General"
+  },
+  "scheduling": {
+    "hoursRange": "Enter hours between {{min}} and {{max}}.",
+    "hoursInvalid": "Every time range needs an opening and a closing time.",
+    "maxBelowMin": "The longest shift must not be shorter than the shortest.",
+    "restInvalid": "Choose a rest period from the list.",
+    "removeRange": "Remove",
+    "minShift": "Shortest shift (hours)",
+    "maxShift": "Longest shift (hours)",
+    "rest": "Rest between shifts"
+  },
+  "staffing": {
+    "start": "Start",
+    "end": "End",
+    "window": "Time window",
+    "apply": "Apply",
+    "delete": "Delete",
+    "overlap": "This time window overlaps another one on the same day.",
+    "invalid": "Please enter a start and end time and a headcount between 1 and 50.",
+    "saved": "The staffing needs have been saved.",
+    "exceptionTitle": "Exception",
+    "exceptionEdit": "Edit exception",
+    "exceptionDelete": "Delete exception",
+    "exceptionNone": "No exceptions in the next 12 months.",
+    "closedDay": "Closed",
+    "note": "Note",
+    "exceptionSaved": "The exception has been saved.",
+    "exceptionDeleted": "The exception has been deleted.",
+    "dateRequired": "Choose a date."
+  },
+  "shiftPlan": {
+    "timeBar": "Shift time on a 24-hour bar",
+    "loadLatest": "Load latest version",
+    "period": "Period",
+    "from": "From",
+    "to": "To",
+    "backToCurrent": "Back to current weeks",
+    "loadError": "The shift plan could not be loaded.",
+    "noPublishedWeeks": "No shift plan has been published for this period.",
+    "dragInstructions": "Press space to pick up the shift, use the arrow keys to move it to another day or person, press space to drop it and escape to cancel.",
+    "dragStart": "Picked up the shift {{shift}}.",
+    "dragOver": "The shift {{shift}} is over {{target}}.",
+    "dragOverNone": "The shift {{shift}} is not over a day.",
+    "dragEnd": "Dropped the shift {{shift}} on {{target}}.",
+    "dragCancel": "Moving the shift {{shift}} was cancelled.",
+    "cellLabel": "{{member}}, {{date}}",
+    "pendingClaims_one": "{{count}} pending request",
+    "pendingClaims_other": "{{count}} pending requests",
+    "breakShort": "{{minutes}} min break",
+    "hasNote": "Has a note",
+    "coverage": "Staffing",
+    "coverageWindow": "{{from}}–{{to}}: {{planned}} of {{required}} planned",
+    "weekSection": "Week {{range}}",
+    "inactive": "left",
+    "tabs": "Shift plan sections",
+    "dayLockedRefused": "The shift cannot be moved to a closed day.",
+    "invalidTime": "This time does not exist on that day because the clocks change. Please choose another time."
+  },
+  "claims": {
+    "filter": "Filter by status",
+    "loadError": "The shift requests could not be loaded.",
+    "shift": "Shift",
+    "claimant": "Requested by",
+    "requestedAt": "Requested at",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "publish": {
+    "description": "Choose the weeks to publish. They become visible to the team.",
+    "conflict": "A plan was changed in the meantime. The overview has been reloaded, please check it and publish again.",
+    "previewError": "The summary of this week could not be loaded.",
+    "counts": "{{shifts}} shifts, {{open}} of them open, {{hours}} in total",
+    "hard_one": "{{count}} violation",
+    "hard_other": "{{count}} violations",
+    "soft_one": "{{count}} warning",
+    "soft_other": "{{count}} warnings",
+    "perMember": "Hours per person",
+    "resolve_one": "Resolve {{count}} violation first",
+    "resolve_other": "Resolve {{count}} violations first"
+  },
+  "dashboard": {
+    "loadError": "This section could not be loaded.",
+    "toPlan": "Open the shift plan",
+    "allClaims": "All shift requests"
+  },
+  "bell": {
+    "unread_one": "{{count}} unread notification",
+    "unread_other": "{{count}} unread notifications",
+    "loadError": "Notifications could not be loaded."
+  },
+  "notificationPreferences": {
+    "pushHint": "Applies to the mobile app.",
+    "saveError": "The settings could not be saved.",
+    "loadError": "The settings could not be loaded."
   }
 }

@@ -115,11 +115,14 @@ export function PermissionMatrix({
     setRejections(new Map());
     try {
       await save.mutateAsync({
-        grants: sections.map((section) => ({
-          section,
-          level: values[section].level,
-          canGrant: values[section].level === 'none' ? false : values[section].canGrant,
-        })),
+        // Sections left alone are not sent, so a change made meanwhile by someone else survives.
+        grants: sections
+          .filter((section) => !sameGrant(values[section], stored[section]))
+          .map((section) => ({
+            section,
+            level: values[section].level,
+            canGrant: values[section].level === 'none' ? false : values[section].canGrant,
+          })),
       });
       setDraft(null);
       toast.success(t('permissions:saved'));

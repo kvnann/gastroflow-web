@@ -139,7 +139,7 @@ describe('permission matrix', () => {
     ).toBeGreaterThan(0);
   });
 
-  test('the matrix shows the saved grants and saves the full list', async () => {
+  test('the matrix shows the saved grants and saves only the changed sections', async () => {
     const { user, puts } = renderMatrix({
       actor: 'owner',
       held: { shifts: { level: 'view', canGrant: true } },
@@ -152,10 +152,7 @@ describe('permission matrix', () => {
       expect(puts).toHaveLength(1);
     });
     const body = puts[0] as { grants: { section: string; level: string; canGrant: boolean }[] };
-    expect(body.grants).toHaveLength(9);
-    expect(body.grants).toContainEqual({ section: 'shifts', level: 'view', canGrant: true });
-    expect(body.grants).toContainEqual({ section: 'absences', level: 'edit', canGrant: false });
-    expect(body.grants).toContainEqual({ section: 'payroll', level: 'none', canGrant: false });
+    expect(body.grants).toEqual([{ section: 'absences', level: 'edit', canGrant: false }]);
   });
 
   test('server rejection highlights each refused row with its reason and saves nothing', async () => {
@@ -195,7 +192,7 @@ describe('permission matrix', () => {
     expect(availabilityRow).not.toHaveAttribute('aria-invalid');
   });
 
-  test('the can-grant switch is off-limits at none and saving clears grant rights there', async () => {
+  test('the can-grant switch is off-limits at none and untouched sections are not sent', async () => {
     const { user, puts } = renderMatrix({
       actor: 'owner',
       held: { absences: { level: 'none', canGrant: true } },
@@ -209,7 +206,7 @@ describe('permission matrix', () => {
       expect(puts).toHaveLength(1);
     });
     const body = puts[0] as { grants: { section: string; canGrant: boolean }[] };
-    expect(body.grants).toContainEqual({ section: 'absences', level: 'none', canGrant: false });
+    expect(body.grants).toEqual([{ section: 'shifts', level: 'view', canGrant: false }]);
   });
 
   test('own permissions are read-only', async () => {

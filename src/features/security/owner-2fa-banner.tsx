@@ -1,15 +1,14 @@
-import { endpoints } from '@kvnann/gastroflow-contracts';
 import { useQueries } from '@tanstack/react-query';
 import { Link, useLocation } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { businessQuery } from '@/features/context/use-business';
 import { useMemberships } from '@/features/context/use-memberships';
 import { useSession } from '@/features/session/use-session';
-import { api } from '@/lib/api';
 import { daysLeft } from './days-left';
 
 /**
- * Reminds owners without two-factor login of the deadline. The earliest owned business counts,
- * because the backend blocks writes once any owner membership is past its grace period.
+ * Reminds owners without two-factor login of the deadline. The backend guard is per business,
+ * so the owned business whose grace period ends first sets the countdown.
  */
 export function Owner2faBanner() {
   const { t } = useTranslation('account');
@@ -20,11 +19,7 @@ export function Owner2faBanner() {
     .filter((membership) => membership.isOwner)
     .map((membership) => membership.business.id);
   const businesses = useQueries({
-    queries: ownedIds.map((businessId) => ({
-      queryKey: ['business', businessId],
-      queryFn: () => api.call(endpoints.businesses.get, { params: { businessId } }),
-      staleTime: 5 * 60_000,
-    })),
+    queries: ownedIds.map(businessQuery),
   });
 
   if (session.status !== 'authenticated' || session.me.twoFactorEnabled) return null;

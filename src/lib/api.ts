@@ -1,8 +1,6 @@
 import {
   createApiClient,
   createMemoryTokenStore,
-  endpoints,
-  tokenResponseSchema,
   type TokenStore,
 } from '@kvnann/gastroflow-contracts';
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
@@ -21,9 +19,6 @@ export class IdentityChangedError extends Error {
 // Tokens stay in memory only; the refresh token lives in the httpOnly cookie.
 const memory = createMemoryTokenStore();
 let boundUserId: string | null = null;
-// The token store only receives the tokens, so the user id of a refresh response is noted
-// by the fetch wrapper and consumed by the `setTokens` call that follows it.
-let refreshedUserId: string | null = null;
 
 /**
  * Binds the token store to the signed-in user. The refresh cookie is shared by all tabs, so
@@ -37,10 +32,8 @@ export function bindTokenUser(userId: string | null): void {
 export const tokenStore: TokenStore = {
   getAccessToken: () => memory.getAccessToken(),
   getRefreshToken: () => memory.getRefreshToken(),
-  setTokens: (tokens) => {
-    const refreshedFor = refreshedUserId;
-    refreshedUserId = null;
-    if (boundUserId !== null && refreshedFor !== boundUserId) {
+  setTokens: (tokens, meta) => {
+    if (boundUserId !== null && meta?.userId !== boundUserId) {
       boundUserId = null;
       void memory.clear();
       // Deferred until the refresh that carried the tokens has settled, so a restore started by
@@ -50,7 +43,7 @@ export const tokenStore: TokenStore = {
       }, 0);
       return Promise.reject(new IdentityChangedError());
     }
-    return memory.setTokens(tokens);
+    return memory.setTokens(tokens, meta);
   },
   clear: () => {
     boundUserId = null;
@@ -58,35 +51,12 @@ export const tokenStore: TokenStore = {
   },
 };
 
-function requestUrl(input: Parameters<typeof fetch>[0]): string {
-  if (typeof input === 'string') return input;
-  return input instanceof URL ? input.href : input.url;
-}
-
-/** Notes the user id of a successful refresh response before the client reads its tokens. */
-async function noteRefreshedUser(
-  input: Parameters<typeof fetch>[0],
-  response: Response,
-): Promise<void> {
-  if (!response.ok || !requestUrl(input).endsWith(endpoints.auth.refresh.path)) return;
-  try {
-    const parsed = tokenResponseSchema.safeParse(await response.clone().json());
-    refreshedUserId = parsed.success ? parsed.data.userId : null;
-  } catch {
-    refreshedUserId = null;
-  }
-}
-
 export const api = createApiClient({
   baseUrl: getConfig().apiUrl,
   clientKind: 'web',
   tokenStore,
   // Resolved per call: the client would otherwise capture the global fetch at import time.
-  fetchFn: async (input, init) => {
-    const response = await fetch(input, init);
-    await noteRefreshedUser(input, response);
-    return response;
-  },
+  fetchFn: (input, init) => fetch(input, init),
   locale: () => resolveLocale(i18n.language),
   onSessionExpired: () => {
     sessionEvents.emit('expired');

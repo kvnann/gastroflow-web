@@ -27,7 +27,6 @@
       "managerRestricted": "Nur Inhaber und Manager eines Standorts können dort Manager einladen.",
       "duplicateStore": "Jeder Standort kann nur einmal hinzugefügt werden.",
       "storeRequired": "Füge mindestens einen Standort hinzu.",
-      "emailTaken": "Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.",
       "rateLimited": "Du hast zu viele Einladungen verschickt. Bitte versuche es später erneut."
     },
     "invitations": {
@@ -154,5 +153,103 @@
     "reasonRequired": "Bitte geben Sie einen Grund für die Sperrung an.",
     "noMatches": "Keine Unternehmen entsprechen Ihrer Suche.",
     "actions": "Aktionen"
+  },
+  "storeSettings": {
+    "tabs": "Bereiche der Einstellungen",
+    "general": "Allgemein"
+  },
+  "scheduling": {
+    "hoursRange": "Gib Stunden zwischen {{min}} und {{max}} ein.",
+    "hoursInvalid": "Jeder Zeitraum braucht eine Öffnungs- und eine Schließzeit.",
+    "maxBelowMin": "Die längste Schicht darf nicht kürzer sein als die kürzeste.",
+    "restInvalid": "Wähle eine Ruhezeit aus der Liste.",
+    "removeRange": "Entfernen",
+    "minShift": "Kürzeste Schicht (Stunden)",
+    "maxShift": "Längste Schicht (Stunden)",
+    "rest": "Ruhezeit zwischen Schichten"
+  },
+  "staffing": {
+    "start": "Beginn",
+    "end": "Ende",
+    "window": "Zeitfenster",
+    "apply": "Übernehmen",
+    "delete": "Löschen",
+    "overlap": "Dieses Zeitfenster überschneidet sich mit einem anderen am selben Tag.",
+    "invalid": "Bitte Beginn, Ende und eine Anzahl zwischen 1 und 50 angeben.",
+    "saved": "Der Personalbedarf wurde gespeichert.",
+    "exceptionTitle": "Ausnahme",
+    "exceptionEdit": "Ausnahme bearbeiten",
+    "exceptionDelete": "Ausnahme löschen",
+    "exceptionNone": "Keine Ausnahmen in den nächsten 12 Monaten.",
+    "closedDay": "Geschlossen",
+    "note": "Notiz",
+    "exceptionSaved": "Die Ausnahme wurde gespeichert.",
+    "exceptionDeleted": "Die Ausnahme wurde gelöscht.",
+    "dateRequired": "Bitte ein Datum wählen."
+  },
+  "shiftPlan": {
+    "timeBar": "Schichtzeit auf der 24-Stunden-Leiste",
+    "loadLatest": "Neueste Version laden",
+    "period": "Zeitraum",
+    "from": "Von",
+    "to": "Bis",
+    "backToCurrent": "Zurück zu den aktuellen Wochen",
+    "loadError": "Der Schichtplan konnte nicht geladen werden.",
+    "noPublishedWeeks": "Für diesen Zeitraum wurde kein Schichtplan veröffentlicht.",
+    "dragInstructions": "Mit der Leertaste die Schicht aufnehmen, mit den Pfeiltasten auf einen anderen Tag oder eine andere Person verschieben, mit der Leertaste ablegen und mit Escape abbrechen.",
+    "dragStart": "Schicht {{shift}} aufgenommen.",
+    "dragOver": "Schicht {{shift}} befindet sich über {{target}}.",
+    "dragOverNone": "Schicht {{shift}} befindet sich über keinem Tag.",
+    "dragEnd": "Schicht {{shift}} auf {{target}} abgelegt.",
+    "dragCancel": "Das Verschieben der Schicht {{shift}} wurde abgebrochen.",
+    "cellLabel": "{{member}}, {{date}}",
+    "pendingClaims_one": "{{count}} offene Anfrage",
+    "pendingClaims_other": "{{count}} offene Anfragen",
+    "breakShort": "{{minutes}} Min. Pause",
+    "hasNote": "Hat eine Notiz",
+    "coverage": "Besetzung",
+    "coverageWindow": "{{from}}–{{to}}: {{planned}} von {{required}} geplant",
+    "weekSection": "Woche {{range}}",
+    "inactive": "ausgeschieden",
+    "tabs": "Bereiche des Schichtplans",
+    "dayLockedRefused": "Die Schicht kann nicht auf einen abgeschlossenen Tag verschoben werden.",
+    "invalidTime": "Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht. Bitte wähle eine andere Zeit."
+  },
+  "claims": {
+    "filter": "Nach Status filtern",
+    "loadError": "Die Schichtanfragen konnten nicht geladen werden.",
+    "shift": "Schicht",
+    "claimant": "Angefragt von",
+    "requestedAt": "Angefragt am",
+    "status": "Status",
+    "actions": "Aktionen"
+  },
+  "publish": {
+    "description": "Wähle die Wochen aus, die veröffentlicht werden sollen. Sie werden für das Team sichtbar.",
+    "conflict": "Ein Plan wurde zwischenzeitlich geändert. Die Übersicht wurde neu geladen, bitte prüfe sie und veröffentliche erneut.",
+    "previewError": "Die Zusammenfassung dieser Woche konnte nicht geladen werden.",
+    "counts": "{{shifts}} Schichten, davon {{open}} offen, insgesamt {{hours}}",
+    "hard_one": "{{count}} Verstoß",
+    "hard_other": "{{count}} Verstöße",
+    "soft_one": "{{count}} Hinweis",
+    "soft_other": "{{count}} Hinweise",
+    "perMember": "Stunden pro Person",
+    "resolve_one": "Zuerst {{count}} Verstoß beheben",
+    "resolve_other": "Zuerst {{count}} Verstöße beheben"
+  },
+  "dashboard": {
+    "loadError": "Dieser Bereich konnte nicht geladen werden.",
+    "toPlan": "Schichtplan öffnen",
+    "allClaims": "Alle Schichtanfragen"
+  },
+  "bell": {
+    "unread_one": "{{count}} ungelesene Benachrichtigung",
+    "unread_other": "{{count}} ungelesene Benachrichtigungen",
+    "loadError": "Benachrichtigungen konnten nicht geladen werden."
+  },
+  "notificationPreferences": {
+    "pushHint": "Gilt für die mobile App.",
+    "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
+    "loadError": "Die Einstellungen konnten nicht geladen werden."
   }
 }

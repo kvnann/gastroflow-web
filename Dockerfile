@@ -29,11 +29,13 @@ RUN rm -f dist/config.js
 
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine AS runtime
 ENV API_URL="" \
-    NGINX_ENVSUBST_FILTER='^API_URL$' \
+    API_WS_URL="" \
+    NGINX_ENVSUBST_FILTER='^(API_URL|API_WS_URL)$' \
     NGINX_ENVSUBST_OUTPUT_DIR=/tmp/gf/conf
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/site.conf.template docker/security-headers.inc.template /etc/nginx/templates/
 COPY --chmod=755 docker/write-config.sh /docker-entrypoint.d/05-write-config.sh
+COPY --chmod=755 docker/ws-url.envsh /docker-entrypoint.d/06-ws-url.envsh
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

@@ -5,7 +5,6 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useAccess } from '@/features/access/use-access';
 import { errorMessage } from '@/features/auth/auth-errors';
 import { storeQuery } from '@/features/stores/use-store-queries';
 import { AuditDiff } from './audit-diff';
@@ -13,7 +12,6 @@ import { auditQuery, type AuditFilter } from './use-audit-queries';
 
 const noEntries: AuditEntry[] = [];
 const noFilter: AuditFilter = { action: '', from: '', to: '' };
-const payActionPattern = /^(pay_override|contract)\./;
 
 /** The label of a known action; entries from a newer server keep their raw action code. */
 function useActionLabel(): (action: string) => string {
@@ -28,7 +26,6 @@ function useActionLabel(): (action: string) => string {
 export function AuditList({ businessId, storeId }: { businessId: string; storeId: string }) {
   const { t, i18n } = useTranslation(['audit', 'app', 'common']);
   const actionLabel = useActionLabel();
-  const access = useAccess();
   const { data: store } = useQuery(storeQuery(businessId, storeId));
   const [filter, setFilter] = useState<AuditFilter>(noFilter);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -69,11 +66,6 @@ export function AuditList({ businessId, storeId }: { businessId: string; storeId
       return next;
     });
   };
-
-  // Mirrors the API: pay is blanked for readers without payroll access in the entry's store.
-  const payHidden = (entry: AuditEntry) =>
-    payActionPattern.test(entry.action) &&
-    !(access.isOwner || (entry.storeId === storeId && access.can('payroll', 'view')));
 
   const selectClass =
     'h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs dark:bg-input/30';
@@ -207,7 +199,7 @@ export function AuditList({ businessId, storeId }: { businessId: string; storeId
                             <AuditDiff
                               before={entry.before}
                               after={entry.after}
-                              payHidden={payHidden(entry)}
+                              payHidden={entry.redacted}
                             />
                           </div>
                         </td>

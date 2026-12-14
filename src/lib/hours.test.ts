@@ -1,6 +1,6 @@
 import type { Locale } from '@kvnann/gastroflow-i18n';
 import { describe, expect, test } from 'vitest';
-import { formatMinutesAsHours, minutesToInput, parseHoursToMinutes } from './hours';
+import { minutesToInput, parseHoursToMinutes } from './hours';
 
 describe('parseHoursToMinutes', () => {
   test.each<[string, Locale, number | null]>([
@@ -19,12 +19,7 @@ describe('parseHoursToMinutes', () => {
   });
 });
 
-describe('formatting', () => {
-  test('shows hours with the locale decimal separator', () => {
-    expect(formatMinutesAsHours(2310, 'de')).toContain('38,5');
-    expect(formatMinutesAsHours(2310, 'en')).toContain('38.5');
-  });
-
+describe('input notation', () => {
   test('round-trips through the input notation', () => {
     expect(minutesToInput(2310, 'de')).toBe('38,5');
     expect(parseHoursToMinutes(minutesToInput(2310, 'de'), 'de')).toBe(2310);

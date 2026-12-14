@@ -1,7 +1,7 @@
 import { endpoints } from '@kvnann/gastroflow-contracts';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AppRouter } from '@/router';
 import {
@@ -22,12 +22,26 @@ function today(): string {
 }
 
 function renderDetail(
-  options: { owner?: boolean; permissions?: 'owner' | 'worker'; timezone?: string } = {},
+  options: {
+    owner?: boolean;
+    permissions?: 'owner' | 'worker';
+    timezone?: string;
+    storeDelayMs?: number;
+  } = {},
 ) {
   const bodies: unknown[] = [];
   const member = testMember({ isOwner: options.owner ?? false, stores: [] });
   server.use(
-    okStoreGet([testStore({ id: storeId, timezone: options.timezone ?? 'Europe/Berlin' })]),
+    ...(options.storeDelayMs
+      ? [
+          http.get(endpointUrl(endpoints.stores.get), async () => {
+            await delay(options.storeDelayMs);
+            return HttpResponse.json(
+              testStore({ id: storeId, timezone: options.timezone ?? 'Europe/Berlin' }),
+            );
+          }),
+        ]
+      : [okStoreGet([testStore({ id: storeId, timezone: options.timezone ?? 'Europe/Berlin' })])]),
     http.get(endpointUrl(endpoints.members.get), () => HttpResponse.json(member)),
     http.get(endpointUrl(endpoints.permissions.getForMember), () =>
       HttpResponse.json({ memberId: member.id, storeId: testId(11), role: 'worker', grants: [] }),
@@ -65,6 +79,19 @@ describe('leave dialog', () => {
     const { user } = renderDetail({ timezone });
     const dialog = await openDialog(user);
     expect(within(dialog).getByLabelText(t('workers:leave.date'))).toHaveValue(expected);
+  });
+
+  test('the proposed day waits for the store instead of using the browser time zone', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-01T23:30:00Z') });
+    const { user } = renderDetail({ timezone: 'Pacific/Auckland', storeDelayMs: 1500 });
+    const dialog = await openDialog(user);
+    expect(within(dialog).getByLabelText(t('workers:leave.date'))).toHaveValue('');
+    await waitFor(
+      () => {
+        expect(within(dialog).getByLabelText(t('workers:leave.date'))).toHaveValue('2027-03-02');
+      },
+      { timeout: 4000 },
+    );
   });
 
   test('proposes today and says what ends: access, the current contract, future contracts', async () => {

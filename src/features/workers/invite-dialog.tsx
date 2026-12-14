@@ -36,9 +36,6 @@ const inviteMessages: MessageOverride = (t, issue) => {
 };
 
 function inviteError(t: TFunction, error: unknown): string {
-  if (error instanceof ApiError && error.code === 'CONFLICT') {
-    return t('app:workers.invite.emailTaken');
-  }
   if (error instanceof ApiError && error.code === 'RATE_LIMITED') {
     return t('app:workers.invite.rateLimited');
   }

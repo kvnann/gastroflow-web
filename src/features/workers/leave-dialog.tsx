@@ -20,12 +20,12 @@ import { storeQuery } from '@/features/stores/use-store-queries';
 import { useLeave } from './use-member-queries';
 
 /** Today as an ISO date in the store's time zone: the store's day is the day that counts for a leave. */
-function today(timeZone: string | undefined): string {
+function today(timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-    ...(timeZone ? { timeZone } : {}),
+    timeZone,
   }).format(new Date());
 }
 
@@ -43,7 +43,9 @@ export function LeaveDialog({
   const leave = useLeave(businessId, member.id);
   const { data: store } = useQuery(storeQuery(businessId, storeId));
   const [open, setOpen] = useState(false);
-  const [leftOn, setLeftOn] = useState('');
+  // Null until the user edits: the proposal follows the store, whose day is the one that counts.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const leftOn = chosen ?? (store ? today(store.timezone) : '');
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (): Promise<void> => {
@@ -67,7 +69,7 @@ export function LeaveDialog({
       onOpenChange={(next) => {
         setOpen(next);
         if (next) {
-          setLeftOn(today(store?.timezone));
+          setChosen(null);
           setError(null);
         }
       }}
@@ -96,7 +98,7 @@ export function LeaveDialog({
               type="date"
               value={leftOn}
               onChange={(event) => {
-                setLeftOn(event.target.value);
+                setChosen(event.target.value);
               }}
             />
           </div>

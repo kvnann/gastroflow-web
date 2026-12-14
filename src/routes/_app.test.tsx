@@ -2,12 +2,13 @@ import { endpoints } from '@kvnann/gastroflow-contracts';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, test } from 'vitest';
+import { beforeEach, describe, expect, test } from 'vitest';
 import { endpointUrl, okEndpoint, okMe, server, testTokens } from '@/test/msw';
 import { useSession } from '@/features/session/use-session';
 import { sessionEvents } from '@/lib/session-events';
 import { location, renderWithProviders } from '@/test/render';
-import { storePath } from '@/test/fixtures';
+import { okStoreGet, storePath, testStore, storeId } from '@/test/fixtures';
+import { okEmptyDashboard } from '@/test/shifts';
 import { t } from '@/test/translate';
 import { AppRouter } from '@/router';
 
@@ -21,10 +22,14 @@ function SessionProbe() {
 }
 
 describe('_app layout route', () => {
+  beforeEach(() => {
+    server.use(okStoreGet([testStore({ id: storeId })]), ...okEmptyDashboard());
+  });
+
   test('after expiry, signing in returns to the page the user was on', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AppRouter />, { route: `${storePath()}?tab=1`, session: 'authenticated' });
-    await screen.findByText(t('home:empty'));
+    await screen.findByText(t('home:dashboard.noShiftsToday'));
     act(() => {
       sessionEvents.emit('expired');
     });
@@ -49,7 +54,7 @@ describe('_app layout route', () => {
   test('after expiry, a different user signing in does not get the previous page', async () => {
     const user = userEvent.setup();
     renderWithProviders(<AppRouter />, { route: `${storePath()}?tab=1`, session: 'authenticated' });
-    await screen.findByText(t('home:empty'));
+    await screen.findByText(t('home:dashboard.noShiftsToday'));
     act(() => {
       sessionEvents.emit('expired');
     });
@@ -79,7 +84,7 @@ describe('_app layout route', () => {
       session: 'authenticated',
       alongside: <SessionProbe />,
     });
-    await screen.findByText(t('home:empty'));
+    await screen.findByText(t('home:dashboard.noShiftsToday'));
     await user.click(screen.getByRole('button', { name: 'probe-sign-out' }));
     await waitFor(() => {
       expect(location()).toBe('/login');
@@ -135,7 +140,7 @@ describe('_app layout route', () => {
   test('authenticated user sees the dashboard greeting', async () => {
     renderWithProviders(<AppRouter />, { route: '/dashboard', session: 'authenticated' });
     expect(await screen.findByText(t('home:greeting', { firstName: 'Mia' }))).toBeInTheDocument();
-    expect(screen.getByText(t('home:empty'))).toBeInTheDocument();
+    expect(await screen.findByText(t('home:dashboard.noShiftsToday'))).toBeInTheDocument();
   });
 
   test('/ redirects to the dashboard', async () => {
@@ -147,7 +152,7 @@ describe('_app layout route', () => {
 
   test('session expiry keeps the current path in the redirect and toasts once', async () => {
     renderWithProviders(<AppRouter />, { route: `${storePath()}?tab=1`, session: 'authenticated' });
-    await screen.findByText(t('home:empty'));
+    await screen.findByText(t('home:dashboard.noShiftsToday'));
     act(() => {
       sessionEvents.emit('expired');
       sessionEvents.emit('expired');

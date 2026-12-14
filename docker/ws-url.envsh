@@ -1,0 +1,9 @@
+#!/bin/sh
+# Sourced by the nginx entrypoint (only *.envsh files are) after 05-write-config.sh has validated
+# API_URL, so the value is a plain http(s) origin. Socket.IO connects with ws(s), which the
+# CSP's connect-src does not cover through the http(s) origin.
+case "${API_URL-}" in
+  https://*) API_WS_URL="wss://${API_URL#https://}" ;;
+  *) API_WS_URL="ws://${API_URL#http://}" ;;
+esac
+export API_WS_URL
