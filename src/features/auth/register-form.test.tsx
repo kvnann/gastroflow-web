@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { endpointUrl, failEndpoint, okMe, server, testTokens } from '@/test/msw';
 import { location, renderWithProviders } from '@/test/render';
+import { storePath } from '@/test/fixtures';
 import { t } from '@/test/translate';
 import { trackLogout } from '@/lib/pending-logout';
 import { AppRouter } from '@/router';
@@ -50,7 +51,7 @@ describe('register form', () => {
     const user = await renderRegister();
     await fill(user);
     await waitFor(() => {
-      expect(location()).toBe('/dashboard');
+      expect(location()).toBe(storePath());
     });
     expect(body).toEqual({
       email: 'mia.schneider@example.com',

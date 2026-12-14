@@ -1,25 +1,21 @@
 import {
   localeSchema,
+  profileFieldsSchema,
   type Locale,
   type Me,
   type UpdateMeRequest,
 } from '@kvnann/gastroflow-contracts';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { errorMessage } from '@/features/auth/auth-errors';
-import { TextField } from '@/features/auth/text-field';
-import { useAuthForm } from '@/features/auth/use-auth-form';
+import { TextField } from '@/lib/form/text-field';
+import { useZodForm } from '@/lib/form/use-zod-form';
 import { useUpdateProfile } from './use-update-profile';
 
-const profileSchema = z.object({
-  firstName: z.string().min(1).max(80),
-  lastName: z.string().min(1).max(80),
-  locale: localeSchema,
-});
+const profileSchema = profileFieldsSchema.extend({ locale: localeSchema });
 
 const locales: readonly Locale[] = localeSchema.options;
 
@@ -29,7 +25,7 @@ export function ProfileForm({ me }: { me: Me }) {
   const { updateProfile } = useUpdateProfile();
   const [error, setError] = useState<string | null>(null);
   const saved = { firstName: me.firstName, lastName: me.lastName, locale: me.locale };
-  const form = useAuthForm(profileSchema, saved);
+  const form = useZodForm(profileSchema, saved);
   const { reset } = form;
 
   // Follows profile changes made elsewhere (user menu) without discarding what is being typed.

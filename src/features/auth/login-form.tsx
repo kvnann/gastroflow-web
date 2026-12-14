@@ -1,5 +1,10 @@
-import { ApiError, endpoints, loginRequestSchema } from '@kvnann/gastroflow-contracts';
-import { Link } from '@tanstack/react-router';
+import {
+  ApiError,
+  endpoints,
+  loginRequestSchema,
+  totpCodeSchema,
+} from '@kvnann/gastroflow-contracts';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -9,11 +14,13 @@ import { useSession } from '@/features/session/use-session';
 import { api } from '@/lib/api';
 import { logoutSettled } from '@/lib/pending-logout';
 import { errorMessage } from './auth-errors';
-import { TextField } from './text-field';
-import { useAuthForm } from './use-auth-form';
+import { authMessages } from './auth-validation';
+
+import { TextField } from '@/lib/form/text-field';
+import { useZodForm } from '@/lib/form/use-zod-form';
 
 const credentialsSchema = loginRequestSchema.pick({ email: true, password: true });
-const totpSchema = z.object({ totpCode: z.string().regex(/^\d{6}$/) });
+const totpSchema = z.object({ totpCode: totpCodeSchema });
 
 interface Credentials {
   email: string;
@@ -32,7 +39,8 @@ function CredentialsStep({
   error: string | null;
 }) {
   const { t } = useTranslation('auth');
-  const form = useAuthForm(credentialsSchema, { email: initialEmail, password: '' });
+  const redirect = useSearch({ strict: false }).redirect;
+  const form = useZodForm(credentialsSchema, { email: initialEmail, password: '' });
   return (
     <Form {...form}>
       <form
@@ -66,7 +74,7 @@ function CredentialsStep({
           <Link to="/forgot-password" className="underline">
             {t('login.forgot')}
           </Link>
-          <Link to="/register" className="underline">
+          <Link to="/register" search={redirect ? { redirect } : {}} className="underline">
             {t('login.noAccount')}
           </Link>
         </div>
@@ -87,7 +95,7 @@ function TotpStep({
   error: string | null;
 }) {
   const { t } = useTranslation(['auth', 'common']);
-  const form = useAuthForm(totpSchema, { totpCode: '' });
+  const form = useZodForm(totpSchema, { totpCode: '' }, authMessages);
   const { setFocus } = form;
   // The submit button that had focus is gone; the code field is where the user continues.
   useEffect(() => {

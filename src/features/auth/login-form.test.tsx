@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { endpointUrl, failEndpoint, okMe, server, testTokens } from '@/test/msw';
 import { location, renderWithProviders } from '@/test/render';
+import { storePath } from '@/test/fixtures';
 import { t } from '@/test/translate';
 import { trackLogout } from '@/lib/pending-logout';
 import { AppRouter } from '@/router';
@@ -48,7 +49,7 @@ describe('login form', () => {
     await user.type(await screen.findByLabelText(t('auth:totp.label')), '123456');
     await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
     await waitFor(() => {
-      expect(location()).toBe('/dashboard');
+      expect(location()).toBe(storePath());
     });
     expect(bodies).toEqual([
       { email: 'mia.schneider@example.com', password: 'correct horse battery' },
@@ -103,8 +104,17 @@ describe('login form', () => {
   test('shows translated field errors for an empty submit', async () => {
     const user = await renderLogin();
     await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
-    const required = await screen.findAllByText(t('auth:validation.required'));
+    const required = await screen.findAllByText(t('app:validation.required'));
     expect(required).toHaveLength(2);
+  });
+
+  test('errors on screen follow a language change on the page', async () => {
+    const user = await renderLogin();
+    await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
+    await screen.findAllByText(t('app:validation.required'));
+    await user.selectOptions(screen.getByLabelText(t('common:language')), 'en');
+    expect(await screen.findAllByText('This field is required.')).toHaveLength(2);
+    expect(screen.queryByText('Dieses Feld ist erforderlich.')).not.toBeInTheDocument();
   });
 
   test('shows the email format error', async () => {
@@ -112,7 +122,7 @@ describe('login form', () => {
     await user.type(screen.getByLabelText(t('auth:login.email')), 'not-an-email');
     await user.type(screen.getByLabelText(t('auth:login.password')), 'x');
     await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
-    expect(await screen.findByText(t('auth:validation.email'))).toBeInTheDocument();
+    expect(await screen.findByText(t('app:validation.email'))).toBeInTheDocument();
   });
 
   test('returns to the redirect target after signing in', async () => {
@@ -135,7 +145,7 @@ describe('login form', () => {
     const user = await renderLogin('/login?redirect=https%3A%2F%2Fevil.example.com');
     await submitCredentials(user);
     await waitFor(() => {
-      expect(location()).toBe('/dashboard');
+      expect(location()).toBe(storePath());
     });
   });
 

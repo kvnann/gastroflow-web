@@ -10,6 +10,8 @@ export type SessionState =
   | { status: 'authenticated'; me: Me };
 
 export type SessionValue = SessionState & {
+  /** User whose session last expired in this tab, or null; cleared by an explicit sign-out. */
+  expiredUserId: string | null;
   signIn: (tokens: TokenResponse) => Promise<void>;
   signOut: () => Promise<void>;
   /** Reloads the profile of the signed-in user; a no-op when anonymous. */

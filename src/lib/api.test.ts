@@ -1,48 +1,66 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { accessTokenFor } from '@/test/msw';
-import { bindTokenUser, IdentityChangedError, tokenStore } from './api';
+import { endpoints } from '@kvnann/gastroflow-contracts';
+import { http, HttpResponse } from 'msw';
+import { accessTokenFor, endpointUrl, okRefresh, server, testMe } from '@/test/msw';
+import { api, bindTokenUser, IdentityChangedError, tokenStore } from './api';
 import { sessionEvents } from './session-events';
 
-const mia = '0195f3a0-0000-7000-8000-000000000001';
+const mia = testMe.id;
 const jonas = '0195f3a0-0000-7000-8000-000000000002';
 
-describe('tokenStore', () => {
-  afterEach(() => {
+describe('refresh binding', () => {
+  afterEach(async () => {
     vi.useRealTimers();
+    await tokenStore.clear();
   });
 
-  test('stores any tokens while no user is bound', async () => {
-    await tokenStore.setTokens({ accessToken: accessTokenFor(jonas) });
+  test('stores the tokens of a refresh while no user is bound', async () => {
+    server.use(okRefresh(jonas));
+    await expect(api.refreshSession()).resolves.toBe(true);
     expect(tokenStore.getAccessToken()).toBe(accessTokenFor(jonas));
   });
 
-  test('stores tokens of the bound user', async () => {
+  test('stores the tokens of a refresh for the bound user', async () => {
+    server.use(okRefresh(mia));
     bindTokenUser(mia);
-    await tokenStore.setTokens({ accessToken: accessTokenFor(mia) });
+    await expect(api.refreshSession()).resolves.toBe(true);
     expect(tokenStore.getAccessToken()).toBe(accessTokenFor(mia));
   });
 
   test('refuses tokens of another user, clears the store and reports the change', async () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
     const changed = vi.fn();
     const off = sessionEvents.on('identityChanged', changed);
+    server.use(okRefresh(jonas));
     bindTokenUser(mia);
-    await tokenStore.setTokens({ accessToken: accessTokenFor(mia) });
 
-    await expect(
-      tokenStore.setTokens({ accessToken: accessTokenFor(jonas) }),
-    ).rejects.toBeInstanceOf(IdentityChangedError);
+    await expect(api.refreshSession()).rejects.toBeInstanceOf(IdentityChangedError);
     expect(tokenStore.getAccessToken()).toBeNull();
-    // Reported only once the refresh that carried the tokens has settled.
     expect(changed).not.toHaveBeenCalled();
     await vi.runAllTimersAsync();
     expect(changed).toHaveBeenCalledOnce();
     off();
   });
 
-  test('refuses a token whose subject cannot be read while a user is bound', async () => {
+  test('rejects a refresh response without a user id and keeps no token', async () => {
+    server.use(
+      http.post(endpointUrl(endpoints.auth.refresh), () =>
+        HttpResponse.json({
+          accessToken: 'opaque',
+          accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
+        }),
+      ),
+    );
     bindTokenUser(mia);
-    await expect(tokenStore.setTokens({ accessToken: 'opaque-token' })).rejects.toBeInstanceOf(
+    await expect(api.refreshSession()).rejects.toThrow();
+    expect(tokenStore.getAccessToken()).toBeNull();
+  });
+
+  test('does not reuse the user id of an earlier refresh for tokens set directly', async () => {
+    server.use(okRefresh(mia));
+    await api.refreshSession();
+    bindTokenUser(mia);
+    await expect(tokenStore.setTokens({ accessToken: 'x' })).rejects.toBeInstanceOf(
       IdentityChangedError,
     );
   });

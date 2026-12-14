@@ -4,5 +4,155 @@
   "notifications": "Notifications (Alt+T)",
   "titles": {
     "verifyEmail": "Verify email address"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Please enter a valid email address.",
+    "invalid": "Please check your input."
+  },
+  "workers": {
+    "tablist": "Team views",
+    "statusFilter": "Status filter",
+    "allStatuses": "All",
+    "name": "Name",
+    "noRole": "Not assigned",
+    "loadMore": "Load more",
+    "loadError": "The team could not be loaded.",
+    "invite": {
+      "title": "Invite team member",
+      "description": "The person receives an email with a link to join.",
+      "store": "Store",
+      "role": "Role",
+      "noStores": "You can't invite people to any store.",
+      "managerRestricted": "Only owners and managers of a store can invite managers there.",
+      "duplicateStore": "Each store can only be added once.",
+      "storeRequired": "Add at least one store.",
+      "emailTaken": "There is already an open invitation for this email address.",
+      "rateLimited": "You have sent too many invitations. Please try again later."
+    },
+    "invitations": {
+      "name": "Person",
+      "actions": "Actions",
+      "resent": "The invitation was sent again.",
+      "revokeConfirm": "The invitation for {{email}} will no longer be valid.",
+      "resendRateLimited": "This invitation was resent too often. Please try again later.",
+      "loadError": "The invitations could not be loaded."
+    },
+    "detail": {
+      "back": "Back to team",
+      "loadError": "The team member could not be loaded.",
+      "notFoundTitle": "Team member not found",
+      "notFoundDescription": "This person does not exist or you cannot see them.",
+      "profile": {
+        "title": "Profile",
+        "notSet": "Not set",
+        "joinedAt": "Joined",
+        "leftOn": "Left on",
+        "owner": "Owner of the business"
+      },
+      "stores": {
+        "ownerNoStores": "Owners have access to every store and have no store assignments.",
+        "store": "Store",
+        "role": "Role",
+        "roleOf": "Role in {{store}}",
+        "noneLeft": "There is no other store you can assign this person to.",
+        "managerRestricted": "Only owners and managers of a store can assign managers there.",
+        "demoteHint": "Changing a manager to worker removes their payroll and time tracking permissions.",
+        "removed": "The store assignment was removed.",
+        "readOnly": "You cannot change store assignments for this person."
+      },
+      "owners": {
+        "title": "Owner",
+        "makeClears": "Owners have no store assignments or individual permissions: both of {{name}} are removed.",
+        "removeKeeps": "{{name}} stays a member of the business, without any stores.",
+        "asOwner": "{{name}} is an owner of this business."
+      },
+      "leave": {
+        "contracts": "The contract in effect on that day ends on it. Contracts that have not started yet are voided.",
+        "left": "This person left on {{date}}.",
+        "invalidDate": "Enter the leaving date."
+      }
+    }
+  },
+  "permissions": {
+    "title": "Permissions in {{store}}",
+    "cell": "{{section}}: {{level}}",
+    "section": "Section",
+    "canGrantFor": "Can grant: {{section}}",
+    "managerOnlyHint": "Reserved for managers",
+    "rejected": "The permissions were not saved. Check the marked sections.",
+    "loadError": "The permissions could not be loaded.",
+    "notAssigned": "This person is not assigned to this store."
+  },
+  "contracts": {
+    "errors": {
+      "validFrom": "Enter the start date.",
+      "money": "Enter an amount in euros with at most two decimals.",
+      "hours": "Enter weekly hours between 0 and 60 with at most two decimals.",
+      "vacation": "Enter vacation days, in steps of half a day, up to 60.",
+      "invalid": "The contract data is incomplete or inconsistent."
+    },
+    "history": {
+      "period": "Valid",
+      "open": "open-ended"
+    },
+    "payOverride": {
+      "title": "Pay in {{store}}",
+      "save": "Save rate"
+    }
+  },
+  "audit": {
+    "loadError": "The activities could not be loaded.",
+    "loadMore": "Load more",
+    "allActions": "All actions",
+    "showChanges": "Show changes",
+    "hideChanges": "Hide changes",
+    "noChanges": "No field changes recorded.",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "empty": "None",
+    "hidden": "Hidden",
+    "hiddenHint": "You are not allowed to see pay figures.",
+    "reason": "Reason: {{reason}}",
+    "invalidRange": "The start date is after the end date.",
+    "filtersLabel": "Filters",
+    "entityTypes": {
+      "member": "Team member",
+      "store": "Store",
+      "business": "Business",
+      "invitation": "Invitation",
+      "contract": "Contract"
+    }
+  },
+  "invitationAccept": {
+    "continueToDashboard": "Continue to my dashboard"
+  },
+  "permissionReview": {
+    "description": "Permissions that were given by people who no longer have the right to give them.",
+    "loadError": "The review list could not be loaded.",
+    "empty": "Nothing to review.",
+    "columns": {
+      "member": "Team member",
+      "section": "Section",
+      "grant": "Grant",
+      "grantedBy": "Given by",
+      "reason": "Reason",
+      "actions": "Actions"
+    },
+    "withGrant": ", can grant",
+    "reasons": {
+      "NO_GRANT_RIGHT": "The giver can no longer grant this section.",
+      "EXCEEDS_OWN_LEVEL": "The giver now has a lower level in this section."
+    },
+    "revoke": "Revoke",
+    "keep": "Keep",
+    "revoked": "Permission lowered for {{name}}.",
+    "revokeFailed": "The permission could not be changed."
+  },
+  "platform": {
+    "reasonRequired": "Please give a reason for the suspension.",
+    "noMatches": "No businesses match your search.",
+    "actions": "Actions"
   }
 }

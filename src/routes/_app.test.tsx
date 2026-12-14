@@ -7,6 +7,7 @@ import { endpointUrl, okEndpoint, okMe, server, testTokens } from '@/test/msw';
 import { useSession } from '@/features/session/use-session';
 import { sessionEvents } from '@/lib/session-events';
 import { location, renderWithProviders } from '@/test/render';
+import { storePath } from '@/test/fixtures';
 import { t } from '@/test/translate';
 import { AppRouter } from '@/router';
 
@@ -22,13 +23,13 @@ function SessionProbe() {
 describe('_app layout route', () => {
   test('after expiry, signing in returns to the page the user was on', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<AppRouter />, { route: '/dashboard?tab=1', session: 'authenticated' });
+    renderWithProviders(<AppRouter />, { route: `${storePath()}?tab=1`, session: 'authenticated' });
     await screen.findByText(t('home:empty'));
     act(() => {
       sessionEvents.emit('expired');
     });
     await waitFor(() => {
-      expect(location()).toBe('/login?redirect=%2Fdashboard%3Ftab%3D1');
+      expect(location()).toBe(`/login?redirect=${encodeURIComponent(`${storePath()}?tab=1`)}`);
     });
     server.use(
       http.post(endpointUrl(endpoints.auth.login), () => HttpResponse.json(testTokens)),
@@ -41,7 +42,32 @@ describe('_app layout route', () => {
     await user.type(screen.getByLabelText(t('auth:login.password')), 'correct horse battery');
     await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
     await waitFor(() => {
-      expect(location()).toBe('/dashboard?tab=1');
+      expect(location()).toBe(`${storePath()}?tab=1`);
+    });
+  });
+
+  test('after expiry, a different user signing in does not get the previous page', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AppRouter />, { route: `${storePath()}?tab=1`, session: 'authenticated' });
+    await screen.findByText(t('home:empty'));
+    act(() => {
+      sessionEvents.emit('expired');
+    });
+    await waitFor(() => {
+      expect(location()).toBe(`/login?redirect=${encodeURIComponent(`${storePath()}?tab=1`)}`);
+    });
+    const jonasId = '0195f3a0-7b1c-7d2e-8f3a-000000000002';
+    server.use(
+      http.post(endpointUrl(endpoints.auth.login), () =>
+        HttpResponse.json({ ...testTokens, userId: jonasId }),
+      ),
+      okMe({ id: jonasId, firstName: 'Jonas' }),
+    );
+    await user.type(await screen.findByLabelText(t('auth:login.email')), 'jonas@example.com');
+    await user.type(screen.getByLabelText(t('auth:login.password')), 'correct horse battery');
+    await user.click(screen.getByRole('button', { name: t('auth:login.submit') }));
+    await waitFor(() => {
+      expect(location()).toBe(storePath());
     });
   });
 
@@ -49,7 +75,7 @@ describe('_app layout route', () => {
     const user = userEvent.setup();
     server.use(okEndpoint(endpoints.auth.logout));
     renderWithProviders(<AppRouter />, {
-      route: '/dashboard?tab=1',
+      route: `${storePath()}?tab=1`,
       session: 'authenticated',
       alongside: <SessionProbe />,
     });
@@ -115,19 +141,19 @@ describe('_app layout route', () => {
   test('/ redirects to the dashboard', async () => {
     renderWithProviders(<AppRouter />, { route: '/', session: 'authenticated' });
     await waitFor(() => {
-      expect(location()).toBe('/dashboard');
+      expect(location()).toBe(storePath());
     });
   });
 
   test('session expiry keeps the current path in the redirect and toasts once', async () => {
-    renderWithProviders(<AppRouter />, { route: '/dashboard?tab=1', session: 'authenticated' });
+    renderWithProviders(<AppRouter />, { route: `${storePath()}?tab=1`, session: 'authenticated' });
     await screen.findByText(t('home:empty'));
     act(() => {
       sessionEvents.emit('expired');
       sessionEvents.emit('expired');
     });
     await waitFor(() => {
-      expect(location()).toBe('/login?redirect=%2Fdashboard%3Ftab%3D1');
+      expect(location()).toBe(`/login?redirect=${encodeURIComponent(`${storePath()}?tab=1`)}`);
     });
     expect(await screen.findAllByText(t('common:sessionExpired'))).toHaveLength(1);
   });

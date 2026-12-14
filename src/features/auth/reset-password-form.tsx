@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { errorMessage } from './auth-errors';
-import { TextField } from './text-field';
-import { useAuthForm } from './use-auth-form';
+import { authMessages } from './auth-validation';
+
+import { TextField } from '@/lib/form/text-field';
+import { useZodForm } from '@/lib/form/use-zod-form';
 
 const formSchema = z
   .object({ password: passwordSchema, confirmPassword: z.string() })
@@ -19,7 +21,7 @@ export function ResetPasswordForm({ token }: { token: string | undefined }) {
   const { t } = useTranslation('auth');
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(token ? null : t('errors:TOKEN_INVALID'));
-  const form = useAuthForm(formSchema, { password: '', confirmPassword: '' });
+  const form = useZodForm(formSchema, { password: '', confirmPassword: '' }, authMessages);
 
   const onSubmit = form.handleSubmit(async ({ password }) => {
     if (!token) return;

@@ -22,20 +22,15 @@ export const testMe: Me = {
   isPlatformAdmin: false,
 };
 
-function base64Url(value: string): string {
-  return btoa(value).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-/** An unsigned JWT-shaped access token whose subject is `userId`; the app only reads `sub`. */
+/** An opaque access token for `userId`; the app never reads token contents. */
 export function accessTokenFor(userId: string): string {
-  const header = base64Url(JSON.stringify({ alg: 'none', typ: 'JWT' }));
-  const payload = base64Url(JSON.stringify({ sub: userId, exp: 1893456000 }));
-  return `${header}.${payload}.test`;
+  return `access-${userId}`;
 }
 
 export function okRefresh(userId: string = testMe.id) {
   return http.post(endpointUrl(endpoints.auth.refresh), () =>
     HttpResponse.json({
+      userId,
       accessToken: accessTokenFor(userId),
       accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
     }),
@@ -69,6 +64,7 @@ export function okEndpoint(endpoint: EndpointDef, body: JsonBodyType = {}) {
 }
 
 export const testTokens = {
+  userId: testMe.id,
   accessToken: accessTokenFor(testMe.id),
   accessTokenExpiresAt: '2030-01-01T00:00:00.000Z',
 };

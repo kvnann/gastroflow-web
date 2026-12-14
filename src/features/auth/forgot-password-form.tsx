@@ -6,15 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { api } from '@/lib/api';
 import { errorMessage } from './auth-errors';
-import { TextField } from './text-field';
-import { useAuthForm } from './use-auth-form';
+import { TextField } from '@/lib/form/text-field';
+import { useZodForm } from '@/lib/form/use-zod-form';
 
 /** Requests a reset link; every answer except rate limiting looks the same to avoid account enumeration. */
 export function ForgotPasswordForm() {
   const { t } = useTranslation('auth');
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const form = useAuthForm(forgotPasswordRequestSchema, { email: '' });
+  const form = useZodForm(forgotPasswordRequestSchema, { email: '' });
 
   const onSubmit = form.handleSubmit(async (body) => {
     setError(null);

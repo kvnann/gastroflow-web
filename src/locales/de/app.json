@@ -4,5 +4,155 @@
   "notifications": "Benachrichtigungen (Alt+T)",
   "titles": {
     "verifyEmail": "E-Mail-Adresse bestätigen"
+  },
+  "validation": {
+    "required": "Dieses Feld ist erforderlich.",
+    "email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+    "invalid": "Bitte überprüfen Sie Ihre Eingabe."
+  },
+  "workers": {
+    "tablist": "Teamansichten",
+    "statusFilter": "Statusfilter",
+    "allStatuses": "Alle",
+    "name": "Name",
+    "noRole": "Nicht zugeordnet",
+    "loadMore": "Mehr laden",
+    "loadError": "Das Team konnte nicht geladen werden.",
+    "invite": {
+      "title": "Teammitglied einladen",
+      "description": "Die Person erhält eine E-Mail mit einem Link zum Beitreten.",
+      "store": "Standort",
+      "role": "Rolle",
+      "noStores": "Du kannst für keinen Standort Einladungen verschicken.",
+      "managerRestricted": "Nur Inhaber und Manager eines Standorts können dort Manager einladen.",
+      "duplicateStore": "Jeder Standort kann nur einmal hinzugefügt werden.",
+      "storeRequired": "Füge mindestens einen Standort hinzu.",
+      "emailTaken": "Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.",
+      "rateLimited": "Du hast zu viele Einladungen verschickt. Bitte versuche es später erneut."
+    },
+    "invitations": {
+      "name": "Person",
+      "actions": "Aktionen",
+      "resent": "Die Einladung wurde erneut gesendet.",
+      "revokeConfirm": "Die Einladung für {{email}} ist danach nicht mehr gültig.",
+      "resendRateLimited": "Diese Einladung wurde zu oft erneut gesendet. Bitte versuche es später erneut.",
+      "loadError": "Die Einladungen konnten nicht geladen werden."
+    },
+    "detail": {
+      "back": "Zurück zum Team",
+      "loadError": "Die Person konnte nicht geladen werden.",
+      "notFoundTitle": "Person nicht gefunden",
+      "notFoundDescription": "Diese Person gibt es nicht oder Sie dürfen sie nicht sehen.",
+      "profile": {
+        "title": "Profil",
+        "notSet": "Nicht angegeben",
+        "joinedAt": "Eingetreten",
+        "leftOn": "Ausgetreten am",
+        "owner": "Inhaber:in des Unternehmens"
+      },
+      "stores": {
+        "ownerNoStores": "Inhaber:innen haben Zugriff auf alle Standorte und keine Standortzuordnungen.",
+        "store": "Standort",
+        "role": "Rolle",
+        "roleOf": "Rolle in {{store}}",
+        "noneLeft": "Es gibt keinen weiteren Standort, dem Sie diese Person zuordnen können.",
+        "managerRestricted": "Nur Inhaber:innen und Manager:innen eines Standorts können dort Manager:innen zuordnen.",
+        "demoteHint": "Wird eine Manager:in zur Mitarbeiter:in, entfallen ihre Berechtigungen für Lohnabrechnung und Zeiterfassung.",
+        "removed": "Die Standortzuordnung wurde entfernt.",
+        "readOnly": "Sie dürfen die Standortzuordnungen dieser Person nicht ändern."
+      },
+      "owners": {
+        "title": "Inhaber:in",
+        "makeClears": "Inhaber:innen haben keine Standortzuordnungen und keine einzelnen Berechtigungen: Beides wird bei {{name}} entfernt.",
+        "removeKeeps": "{{name}} bleibt Teil des Unternehmens, ohne Standorte.",
+        "asOwner": "{{name}} ist Inhaber:in dieses Unternehmens."
+      },
+      "leave": {
+        "contracts": "Der an diesem Tag gültige Vertrag endet an diesem Tag. Verträge, die noch nicht begonnen haben, werden storniert.",
+        "left": "Diese Person ist am {{date}} ausgetreten.",
+        "invalidDate": "Geben Sie das Austrittsdatum ein."
+      }
+    }
+  },
+  "permissions": {
+    "title": "Berechtigungen in {{store}}",
+    "cell": "{{section}}: {{level}}",
+    "section": "Bereich",
+    "canGrantFor": "Darf vergeben: {{section}}",
+    "managerOnlyHint": "Nur für Manager:innen",
+    "rejected": "Die Berechtigungen wurden nicht gespeichert. Prüfen Sie die markierten Bereiche.",
+    "loadError": "Die Berechtigungen konnten nicht geladen werden.",
+    "notAssigned": "Diese Person ist diesem Standort nicht zugeordnet."
+  },
+  "contracts": {
+    "errors": {
+      "validFrom": "Gib das Startdatum ein.",
+      "money": "Gib einen Betrag in Euro mit höchstens zwei Nachkommastellen ein.",
+      "hours": "Gib Wochenstunden zwischen 0 und 60 mit höchstens zwei Nachkommastellen ein.",
+      "vacation": "Gib Urlaubstage in halben Tagen ein, höchstens 60.",
+      "invalid": "Die Vertragsdaten sind unvollständig oder widersprüchlich."
+    },
+    "history": {
+      "period": "Gültig",
+      "open": "unbefristet"
+    },
+    "payOverride": {
+      "title": "Vergütung in {{store}}",
+      "save": "Satz speichern"
+    }
+  },
+  "audit": {
+    "loadError": "Die Aktivitäten konnten nicht geladen werden.",
+    "loadMore": "Mehr laden",
+    "allActions": "Alle Aktionen",
+    "showChanges": "Änderungen anzeigen",
+    "hideChanges": "Änderungen ausblenden",
+    "noChanges": "Keine Feldänderungen aufgezeichnet.",
+    "field": "Feld",
+    "before": "Vorher",
+    "after": "Nachher",
+    "empty": "Leer",
+    "hidden": "Verborgen",
+    "hiddenHint": "Sie dürfen Gehaltsangaben nicht einsehen.",
+    "reason": "Grund: {{reason}}",
+    "invalidRange": "Das Startdatum liegt nach dem Enddatum.",
+    "filtersLabel": "Filter",
+    "entityTypes": {
+      "member": "Teammitglied",
+      "store": "Standort",
+      "business": "Betrieb",
+      "invitation": "Einladung",
+      "contract": "Vertrag"
+    }
+  },
+  "invitationAccept": {
+    "continueToDashboard": "Weiter zu meinem Dashboard"
+  },
+  "permissionReview": {
+    "description": "Berechtigungen, die von Personen vergeben wurden, die dieses Recht inzwischen nicht mehr haben.",
+    "loadError": "Die Prüfliste konnte nicht geladen werden.",
+    "empty": "Nichts zu prüfen.",
+    "columns": {
+      "member": "Teammitglied",
+      "section": "Bereich",
+      "grant": "Berechtigung",
+      "grantedBy": "Vergeben von",
+      "reason": "Grund",
+      "actions": "Aktionen"
+    },
+    "withGrant": ", darf weitergeben",
+    "reasons": {
+      "NO_GRANT_RIGHT": "Die vergebende Person darf diesen Bereich nicht mehr vergeben.",
+      "EXCEEDS_OWN_LEVEL": "Die vergebende Person hat in diesem Bereich inzwischen eine niedrigere Stufe."
+    },
+    "revoke": "Entziehen",
+    "keep": "Beibehalten",
+    "revoked": "Berechtigung für {{name}} gesenkt.",
+    "revokeFailed": "Die Berechtigung konnte nicht geändert werden."
+  },
+  "platform": {
+    "reasonRequired": "Bitte geben Sie einen Grund für die Sperrung an.",
+    "noMatches": "Keine Unternehmen entsprechen Ihrer Suche.",
+    "actions": "Aktionen"
   }
 }

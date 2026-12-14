@@ -21,10 +21,10 @@ function gfTokens(): Plugin {
 export default defineConfig({
   plugins: [
     gfTokens(),
-    // Route modules stay in the main bundle: the app is small and tests need synchronous routes.
+    // Tests render the route files directly, so splitting only applies to the build.
     tanstackRouter({
       target: 'react',
-      autoCodeSplitting: false,
+      autoCodeSplitting: true,
       routeFileIgnorePattern: '\\.test\\.',
     }),
     react(),
