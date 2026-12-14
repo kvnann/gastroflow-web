@@ -125,6 +125,9 @@
       "contract": "Vertrag"
     }
   },
+  "invitationAccept": {
+    "continueToDashboard": "Weiter zu meinem Dashboard"
+  },
   "permissionReview": {
     "description": "Berechtigungen, die von Personen vergeben wurden, die dieses Recht inzwischen nicht mehr haben.",
     "loadError": "Die Prüfliste konnte nicht geladen werden.",

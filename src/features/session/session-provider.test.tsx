@@ -132,6 +132,20 @@ describe('SessionProvider', () => {
     expect(queryClient.getQueryData(['cached'])).toBeUndefined();
   });
 
+  test('signOut drops a stored invitation token', async () => {
+    sessionStorage.setItem('gf.pendingInvite', 'tok-1');
+    server.use(
+      okRefresh(),
+      okMe(),
+      http.post(endpointUrl(endpoints.auth.logout), () => new HttpResponse(null, { status: 204 })),
+    );
+    renderWithProviders(<Probe />);
+    await screen.findByText('authenticated:Mia');
+    await userEvent.click(screen.getByRole('button', { name: 'out' }));
+    expect(await screen.findByText('anonymous')).toBeInTheDocument();
+    expect(sessionStorage.getItem('gf.pendingInvite')).toBeNull();
+  });
+
   test('signOut still ends the session when logout is unreachable', async () => {
     server.use(
       okRefresh(),

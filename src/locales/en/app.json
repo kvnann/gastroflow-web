@@ -125,6 +125,9 @@
       "contract": "Contract"
     }
   },
+  "invitationAccept": {
+    "continueToDashboard": "Continue to my dashboard"
+  },
   "permissionReview": {
     "description": "Permissions that were given by people who no longer have the right to give them.",
     "loadError": "The review list could not be loaded.",

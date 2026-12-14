@@ -2,6 +2,7 @@ import { endpoints, type Me, type TokenResponse } from '@kvnann/gastroflow-contr
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { clearPendingInvite } from '@/features/invitations/pending-invite';
 import { api, bindTokenUser, tokenStore } from '@/lib/api';
 import { i18n } from '@/lib/i18n';
 import { logoutSettled, trackLogout } from '@/lib/pending-logout';
@@ -144,6 +145,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async (): Promise<void> => {
     epoch.current += 1;
     const mine = epoch.current;
+    // The next person on this device must not be sent to an invitation meant for someone else.
+    clearPendingInvite();
     // Anonymous first, so a profile response landing during the logout request cannot apply.
     commit({ status: 'anonymous', reason: 'signedOut' });
     setExpiredUserId(null);

@@ -99,6 +99,25 @@ describe('invitation acceptance', () => {
     expect(await screen.findByRole('link', { name: t('invitations:accept.logIn') })).toBeVisible();
   });
 
+  test('a mismatch clears the stored invitation and offers the way to the own dashboard', async () => {
+    sessionStorage.setItem('gf.pendingInvite', 'tok-1');
+    server.use(
+      okEndpoint(endpoints.invitations.preview, preview),
+      failEndpoint(endpoints.invitations.accept, 403, 'INVITATION_EMAIL_MISMATCH'),
+    );
+    const user = userEvent.setup();
+    render('authenticated');
+    await user.click(await screen.findByRole('button', { name: t('invitations:accept.action') }));
+    await screen.findByRole('alert');
+    expect(sessionStorage.getItem('gf.pendingInvite')).toBeNull();
+    await user.click(
+      screen.getByRole('link', { name: t('app:invitationAccept.continueToDashboard') }),
+    );
+    await waitFor(() => {
+      expect(location()).toMatch(/^\/b\/.+\/dashboard$/);
+    });
+  });
+
   test('an expired invitation is explained and cannot be accepted', async () => {
     server.use(okEndpoint(endpoints.invitations.preview, { ...preview, expired: true }));
     render('authenticated');

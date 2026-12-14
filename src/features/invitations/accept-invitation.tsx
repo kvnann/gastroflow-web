@@ -37,7 +37,7 @@ function Notice({ children, alert }: { children: string; alert?: boolean }) {
 
 /** Preview and acceptance of an emailed invitation; the token comes from the URL or the stored detour. */
 export function AcceptInvitation({ token: fromUrl }: { token: string | undefined }) {
-  const { t } = useTranslation(['invitations', 'common']);
+  const { t } = useTranslation(['invitations', 'common', 'app']);
   const session = useSession();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -52,6 +52,12 @@ export function AcceptInvitation({ token: fromUrl }: { token: string | undefined
 
   const accept = useMutation({
     mutationFn: () => api.call(endpoints.invitations.accept, { body: { token: token ?? '' } }),
+    onError: (error) => {
+      // A stored token would send every landing back here, away from the user's own dashboard.
+      if (error instanceof ApiError && error.code === 'INVITATION_EMAIL_MISMATCH') {
+        clearPendingInvite();
+      }
+    },
     onSuccess: async (joined) => {
       clearPendingInvite();
       // The sidebar and guards read the memberships; they must include the new business first.
@@ -145,11 +151,16 @@ export function AcceptInvitation({ token: fromUrl }: { token: string | undefined
         <Notice alert>{t('invitations:accept.wrongAccount', { email: emailMasked })}</Notice>
         <Button
           onClick={() => {
-            writePendingInvite(token);
-            void session.signOut();
+            // Sign-out clears the stored invitation, so it is stored again once that is done.
+            void session.signOut().then(() => {
+              writePendingInvite(token);
+            });
           }}
         >
           {t('invitations:accept.switchAccount')}
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/dashboard">{t('app:invitationAccept.continueToDashboard')}</Link>
         </Button>
       </>
     );
