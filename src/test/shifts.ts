@@ -4,6 +4,7 @@ import {
   type PlanView,
   type RosterEntry,
   type Shift,
+  type ShiftClaim,
   type ShiftPlan,
 } from '@kvnann/gastroflow-contracts';
 import { shiftInterval } from '@kvnann/gastroflow-domain';
@@ -101,4 +102,32 @@ export function okPlanView(view: PlanView | (() => PlanView)) {
   return http.get(endpointUrl(endpoints.shifts.range), () =>
     HttpResponse.json(typeof view === 'function' ? view() : view),
   );
+}
+
+/** A shift claim as the claims list returns it. */
+export function testClaim(
+  spec: Partial<ShiftClaim> & { id: string; shift: Shift; claimant?: ShiftClaim['claimant'] },
+): ShiftClaim {
+  return {
+    shiftId: spec.shift.id,
+    storeId,
+    claimant: { memberId: testId(401), firstName: 'Lena', lastName: 'Hoffmann' },
+    status: 'pending',
+    reason: null,
+    createdAt: '2026-12-13T08:30:00.000Z',
+    decidedAt: null,
+    decidedBy: null,
+    ...spec,
+  };
+}
+
+/** Answers the three dashboard reads with nothing to show. */
+export function okEmptyDashboard() {
+  return [
+    okPlanView(testView()),
+    http.get(endpointUrl(endpoints.openShifts.list), () =>
+      HttpResponse.json({ claimMode: 'approval', items: [] }),
+    ),
+    http.get(endpointUrl(endpoints.shiftClaims.list), () => HttpResponse.json([])),
+  ];
 }

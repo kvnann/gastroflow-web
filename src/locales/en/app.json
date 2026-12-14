@@ -213,5 +213,32 @@
     "tabs": "Shift plan sections",
     "dayLockedRefused": "The shift cannot be moved to a closed day.",
     "invalidTime": "This time does not exist on that day because the clocks change. Please choose another time."
+  },
+  "claims": {
+    "filter": "Filter by status",
+    "loadError": "The shift requests could not be loaded.",
+    "shift": "Shift",
+    "claimant": "Requested by",
+    "requestedAt": "Requested at",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "publish": {
+    "description": "Choose the weeks to publish. They become visible to the team.",
+    "conflict": "A plan was changed in the meantime. The overview has been reloaded, please check it and publish again.",
+    "previewError": "The summary of this week could not be loaded.",
+    "counts": "{{shifts}} shifts, {{open}} of them open, {{hours}} in total",
+    "hard_one": "{{count}} violation",
+    "hard_other": "{{count}} violations",
+    "soft_one": "{{count}} warning",
+    "soft_other": "{{count}} warnings",
+    "perMember": "Hours per person",
+    "resolve_one": "Resolve {{count}} violation first",
+    "resolve_other": "Resolve {{count}} violations first"
+  },
+  "dashboard": {
+    "loadError": "This section could not be loaded.",
+    "toPlan": "Open the shift plan",
+    "allClaims": "All shift requests"
   }
 }

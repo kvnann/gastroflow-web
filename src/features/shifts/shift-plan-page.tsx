@@ -1,6 +1,6 @@
 import { todayIn } from '@kvnann/gastroflow-domain';
 import { useQuery } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { Plus, Send } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import {
 } from '@/features/scheduling/use-scheduling-queries';
 import { storeQuery } from '@/features/stores/use-store-queries';
 import { HistoryFilter } from './history-filter';
+import { PublishDialog } from './publish-dialog';
+import { draftPlans } from './publish-queries';
 import { PlanGrid, type StaffingData } from './plan-grid';
 import { defaultRange, normalizeRange, type PlanRange } from './plan-range';
 import { ShiftEditor, type EditorTarget } from './shift-editor';
@@ -84,6 +86,7 @@ function PlanLoader({
   const mutations = useShiftMutations(businessId, storeId, range);
   const { mutate: update } = mutations.update;
   const [target, setTarget] = useState<EditorTarget | null>(null);
+  const [publishing, setPublishing] = useState(false);
 
   const openShift = useCallback((shiftId: string) => {
     setTarget({ mode: 'edit', shiftId });
@@ -108,6 +111,7 @@ function PlanLoader({
 
   const view = viewQuery.data;
   const editable = canEdit && view?.canEdit === true;
+  const drafts = useMemo(() => (view ? draftPlans(view) : []), [view]);
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -118,15 +122,29 @@ function PlanLoader({
           onChange={onSearchChange}
         />
         {editable && (
-          <Button
-            type="button"
-            onClick={() => {
-              createShift(null, today > range.from ? today : range.from);
-            }}
-          >
-            <Plus aria-hidden />
-            {t('shifts:grid.addShift')}
-          </Button>
+          <div className="flex gap-2">
+            {drafts.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setPublishing(true);
+                }}
+              >
+                <Send aria-hidden />
+                {t('shifts:publish.action')}
+              </Button>
+            )}
+            <Button
+              type="button"
+              onClick={() => {
+                createShift(null, today > range.from ? today : range.from);
+              }}
+            >
+              <Plus aria-hidden />
+              {t('shifts:grid.addShift')}
+            </Button>
+          </div>
         )}
       </div>
       {viewQuery.isError && (
@@ -155,6 +173,17 @@ function PlanLoader({
             onCreateShift={createShift}
             onMove={moveShift}
           />
+          {editable && (
+            <PublishDialog
+              businessId={businessId}
+              storeId={storeId}
+              plans={drafts}
+              open={publishing}
+              onClose={() => {
+                setPublishing(false);
+              }}
+            />
+          )}
           {editable && (
             <ShiftEditor
               target={target}

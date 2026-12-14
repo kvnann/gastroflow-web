@@ -213,5 +213,32 @@
     "tabs": "Bereiche des Schichtplans",
     "dayLockedRefused": "Die Schicht kann nicht auf einen abgeschlossenen Tag verschoben werden.",
     "invalidTime": "Diese Uhrzeit gibt es an diesem Tag wegen der Zeitumstellung nicht. Bitte wähle eine andere Zeit."
+  },
+  "claims": {
+    "filter": "Nach Status filtern",
+    "loadError": "Die Schichtanfragen konnten nicht geladen werden.",
+    "shift": "Schicht",
+    "claimant": "Angefragt von",
+    "requestedAt": "Angefragt am",
+    "status": "Status",
+    "actions": "Aktionen"
+  },
+  "publish": {
+    "description": "Wähle die Wochen aus, die veröffentlicht werden sollen. Sie werden für das Team sichtbar.",
+    "conflict": "Ein Plan wurde zwischenzeitlich geändert. Die Übersicht wurde neu geladen, bitte prüfe sie und veröffentliche erneut.",
+    "previewError": "Die Zusammenfassung dieser Woche konnte nicht geladen werden.",
+    "counts": "{{shifts}} Schichten, davon {{open}} offen, insgesamt {{hours}}",
+    "hard_one": "{{count}} Verstoß",
+    "hard_other": "{{count}} Verstöße",
+    "soft_one": "{{count}} Hinweis",
+    "soft_other": "{{count}} Hinweise",
+    "perMember": "Stunden pro Person",
+    "resolve_one": "Zuerst {{count}} Verstoß beheben",
+    "resolve_other": "Zuerst {{count}} Verstöße beheben"
+  },
+  "dashboard": {
+    "loadError": "Dieser Bereich konnte nicht geladen werden.",
+    "toPlan": "Schichtplan öffnen",
+    "allClaims": "Alle Schichtanfragen"
   }
 }
