@@ -6,6 +6,7 @@ import {
 } from '@kvnann/gastroflow-contracts';
 import type { StoreRole } from '@kvnann/gastroflow-domain';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { membershipsQuery } from '@/features/context/use-memberships';
 import { api } from '@/lib/api';
 
 export function memberQuery(businessId: string, memberId: string) {
@@ -41,6 +42,8 @@ function useMemberWrite<Variables>(
         queryClient.invalidateQueries({
           predicate: (query) => query.queryKey[2] === 'my-permissions',
         }),
+        // Ownership drives owner-only pages and banners, which read the memberships.
+        queryClient.invalidateQueries({ queryKey: membershipsQuery.queryKey }),
       ]);
     },
   });

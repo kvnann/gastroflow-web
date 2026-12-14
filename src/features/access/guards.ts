@@ -51,11 +51,16 @@ export async function requireStoreOwner(
   params: StoreParams,
 ): Promise<void> {
   if (context.session.status !== 'authenticated') return;
-  const permissions = await context.queryClient.query({
-    ...myPermissionsQuery(params.businessId, params.storeId),
-    staleTime: 0,
-  });
-  if (!permissions.isOwner) toDashboard(params);
+  try {
+    const permissions = await context.queryClient.query({
+      ...myPermissionsQuery(params.businessId, params.storeId),
+      staleTime: 0,
+    });
+    if (!permissions.isOwner) toDashboard(params);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) toLanding();
+    throw error;
+  }
 }
 
 /** Lets a business page through for owners of that business only. */

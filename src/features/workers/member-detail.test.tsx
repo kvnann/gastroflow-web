@@ -17,7 +17,10 @@ import { endpointUrl, failEndpoint, server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
 
-function renderDetail(member = testMember(), options: { owner?: boolean } = {}) {
+function renderDetail(
+  member = testMember(),
+  options: { owner?: boolean; payrollIn?: string[] } = {},
+) {
   const calls: { method: string; url: string; body: unknown }[] = [];
   const record = async (request: Request) => {
     const text = await request.clone().text();
@@ -66,7 +69,12 @@ function renderDetail(member = testMember(), options: { owner?: boolean } = {}) 
           permissions: (id: string) => ({
             isOwner: false,
             role: id === storeId ? ('manager' as const) : ('worker' as const),
-            grants: [{ section: 'workers' as const, level: 'edit' as const, canGrant: false }],
+            grants: [
+              { section: 'workers' as const, level: 'edit' as const, canGrant: false },
+              ...(options.payrollIn?.includes(id)
+                ? [{ section: 'payroll' as const, level: 'edit' as const, canGrant: false }]
+                : []),
+            ],
           }),
         }
       : {}),
@@ -122,6 +130,46 @@ describe('member detail', () => {
     renderDetail(testMember(), { owner: false });
     await screen.findByRole('heading', { name: 'Jonas Weber' });
     expect(screen.queryByRole('button', { name: t('workers:owners.make') })).toBeNull();
+  });
+
+  test('a pay override card needs payroll rights in its own store, not the open one', async () => {
+    server.use(
+      http.get(endpointUrl(endpoints.payOverrides.get), () =>
+        HttpResponse.json({ payOverride: null }),
+      ),
+      http.get(endpointUrl(endpoints.contracts.list), () => HttpResponse.json([])),
+    );
+    const { calls } = renderDetail(
+      testMember({
+        stores: [
+          { storeId, role: 'manager', active: true },
+          { storeId: secondStoreId, role: 'worker', active: true },
+        ],
+      }),
+      { owner: false, payrollIn: [storeId] },
+    );
+    expect(
+      await screen.findByText(t('app:contracts.payOverride.title', { store: 'Stammhaus' })),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(t('app:contracts.payOverride.title', { store: 'Altstadt' })),
+    ).toBeNull();
+    expect(calls).toEqual([]);
+  });
+
+  test('promoting an owner reloads the memberships', async () => {
+    let loads = 0;
+    server.events.on('request:start', ({ request }) => {
+      if (new URL(request.url).pathname === '/v1/me/memberships') loads += 1;
+    });
+    const { user } = renderDetail();
+    await user.click(await screen.findByRole('button', { name: t('workers:owners.make') }));
+    const dialog = await screen.findByRole('alertdialog');
+    const before = loads;
+    await user.click(within(dialog).getByRole('button', { name: t('common:confirm') }));
+    await waitFor(() => {
+      expect(loads).toBeGreaterThan(before);
+    });
   });
 
   test('assigns a store; managers cannot be assigned where the user is only a worker', async () => {

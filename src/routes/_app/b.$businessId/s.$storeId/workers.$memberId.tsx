@@ -1,11 +1,12 @@
 import { ApiError } from '@kvnann/gastroflow-contracts';
-import { useQuery } from '@tanstack/react-query';
+import { hasAccess, type Section } from '@kvnann/gastroflow-domain';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { PageHeading } from '@/components/page-heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAccess } from '@/features/access/use-access';
+import { myPermissionsQuery, toActor, useAccess } from '@/features/access/use-access';
 import { ContractForm } from '@/features/contracts/contract-form';
 import { ContractHistory } from '@/features/contracts/contract-history';
 import { PayOverrideForm } from '@/features/contracts/pay-override-form';
@@ -37,12 +38,27 @@ function BackLink() {
   );
 }
 
+/** Whether the signed-in user holds `level` on `section` in each store, by that store's own permissions. */
+function useStoreRights(businessId: string, storeIds: string[]) {
+  const results = useQueries({
+    queries: storeIds.map((id) => myPermissionsQuery(businessId, id)),
+  });
+  return (storeId: string, section: Section, level: 'view' | 'edit'): boolean => {
+    const data = results[storeIds.indexOf(storeId)]?.data;
+    return data ? hasAccess(toActor(data), section, level) : false;
+  };
+}
+
 function Page() {
   const { t } = useTranslation(['app', 'common', 'permissions', 'workers']);
   const { businessId, storeId, memberId } = Route.useParams();
   const access = useAccess();
   const { data: memberships } = useMemberships();
   const { data: member, error, refetch } = useQuery(memberQuery(businessId, memberId));
+  const canIn = useStoreRights(
+    businessId,
+    (member?.stores ?? []).filter((entry) => entry.active).map((entry) => entry.storeId),
+  );
 
   if (error instanceof ApiError && error.status === 404) {
     return (
@@ -103,20 +119,23 @@ function Page() {
       {canEdit && access.can('payroll', 'edit') ? (
         <ContractForm businessId={businessId} memberId={member.id} />
       ) : null}
-      {access.can('payroll', 'view')
-        ? member.stores
-            .filter((entry) => entry.active && visibleStores.has(entry.storeId))
-            .map((entry) => (
-              <PayOverrideForm
-                key={entry.storeId}
-                businessId={businessId}
-                memberId={member.id}
-                storeId={entry.storeId}
-                storeName={storeNames.get(entry.storeId) ?? '–'}
-                canEdit={canEdit && access.can('payroll', 'edit')}
-              />
-            ))
-        : null}
+      {member.stores
+        .filter(
+          (entry) =>
+            entry.active &&
+            visibleStores.has(entry.storeId) &&
+            canIn(entry.storeId, 'payroll', 'view'),
+        )
+        .map((entry) => (
+          <PayOverrideForm
+            key={entry.storeId}
+            businessId={businessId}
+            memberId={member.id}
+            storeId={entry.storeId}
+            storeName={storeNames.get(entry.storeId) ?? '–'}
+            canEdit={canEdit && canIn(entry.storeId, 'payroll', 'edit')}
+          />
+        ))}
       {member.isOwner ? (
         <p className="text-sm text-muted-foreground">{t('permissions:ownerImplicit')}</p>
       ) : (
@@ -128,7 +147,7 @@ function Page() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {access.can('workers', 'view') ? (
+              {canIn(entry.storeId, 'workers', 'view') ? (
                 <PermissionMatrix
                   memberId={member.id}
                   storeId={entry.storeId}
