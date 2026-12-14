@@ -1,8 +1,8 @@
 import { endpoints, type Shift } from '@kvnann/gastroflow-contracts';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
-import { testId } from '@/test/fixtures';
+import { businessId, storeId, testId } from '@/test/fixtures';
 import { endpointUrl, server } from '@/test/msw';
 import { chipIn, renderPlan } from '@/test/plan';
 import { testPlan, testRoster, testShift, testView } from '@/test/shifts';
@@ -181,11 +181,60 @@ describe('shift editor', () => {
     await user.type(note, 'Lieferung');
     await user.click(within(dialog).getByRole('button', { name: t('common:save') }));
     expect(await within(dialog).findByText(t('shifts:editor.conflict'))).toBeVisible();
+    expect(within(dialog).getByLabelText(t('shifts:editor.note'))).toHaveValue('Lieferung');
+    await user.click(within(dialog).getByRole('button', { name: t('app:shiftPlan.loadLatest') }));
+    expect(
+      within(dialog).getByLabelText(t('shifts:editor.start'), { selector: 'input' }),
+    ).toHaveValue('10:00');
+    expect(within(dialog).getByLabelText(t('shifts:editor.note'))).toHaveValue('');
+  });
+
+  test('a newer server version keeps unsaved input and the save carries the old version', async () => {
+    let stored = lenaShift;
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.patch(endpointUrl(endpoints.shifts.update), async ({ request }) => {
+        bodies.push((await request.json()) as Record<string, unknown>);
+        return HttpResponse.json(
+          { code: 'VERSION_CONFLICT', message: '', details: { currentVersion: 2 } },
+          { status: 409 },
+        );
+      }),
+    );
+    const { user, queryClient } = renderPlan({ view: () => planView([stored]) });
+    const dialog = await openEditor(user, lenaShift);
+    const note = within(dialog).getByLabelText(t('shifts:editor.note'));
+    await user.type(note, 'Lieferung');
+    stored = { ...stored, startTime: '10:00', version: 2 };
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'shifts'] });
+    });
+    expect(await within(dialog).findByText(t('shifts:editor.conflict'))).toBeVisible();
+    expect(within(dialog).getByLabelText(t('shifts:editor.note'))).toHaveValue('Lieferung');
+    expect(
+      within(dialog).getByLabelText(t('shifts:editor.start'), { selector: 'input' }),
+    ).toHaveValue('08:00');
+    await user.click(within(dialog).getByRole('button', { name: t('common:save') }));
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).toMatchObject({ description: 'Lieferung', version: 1 });
+  });
+
+  test('a clean form takes the values of a newer server version', async () => {
+    let stored = lenaShift;
+    const { user, queryClient } = renderPlan({ view: () => planView([stored]) });
+    const dialog = await openEditor(user, lenaShift);
+    stored = { ...stored, startTime: '10:00', version: 2 };
+    await act(async () => {
+      await queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'shifts'] });
+    });
     await waitFor(() => {
       expect(
         within(dialog).getByLabelText(t('shifts:editor.start'), { selector: 'input' }),
       ).toHaveValue('10:00');
     });
+    expect(within(dialog).queryByText(t('shifts:editor.conflict'))).toBeNull();
   });
 
   test('a time in the daylight saving gap is explained', async () => {

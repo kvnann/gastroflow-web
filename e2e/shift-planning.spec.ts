@@ -395,11 +395,6 @@ test.describe.serial('shift planning', () => {
       await expect(own.getByRole('heading', { name: de.shifts.editor.editTitle })).toBeVisible();
       await expect(other.getByRole('heading', { name: de.shifts.editor.editTitle })).toBeVisible();
 
-      // Keep the owner's page from refetching, so it still holds the version Jonas replaces.
-      await owner.route(
-        (url) => url.pathname.endsWith('/shifts'),
-        (route) => (route.request().method() === 'GET' ? route.abort() : route.continue()),
-      );
       await other.getByLabel(de.shifts.editor.note).fill('Jonas');
       await other.getByRole('button', { name: de.common.save }).click();
       await expect(other).toBeHidden();

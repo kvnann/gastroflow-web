@@ -189,6 +189,7 @@
   },
   "shiftPlan": {
     "timeBar": "Shift time on a 24-hour bar",
+    "loadLatest": "Load latest version",
     "period": "Period",
     "from": "From",
     "to": "To",

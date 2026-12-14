@@ -189,6 +189,7 @@
   },
   "shiftPlan": {
     "timeBar": "Schichtzeit auf der 24-Stunden-Leiste",
+    "loadLatest": "Neueste Version laden",
     "period": "Zeitraum",
     "from": "Von",
     "to": "Bis",

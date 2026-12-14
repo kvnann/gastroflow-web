@@ -41,7 +41,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatMinutesAsHours, formatViolation } from '@/lib/time-format';
-import { shiftErrorText, violationsOf } from './shift-errors';
+import { isVersionConflict, shiftErrorText, violationsOf } from './shift-errors';
 import { TimeBar } from './time-bar';
 import type { useShiftMutations } from './use-shift-queries';
 import { previewViolations } from './use-violation-preview';
@@ -159,8 +159,8 @@ function EditorDialog({ target, view, ...rest }: EditorProps) {
           </DialogDescription>
         </DialogHeader>
         <EditorForm
-          // A new version (after a save or a refetch following a conflict) shows the stored values.
-          key={shift ? `${shift.id}:${String(shift.version)}` : 'new'}
+          // Keyed by id only: a newer server version must not discard what the user is typing.
+          key={shift?.id ?? 'new'}
           target={target}
           shift={shift}
           view={view}
@@ -199,6 +199,14 @@ function EditorForm({
           settings,
         ),
   );
+  // The server copy the draft started from; saves carry its version so the server detects conflicts.
+  const [base, setBase] = useState<Shift | undefined>(shift);
+  const dirty = base !== undefined && JSON.stringify(draftOf(base)) !== JSON.stringify(draft);
+  if (shift && base && shift.version !== base.version && !dirty) {
+    setBase(shift);
+    setDraft(draftOf(shift));
+  }
+  const stale = shift !== undefined && base !== undefined && shift.version !== base.version;
   const [confirmDelete, setConfirmDelete] = useState(false);
   const pending =
     mutations.create.isPending || mutations.update.isPending || mutations.remove.isPending;
@@ -225,7 +233,7 @@ function EditorForm({
     [view.roster, shift?.assigneeMemberId],
   );
 
-  const unchanged = shift !== undefined && JSON.stringify(draftOf(shift)) === JSON.stringify(draft);
+  const unchanged = base !== undefined && !dirty;
   const live: LaborViolation[] = useMemo(() => {
     if (shift && unchanged) return shift.violations;
     if (!country || !valid) return [];
@@ -277,14 +285,18 @@ function EditorForm({
       mutations.create.mutate(body, { onSuccess: onClose, onError: fail });
       return;
     }
+    const origin = base ?? shift;
     const patch = Object.fromEntries(
-      Object.entries(body).filter(([key, value]) => shift[key as keyof Shift] !== value),
+      Object.entries(body).filter(([key, value]) => origin[key as keyof Shift] !== value),
     );
     if (Object.keys(patch).length === 0) {
       onClose();
       return;
     }
-    mutations.update.mutate({ shift, patch, quiet: true }, { onSuccess: onClose, onError: fail });
+    mutations.update.mutate(
+      { shift, patch, version: origin.version, quiet: true },
+      { onSuccess: onClose, onError: fail },
+    );
   };
 
   const remove = (): void => {
@@ -439,10 +451,31 @@ function EditorForm({
           {t('app:shiftPlan.invalidTime')}
         </p>
       )}
-      {error !== null && refused.length === 0 && (
-        <p role="alert" className="text-sm text-destructive">
-          {shiftErrorText(t, error)}
-        </p>
+      {stale || isVersionConflict(error) ? (
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+          <p>{t('shifts:editor.conflict')}</p>
+          {shift && stale && (
+            <Button
+              type="button"
+              variant="link"
+              size="xs"
+              onClick={() => {
+                setError(null);
+                setBase(shift);
+                setDraft(draftOf(shift));
+              }}
+            >
+              {t('app:shiftPlan.loadLatest')}
+            </Button>
+          )}
+        </div>
+      ) : (
+        error !== null &&
+        refused.length === 0 && (
+          <p role="alert" className="text-sm text-destructive">
+            {shiftErrorText(t, error)}
+          </p>
+        )
       )}
 
       <DialogFooter className="gap-2 sm:justify-between">
