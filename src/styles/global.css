@@ -27,6 +27,7 @@
   --radius-sm: var(--gf-radius-sm);
   --radius-md: var(--gf-radius-md);
   --radius-lg: var(--gf-radius-lg);
+  --radius-button: var(--gf-radius-button);
 
   --spacing: var(--gf-space-1);
 
