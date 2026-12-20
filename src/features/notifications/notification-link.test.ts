@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { businessId, storeId } from '@/test/fixtures';
+import { businessId, storeId, testId } from '@/test/fixtures';
 import { testNotification } from '@/test/notifications';
 import { notificationLink } from './notification-link';
 
@@ -34,5 +34,27 @@ describe('notificationLink', () => {
         businessId,
       ),
     ).toMatchObject({ search: { from: '2026-12-21', to: '2026-12-27' } });
+  });
+
+  test('an availability request opens the form', () => {
+    const link = notificationLink(
+      {
+        ...testNotification({ n: 4 }),
+        type: 'availability_request.opened',
+        payload: {
+          storeId,
+          storeName: 'Stammhaus',
+          requestId: testId(9),
+          from: '2026-12-21',
+          to: '2027-01-03',
+          deadline: '2026-12-15T17:00:00.000Z',
+        },
+      },
+      businessId,
+    );
+    expect(link).toEqual({
+      to: '/b/$businessId/s/$storeId/availability/$requestId/my-response',
+      params: { businessId, storeId, requestId: testId(9) },
+    });
   });
 });

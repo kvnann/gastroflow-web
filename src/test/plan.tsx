@@ -1,6 +1,6 @@
 import { endpoints, type PlanView, type SchedulingSettings } from '@kvnann/gastroflow-contracts';
 import { isoWeekStart, isoWeekday } from '@kvnann/gastroflow-domain';
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, vi } from 'vitest';
@@ -20,6 +20,7 @@ import {
 import { endpointUrl, server } from './msw';
 import { renderWithProviders } from './render';
 import { okPlanView } from './shifts';
+import { t } from './translate';
 
 const cellWidth = 100;
 const cellHeight = 50;
@@ -152,6 +153,19 @@ export interface RenderPlanOptions {
   role?: 'manager' | 'worker';
   permissions?: PermissionsFor;
   search?: string;
+  /** Which plan view to show; the page opens the calendar, the roster tests switch to the grid. */
+  planView?: 'calendar' | 'roster';
+}
+
+/** Clicks the roster toggle as soon as the page offers it; a member without edit rights has none. */
+function showRoster(): void {
+  void waitFor(() => screen.getByRole('button', { name: t('app:shiftPlan.calendar.roster') }))
+    .then((button) => {
+      act(() => {
+        button.click();
+      });
+    })
+    .catch(() => undefined);
 }
 
 /** Renders the plan page of the default store with every endpoint it reads answered. */
@@ -185,6 +199,7 @@ export function renderPlan(options: RenderPlanOptions) {
         }
       : { permissions: options.permissions ?? ownerPermissions }),
   });
+  if ((options.planView ?? 'roster') === 'roster' && options.role !== 'worker') showRoster();
   return { ...rendered, user: userEvent.setup() };
 }
 

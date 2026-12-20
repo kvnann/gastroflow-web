@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { storeId, testId } from '@/test/fixtures';
 import { testNotification } from '@/test/notifications';
 import { i18n } from '@/lib/i18n';
 import { notificationText } from './notification-text';
@@ -72,5 +73,74 @@ describe('notificationText', () => {
       'Europe/Berlin',
     );
     expect(body).toContain('Lena Hoffmann');
+  });
+
+  test('an availability request names the period and the deadline', () => {
+    const { title, body } = notificationText(
+      t,
+      {
+        ...testNotification({ n: 1 }),
+        type: 'availability_request.opened',
+        payload: {
+          storeId,
+          storeName: 'Stammhaus',
+          requestId: testId(9),
+          from: '2026-12-21',
+          to: '2026-12-27',
+          deadline: '2026-12-15T17:30:00.000Z',
+        },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(title).toBe('Neue Verfügbarkeitsabfrage in Stammhaus');
+    expect(body).toContain('21.12.');
+    expect(body).toContain('15.12.2026');
+  });
+
+  test('a rejected absence carries the reason', () => {
+    const { body } = notificationText(
+      t,
+      {
+        ...testNotification({ n: 1 }),
+        type: 'absence.rejected',
+        payload: {
+          storeId,
+          storeName: 'Stammhaus',
+          absenceId: testId(9),
+          type: 'vacation',
+          from: '2026-12-21',
+          to: '2026-12-23',
+          reason: 'Zu viele Anfragen',
+        },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(body).toContain('Urlaub');
+    expect(body).toContain('Zu viele Anfragen');
+  });
+
+  test('a finished run shows the coverage with one decimal', () => {
+    const { body } = notificationText(
+      t,
+      {
+        ...testNotification({ n: 1 }),
+        type: 'schedule_run.finished',
+        payload: {
+          storeId,
+          storeName: 'Stammhaus',
+          runId: testId(9),
+          status: 'succeeded',
+          from: '2026-12-21',
+          to: '2026-12-27',
+          coveragePermille: 987,
+          openShiftCount: 2,
+        },
+      },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(body).toContain('98,7');
   });
 });

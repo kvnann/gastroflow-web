@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { PageHeading } from '@/components/page-heading';
 import { useAccess } from '@/features/access/use-access';
 import { OpenShiftsCard } from '@/features/dashboard/open-shifts-card';
+import { OpenAvailabilityCard } from '@/features/dashboard/open-availability-card';
+import { PendingAbsencesCard } from '@/features/dashboard/pending-absences-card';
 import { PendingClaimsCard } from '@/features/dashboard/pending-claims-card';
 import { TodayShiftsCard } from '@/features/dashboard/today-shifts-card';
 import { useSession } from '@/features/session/use-session';
@@ -33,6 +35,12 @@ function DashboardPage() {
           <OpenShiftsCard businessId={businessId} storeId={storeId} today={today} />
           {access.ready && access.can('shifts', 'edit') && (
             <PendingClaimsCard businessId={businessId} storeId={storeId} />
+          )}
+          {access.ready && access.can('availability', 'view') && (
+            <OpenAvailabilityCard businessId={businessId} storeId={storeId} />
+          )}
+          {access.ready && access.can('absences', 'edit') && (
+            <PendingAbsencesCard businessId={businessId} storeId={storeId} />
           )}
         </div>
       )}

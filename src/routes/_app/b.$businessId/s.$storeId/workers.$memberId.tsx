@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { PageHeading } from '@/components/page-heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { MemberVacation } from '@/features/absences/member-vacation';
 import { myPermissionsQuery, toActor, useAccess } from '@/features/access/use-access';
 import { ContractForm } from '@/features/contracts/contract-form';
 import { ContractHistory } from '@/features/contracts/contract-history';
@@ -115,6 +116,14 @@ function Page() {
       <MemberStoresCard businessId={businessId} member={member} canEdit={canEdit} />
       {access.can('workers', 'view') ? (
         <ContractHistory businessId={businessId} memberId={member.id} />
+      ) : null}
+      {active && access.can('absences', 'view') ? (
+        <MemberVacation
+          businessId={businessId}
+          storeId={storeId}
+          memberId={member.id}
+          canEdit={access.can('absences', 'edit')}
+        />
       ) : null}
       {canEdit && access.can('payroll', 'edit') ? (
         <ContractForm businessId={businessId} memberId={member.id} />

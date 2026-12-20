@@ -2,6 +2,7 @@ import type { Notification } from '@kvnann/gastroflow-contracts';
 import { toInstant } from '@kvnann/gastroflow-domain';
 import type { Locale } from '@kvnann/gastroflow-i18n';
 import type { TFunction } from 'i18next';
+import { formatDeadline } from '@/lib/days-format';
 
 type TypeAndPayload<N> = N extends { type: infer T; payload: infer P }
   ? { type: T; payload: P }
@@ -9,6 +10,8 @@ type TypeAndPayload<N> = N extends { type: infer T; payload: infer P }
 
 /** Type and payload of a notification; the type decides which payload fields exist. */
 export type RenderableNotification = TypeAndPayload<Notification>;
+
+const browserZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const DAYS_PER_WEEK = 7;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -65,6 +68,55 @@ export function notificationText(
         storeName,
         weeks: formatWeeks(n.payload.weekStarts, locale),
         count: n.payload.shiftCount,
+      }),
+    };
+  }
+  if (n.type === 'availability_request.opened' || n.type === 'availability_request.reminder') {
+    return {
+      title: t(key('title'), { storeName }),
+      body: t(key('body'), {
+        from: formatDate(n.payload.from, locale, 'UTC'),
+        to: formatDate(n.payload.to, locale, 'UTC'),
+        // An instant, unlike the calendar days: shown in the viewer's own zone.
+        deadline: formatDeadline(n.payload.deadline, browserZone(), locale),
+      }),
+    };
+  }
+  if (
+    n.type === 'absence.requested' ||
+    n.type === 'absence.approved' ||
+    n.type === 'absence.rejected' ||
+    n.type === 'absence.recorded' ||
+    n.type === 'absence.cancelled'
+  ) {
+    const absence = n.payload;
+    const params = {
+      storeName,
+      type: t(`absences:type.${absence.type}`),
+      from: formatDate(absence.from, locale, 'UTC'),
+      to: formatDate(absence.to, locale, 'UTC'),
+      memberName: 'memberName' in absence ? absence.memberName : '',
+      reason: 'reason' in absence ? (absence.reason ?? '') : '',
+    };
+    const withReason =
+      (n.type === 'absence.rejected' || n.type === 'absence.cancelled') && params.reason !== '';
+    return {
+      title: t(key('title'), params),
+      body: t(key(withReason ? 'body_withReason' : 'body'), params),
+    };
+  }
+  if (n.type === 'schedule_run.finished') {
+    const run = n.payload;
+    const failed = run.status === 'failed';
+    return {
+      title: t(key('title'), { storeName }),
+      body: t(key(failed ? 'body_failed' : 'body'), {
+        from: formatDate(run.from, locale, 'UTC'),
+        to: formatDate(run.to, locale, 'UTC'),
+        percent: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
+          (run.coveragePermille ?? 0) / 10,
+        ),
+        openShifts: run.openShiftCount ?? 0,
       }),
     };
   }

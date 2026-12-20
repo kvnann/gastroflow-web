@@ -2,6 +2,7 @@ import type { Shift, ShiftPlan } from '@kvnann/gastroflow-contracts';
 import { Lock } from 'lucide-react';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isLockedByRun, type ActiveRun } from '@/features/schedule-runs/run-lock';
 import { cn } from '@/lib/utils';
 import { GridCell } from './grid-cell';
 import { useGridEnv } from './grid-env';
@@ -76,6 +77,7 @@ export const WeekSection = memo(function WeekSection({
   today,
   canEdit,
   coverage,
+  activeRun,
 }: {
   dates: readonly string[];
   plan: ShiftPlan | undefined;
@@ -85,6 +87,8 @@ export const WeekSection = memo(function WeekSection({
   canEdit: boolean;
   /** Staffing windows per date; only given to editors. */
   coverage: ReadonlyMap<string, readonly CoverageWindow[]> | undefined;
+  /** A queued or running generation locks the days it covers. */
+  activeRun: ActiveRun | null;
 }) {
   const { t } = useTranslation(['shifts', 'app']);
   const { locale } = useGridEnv();
@@ -163,7 +167,7 @@ export const WeekSection = memo(function WeekSection({
                 memberId={row.memberId}
                 date={date}
                 shifts={cells.get(cellKey(row.memberId, date)) ?? noShifts}
-                locked={date < today}
+                locked={date < today || isLockedByRun(date, activeRun)}
                 canEdit={canEdit}
               />
             ))}

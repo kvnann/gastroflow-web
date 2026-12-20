@@ -188,6 +188,15 @@
     "dateRequired": "Bitte ein Datum wählen."
   },
   "shiftPlan": {
+    "calendar": {
+      "view": "Ansicht des Schichtplans",
+      "calendar": "Kalender",
+      "roster": "Personalplan",
+      "you": "Sie",
+      "openShift": "Offene Schicht",
+      "notPublished": "Noch nicht veröffentlicht",
+      "noWork": "Frei"
+    },
     "timeBar": "Schichtzeit auf der 24-Stunden-Leiste",
     "loadLatest": "Neueste Version laden",
     "period": "Zeitraum",
@@ -251,5 +260,99 @@
     "pushHint": "Gilt für die mobile App.",
     "saveError": "Die Einstellungen konnten nicht gespeichert werden.",
     "loadError": "Die Einstellungen konnten nicht geladen werden."
+  },
+  "myShifts": {
+    "nav": "Meine Schichten",
+    "title": "Meine Schichten",
+    "limited": "Der Zeitraum wurde auf 13 Wochen begrenzt."
+  },
+  "vacation": {
+    "menu": "Mein Urlaub",
+    "settings": {
+      "month": "Monat",
+      "day": "Tag"
+    },
+    "myAbsences": "Meine Abwesenheiten",
+    "adjustments": {
+      "invalid": "Gib Tage in halben Schritten (ungleich 0) und einen Grund ein.",
+      "saved": "Die Korrektur wurde gespeichert."
+    }
+  },
+  "availability": {
+    "back": "Zurück zu den Abfragen",
+    "notFound": "Diese Verfügbarkeitsabfrage gibt es nicht.",
+    "form": {
+      "kind": "Art des Tages",
+      "copyToAll": "Auf alle Tage übernehmen",
+      "week": "Woche {{from}} bis {{to}}",
+      "note": "Notiz (optional)"
+    },
+    "errors": {
+      "range": "Die Zeiträume dürfen sich nicht überschneiden und müssen verschiedene Zeiten haben.",
+      "monday": "Der Zeitraum muss an einem Montag beginnen.",
+      "deadline": "Gib Datum und Uhrzeit der Frist ein.",
+      "conflict": "Die Abfrage wurde inzwischen von jemand anderem geändert. Die Ansicht wurde aktualisiert."
+    },
+    "dialog": {
+      "editTitle": "Abfrage bearbeiten",
+      "description": "Der Zeitraum umfasst ganze Wochen von Montag bis Sonntag.",
+      "reopenHint": "Eine neue Frist in der Zukunft öffnet die geschlossene Abfrage wieder.",
+      "startWeek": "Erster Montag",
+      "weeks": "Anzahl Wochen",
+      "deadlineDate": "Frist (Datum)",
+      "deadlineTime": "Frist (Uhrzeit)",
+      "saved": "Die Verfügbarkeitsabfrage wurde gespeichert."
+    },
+    "list": {
+      "period": "Zeitraum",
+      "deadline": "Frist",
+      "status": "Status",
+      "responses": "Rückmeldungen",
+      "actions": "Aktionen",
+      "fill": "Eintragen",
+      "overview": "Rückmeldungen",
+      "edit": "Frist ändern",
+      "closeConfirm": "Danach können keine Angaben mehr gemacht oder geändert werden, bis die Frist neu gesetzt wird."
+    },
+    "matrix": {
+      "member": "Person",
+      "wholeDay": "ganztägig",
+      "reminderHint": "Erinnerungen an fehlende Rückmeldungen werden automatisch verschickt."
+    }
+  },
+  "absences": {
+    "tabs": "Bereiche der Abwesenheiten",
+    "legend": "Legende",
+    "period": "Zeitraum",
+    "days": "Angerechnet",
+    "counted": "Angerechnet: {{days}}",
+    "balanceAfter": "Verbleibend: {{days}}",
+    "previewDays": "{{days}} werden voraussichtlich angerechnet.",
+    "approved": "Der Antrag wurde genehmigt.",
+    "rejected": "Der Antrag wurde abgelehnt.",
+    "cancelled": "Die Abwesenheit wurde storniert.",
+    "recorded": "Die Abwesenheit wurde erfasst.",
+    "requested": "Der Urlaubsantrag wurde gesendet.",
+    "conflict": "Der Antrag wurde inzwischen geändert. Die Ansicht wurde aktualisiert.",
+    "cancelReason": "Grund der Stornierung",
+    "exceededConfirm": "Trotzdem genehmigen? Das Urlaubskonto wird dadurch negativ.",
+    "approveAnyway": "Trotzdem genehmigen",
+    "recordAnyway": "Trotzdem erfassen",
+    "paid": "Bezahlt",
+    "store": "Standort"
+  },
+  "scheduler": {
+    "description": "Der Dienstplan wird aus den Antworten einer geschlossenen Verfügbarkeitsabfrage als Entwurf erstellt.",
+    "noClosedRequest": "Es gibt keine geschlossene Verfügbarkeitsabfrage. Schließe zuerst eine Abfrage.",
+    "overtime": "Mehrarbeit pro Woche",
+    "cancel": "Abbrechen",
+    "lastGeneration": "Letzte Erstellung",
+    "shiftCount": "Schichten",
+    "droppedExplanation": "Verworfene Zuweisungen waren nicht mit Verfügbarkeit, Abwesenheiten oder Arbeitszeitregeln vereinbar und wurden nicht übernommen.",
+    "pendingAbsences": "Offene Urlaubsanträge",
+    "openRequest": "Offene Verfügbarkeitsabfrage",
+    "draftMarker": "Entwurf",
+    "noPendingAbsences": "Keine offenen Anträge.",
+    "noOpenRequest": "Keine offene Abfrage."
   }
 }

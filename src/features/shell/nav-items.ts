@@ -2,8 +2,10 @@ import type { Section } from '@kvnann/gastroflow-domain';
 import { linkOptions, type LinkProps } from '@tanstack/react-router';
 import {
   Building2,
+  CalendarCheck,
   CalendarDays,
   History,
+  Plane,
   LayoutDashboard,
   Settings,
   ShieldCheck,
@@ -43,6 +45,32 @@ export const navItems: NavItem[] = [
     segment: 'shifts',
     section: null,
     link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/shifts', params: context }),
+  },
+  {
+    id: 'availability',
+    labelKey: 'nav:availability',
+    icon: CalendarCheck,
+    segment: 'availability',
+    // Every member fills in the form; management controls check `availability: edit` themselves.
+    section: null,
+    link: (context) =>
+      linkOptions({ to: '/b/$businessId/s/$storeId/availability', params: context }),
+  },
+  {
+    id: 'absences',
+    labelKey: 'nav:absences',
+    icon: Plane,
+    segment: 'absences',
+    section: 'absences',
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/absences', params: context }),
+  },
+  {
+    id: 'my-shifts',
+    labelKey: 'app:myShifts.nav',
+    icon: CalendarCheck,
+    segment: 'my-shifts',
+    section: null,
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/my-shifts', params: context }),
   },
   {
     id: 'workers',

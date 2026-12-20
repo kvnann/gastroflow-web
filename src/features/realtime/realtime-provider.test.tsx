@@ -11,12 +11,13 @@ import {
   secondStoreId,
   storeId,
   storePath,
+  testId,
   testStore,
 } from '@/test/fixtures';
 import { fakeSockets, lastSocket } from '@/test/fake-io';
 import { endpointUrl, server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
-import { okEmptyDashboard } from '@/test/shifts';
+import { okEmptyDashboard, testView } from '@/test/shifts';
 import { t } from '@/test/translate';
 
 const ctx = { businessId, storeId };
@@ -168,6 +169,60 @@ describe('realtime provider', () => {
     await user.click(await screen.findByRole('menuitem', { name: t('nav:logout') }));
     await waitFor(() => {
       expect(lastSocket().connected).toBe(false);
+    });
+  });
+
+  test('schedule.run moves the progress, and a finished run refetches the plan and the unread count', async () => {
+    let planRequests = 0;
+    let unreadRequests = 0;
+    server.use(
+      http.get(endpointUrl(endpoints.shifts.range), () => {
+        planRequests += 1;
+        return HttpResponse.json(testView());
+      }),
+      http.get(endpointUrl(endpoints.notifications.unreadCount), () => {
+        unreadRequests += 1;
+        return HttpResponse.json({ count: 0 });
+      }),
+      okStoreGet([testStore({ id: storeId, timezone: 'Europe/Berlin' })]),
+      ...okEmptyDashboard(),
+    );
+    const { queryClient } = renderWithProviders(<AppRouter />, {
+      route: storePath('dashboard'),
+      session: 'authenticated',
+    });
+    await waitFor(() => {
+      expect(lastSocket().emitted(realtimeEvents.subscribeStore)).toEqual([ctx]);
+    });
+    await waitFor(() => {
+      expect(planRequests).toBeGreaterThan(0);
+      expect(unreadRequests).toBeGreaterThan(0);
+    });
+    const run = { id: testId(900), from: '2026-12-21', to: '2027-01-03', errorCode: null };
+    const runKey = [businessId, storeId, 'schedule-runs', run.id];
+    queryClient.setQueryData(runKey, { ...run, status: 'queued', progress: null });
+    act(() => {
+      lastSocket().receive(realtimeEvents.scheduleRunUpdated, {
+        businessId,
+        storeId,
+        run: { ...run, status: 'running', progress: { phase: 'solving', percent: 55 } },
+      });
+    });
+    expect(queryClient.getQueryData(runKey)).toMatchObject({
+      status: 'running',
+      progress: { percent: 55 },
+    });
+    const before = { plan: planRequests, unread: unreadRequests };
+    act(() => {
+      lastSocket().receive(realtimeEvents.scheduleRunUpdated, {
+        businessId,
+        storeId,
+        run: { ...run, status: 'succeeded', progress: null },
+      });
+    });
+    await waitFor(() => {
+      expect(planRequests).toBeGreaterThan(before.plan);
+      expect(unreadRequests).toBeGreaterThan(before.unread);
     });
   });
 });

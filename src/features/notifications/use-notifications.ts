@@ -11,7 +11,7 @@ export const inboxSize = 20;
 
 export function notificationsQuery(businessId: string) {
   return queryOptions({
-    queryKey: [businessId, 'notifications', 'list'],
+    queryKey: [businessId, 'notifications', { unreadOnly: false }],
     queryFn: () =>
       api.call(endpoints.notifications.list, {
         params: { businessId },

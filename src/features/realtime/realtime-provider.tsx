@@ -1,4 +1,10 @@
-import { realtimeEvents, type ShiftsChangedEvent } from '@kvnann/gastroflow-contracts';
+import {
+  realtimeEvents,
+  type PlanView,
+  type ScheduleRun,
+  type ScheduleRunUpdatedEvent,
+  type ShiftsChangedEvent,
+} from '@kvnann/gastroflow-contracts';
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
@@ -8,6 +14,7 @@ import { useSession } from '@/features/session/use-session';
 import { getConfig } from '@/config';
 import { i18n } from '@/lib/i18n';
 import { createRealtime, type Realtime, type StoreRef } from '@/lib/realtime';
+import { isFinished } from '@/features/schedule-runs/run-lock';
 import { invalidateShiftQueries } from '@/features/shifts/shift-sync';
 import { freshAccessToken } from './fresh-access-token';
 import { RealtimeContext, type RealtimeHandle } from './realtime-context';
@@ -41,12 +48,46 @@ function invalidateShifts(queryClient: QueryClient, event: ShiftsChangedEvent): 
   void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'publish-preview'] });
 }
 
+/**
+ * Applies a generation's progress to the run and to the plan views that carry it as `activeRun`;
+ * when it ends, the plan, the run list and the notification count are refetched.
+ */
+function applyRunUpdate(queryClient: QueryClient, event: ScheduleRunUpdatedEvent): void {
+  const { businessId, storeId, run } = event;
+  const finished = isFinished(run.status);
+  queryClient.setQueryData<ScheduleRun>([businessId, storeId, 'schedule-runs', run.id], (old) =>
+    old ? { ...old, status: run.status, progress: run.progress, errorCode: run.errorCode } : old,
+  );
+  queryClient.setQueriesData<PlanView>({ queryKey: [businessId, storeId, 'shifts'] }, (view) =>
+    view
+      ? {
+          ...view,
+          activeRun: finished
+            ? null
+            : {
+                id: run.id,
+                status: run.status,
+                progress: run.progress,
+                from: run.from,
+                to: run.to,
+              },
+        }
+      : view,
+  );
+  if (!finished) return;
+  // The run itself is read again so its summary arrives; the plan holds the generated drafts.
+  void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'schedule-runs'] });
+  void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'shifts'] });
+  void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'open-shifts'] });
+  void queryClient.invalidateQueries({ queryKey: [businessId, 'notifications', 'unread-count'] });
+}
+
 /** Events may have been missed while disconnected, so everything they touch is refetched. */
 function invalidateAfterReconnect(queryClient: QueryClient, store: StoreRef | null): void {
   if (!store) return;
   const { businessId, storeId } = store;
   invalidateShiftQueries(queryClient, businessId, storeId);
-  for (const kind of ['shift-claims', 'publish-preview']) {
+  for (const kind of ['shift-claims', 'publish-preview', 'schedule-runs']) {
     void queryClient.invalidateQueries({ queryKey: [businessId, storeId, kind] });
   }
   void queryClient.invalidateQueries({ queryKey: [businessId, 'notifications'] });
@@ -93,6 +134,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     const offShifts = live.on(realtimeEvents.shiftsChanged, (event) => {
       invalidateShifts(queryClient, event);
     });
+    const offRun = live.on(realtimeEvents.scheduleRunUpdated, (event) => {
+      applyRunUpdate(queryClient, event);
+    });
     const offNotification = live.on(realtimeEvents.notificationCreated, (event) => {
       void queryClient.invalidateQueries({ queryKey: [event.businessId, 'notifications'] });
       const { title } = notificationText(
@@ -111,6 +155,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     if (wanted.current) leaveStore.current = live.subscribeStore(wanted.current);
     return () => {
       offShifts();
+      offRun();
       offNotification();
       offReconnect();
       leaveStore.current = noop;

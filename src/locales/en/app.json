@@ -188,6 +188,15 @@
     "dateRequired": "Choose a date."
   },
   "shiftPlan": {
+    "calendar": {
+      "view": "Shift plan view",
+      "calendar": "Calendar",
+      "roster": "Roster",
+      "you": "You",
+      "openShift": "Open shift",
+      "notPublished": "Not published",
+      "noWork": "No work"
+    },
     "timeBar": "Shift time on a 24-hour bar",
     "loadLatest": "Load latest version",
     "period": "Period",
@@ -251,5 +260,99 @@
     "pushHint": "Applies to the mobile app.",
     "saveError": "The settings could not be saved.",
     "loadError": "The settings could not be loaded."
+  },
+  "myShifts": {
+    "nav": "My shifts",
+    "title": "My shifts",
+    "limited": "The period was limited to 13 weeks."
+  },
+  "vacation": {
+    "menu": "My vacation",
+    "settings": {
+      "month": "Month",
+      "day": "Day"
+    },
+    "myAbsences": "My absences",
+    "adjustments": {
+      "invalid": "Enter days in half steps (not 0) and a reason.",
+      "saved": "The adjustment was saved."
+    }
+  },
+  "availability": {
+    "back": "Back to the requests",
+    "notFound": "This availability request does not exist.",
+    "form": {
+      "kind": "Kind of day",
+      "copyToAll": "Copy to all days",
+      "week": "Week {{from}} to {{to}}",
+      "note": "Note (optional)"
+    },
+    "errors": {
+      "range": "Time ranges must not overlap and must differ in start and end.",
+      "monday": "The period must start on a Monday.",
+      "deadline": "Enter the date and time of the deadline.",
+      "conflict": "The request was changed by someone else in the meantime. The view has been refreshed."
+    },
+    "dialog": {
+      "editTitle": "Edit request",
+      "description": "The period covers whole weeks from Monday to Sunday.",
+      "reopenHint": "A new deadline in the future reopens the closed request.",
+      "startWeek": "First Monday",
+      "weeks": "Number of weeks",
+      "deadlineDate": "Deadline (date)",
+      "deadlineTime": "Deadline (time)",
+      "saved": "The availability request was saved."
+    },
+    "list": {
+      "period": "Period",
+      "deadline": "Deadline",
+      "status": "Status",
+      "responses": "Responses",
+      "actions": "Actions",
+      "fill": "Fill in",
+      "overview": "Responses",
+      "edit": "Change deadline",
+      "closeConfirm": "Afterwards nobody can enter or change answers until a new deadline is set."
+    },
+    "matrix": {
+      "member": "Person",
+      "wholeDay": "all day",
+      "reminderHint": "Reminders for missing responses are sent automatically."
+    }
+  },
+  "absences": {
+    "tabs": "Absence sections",
+    "legend": "Legend",
+    "period": "Period",
+    "days": "Counted",
+    "counted": "Counted: {{days}}",
+    "balanceAfter": "Remaining: {{days}}",
+    "previewDays": "{{days}} will probably be counted.",
+    "approved": "The request was approved.",
+    "rejected": "The request was rejected.",
+    "cancelled": "The absence was cancelled.",
+    "recorded": "The absence was recorded.",
+    "requested": "The vacation request was sent.",
+    "conflict": "The request was changed in the meantime. The view has been refreshed.",
+    "cancelReason": "Reason for the cancellation",
+    "exceededConfirm": "Approve anyway? The vacation balance will become negative.",
+    "approveAnyway": "Approve anyway",
+    "recordAnyway": "Record anyway",
+    "paid": "Paid",
+    "store": "Store"
+  },
+  "scheduler": {
+    "description": "The shift plan is created as a draft from the answers of a closed availability request.",
+    "noClosedRequest": "There is no closed availability request. Close a request first.",
+    "overtime": "Overtime per week",
+    "cancel": "Cancel",
+    "lastGeneration": "Last generation",
+    "shiftCount": "Shifts",
+    "droppedExplanation": "Dropped assignments conflicted with availability, absences or working time rules and were not applied.",
+    "pendingAbsences": "Open vacation requests",
+    "openRequest": "Open availability request",
+    "draftMarker": "Draft",
+    "noPendingAbsences": "No open requests.",
+    "noOpenRequest": "No open request."
   }
 }

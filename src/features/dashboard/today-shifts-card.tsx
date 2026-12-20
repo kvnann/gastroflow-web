@@ -52,7 +52,14 @@ export function TodayShiftsCard({
                     ? t('shifts:grid.openShifts')
                     : (names.get(shift.assigneeMemberId ?? '') ?? t('shifts:grid.unassigned'))}
                 </span>
-                <span>{formatShiftTimes(shift)}</span>
+                <span>
+                  {!shift.published && (
+                    <span className="mr-2 rounded border border-dashed px-1 text-xs text-muted-foreground">
+                      {t('app:scheduler.draftMarker')}
+                    </span>
+                  )}
+                  {formatShiftTimes(shift)}
+                </span>
               </li>
             );
           })}

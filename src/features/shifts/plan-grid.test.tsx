@@ -37,6 +37,13 @@ async function ready(): Promise<void> {
   await screen.findAllByRole('rowheader');
 }
 
+/** Members without edit rights get the calendar, which has no roster rows. */
+async function readyCalendar(): Promise<void> {
+  await waitFor(() => {
+    expect(document.querySelectorAll('[data-week-start]').length).toBeGreaterThan(0);
+  });
+}
+
 interface Patch {
   shiftId: string;
   body: Record<string, unknown>;
@@ -94,7 +101,7 @@ describe('plan grid', () => {
         plans: [testPlan({ id: testId(300), weekStart: '2026-12-14', status: 'published' })],
       }),
     });
-    await ready();
+    await readyCalendar();
     expect(document.querySelectorAll('[data-week-start]')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: t('shifts:grid.addShift') })).toBeNull();
     expect(document.querySelector('[data-shift-id][aria-roledescription]')).toBeNull();
@@ -119,6 +126,28 @@ describe('plan grid', () => {
     expect(seen).toEqual([]);
     expect(await screen.findByText(t('app:shiftPlan.dayLockedRefused'))).toBeVisible();
     expect(chipIn(`${lena}|2026-12-16`)).toBeInTheDocument();
+  });
+
+  test('days covered by a running generation refuse a drop before any request', async () => {
+    installGridLayout();
+    const seen: Patch[] = [];
+    server.use(patchShift(200, () => ({ shift: lenaShift, warnings: [] }), seen));
+    const { user } = renderPlan({
+      view: planView([testShift({ id: testId(3), date: '2026-12-22', assigneeMemberId: lena })], {
+        activeRun: {
+          id: testId(900),
+          status: 'running',
+          progress: { phase: 'solving', percent: 40 },
+          from: '2026-12-14',
+          to: '2026-12-20',
+        },
+      }),
+    });
+    await ready();
+    await dragShift(user, testId(3), `${lena}|2026-12-17`);
+    expect(seen).toEqual([]);
+    expect(await screen.findByText(t('app:shiftPlan.dayLockedRefused'))).toBeVisible();
+    expect(screen.getByText(t('scheduler:activeRun.banner'))).toBeVisible();
   });
 
   test('moving a shift sends the new day and person with the version', async () => {
@@ -279,7 +308,7 @@ describe('plan grid', () => {
         plans: [testPlan({ id: testId(300), weekStart: '2026-12-14', status: 'published' })],
       }),
     });
-    await ready();
+    await readyCalendar();
     expect(document.querySelector('[data-coverage]')).toBeNull();
   });
 
@@ -379,7 +408,7 @@ describe('plan grid', () => {
         },
       ),
     });
-    await ready();
+    await readyCalendar();
     expect(document.querySelectorAll('[data-shift-id]')).toHaveLength(1);
   });
 
