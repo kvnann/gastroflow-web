@@ -188,6 +188,15 @@
     "dateRequired": "Choose a date."
   },
   "shiftPlan": {
+    "calendar": {
+      "view": "Shift plan view",
+      "calendar": "Calendar",
+      "roster": "Roster",
+      "you": "You",
+      "openShift": "Open shift",
+      "notPublished": "Not published",
+      "noWork": "No work"
+    },
     "timeBar": "Shift time on a 24-hour bar",
     "loadLatest": "Load latest version",
     "period": "Period",
@@ -251,5 +260,10 @@
     "pushHint": "Applies to the mobile app.",
     "saveError": "The settings could not be saved.",
     "loadError": "The settings could not be loaded."
+  },
+  "myShifts": {
+    "nav": "My shifts",
+    "title": "My shifts",
+    "limited": "The period was limited to 13 weeks."
   }
 }

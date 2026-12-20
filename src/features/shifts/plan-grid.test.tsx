@@ -37,6 +37,13 @@ async function ready(): Promise<void> {
   await screen.findAllByRole('rowheader');
 }
 
+/** Members without edit rights get the calendar, which has no roster rows. */
+async function readyCalendar(): Promise<void> {
+  await waitFor(() => {
+    expect(document.querySelectorAll('[data-week-start]').length).toBeGreaterThan(0);
+  });
+}
+
 interface Patch {
   shiftId: string;
   body: Record<string, unknown>;
@@ -94,7 +101,7 @@ describe('plan grid', () => {
         plans: [testPlan({ id: testId(300), weekStart: '2026-12-14', status: 'published' })],
       }),
     });
-    await ready();
+    await readyCalendar();
     expect(document.querySelectorAll('[data-week-start]')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: t('shifts:grid.addShift') })).toBeNull();
     expect(document.querySelector('[data-shift-id][aria-roledescription]')).toBeNull();
@@ -279,7 +286,7 @@ describe('plan grid', () => {
         plans: [testPlan({ id: testId(300), weekStart: '2026-12-14', status: 'published' })],
       }),
     });
-    await ready();
+    await readyCalendar();
     expect(document.querySelector('[data-coverage]')).toBeNull();
   });
 
@@ -379,7 +386,7 @@ describe('plan grid', () => {
         },
       ),
     });
-    await ready();
+    await readyCalendar();
     expect(document.querySelectorAll('[data-shift-id]')).toHaveLength(1);
   });
 

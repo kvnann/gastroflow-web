@@ -16,8 +16,8 @@ interface TopbarProps {
 export function Topbar({ onOpenMenu, menuButtonRef }: TopbarProps) {
   const { t } = useTranslation();
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-2 border-b bg-background px-3">
-      <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-10 grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b bg-background px-3">
+      <div className="flex min-w-0 items-center gap-2">
         {onOpenMenu && (
           <Button
             ref={menuButtonRef}
@@ -29,10 +29,10 @@ export function Topbar({ onOpenMenu, menuButtonRef }: TopbarProps) {
             <MenuIcon aria-hidden />
           </Button>
         )}
-        <span className="text-base font-semibold">{t('common:appName')}</span>
         <ContextSwitcher />
       </div>
-      <div className="flex items-center gap-1">
+      <span className="text-base font-semibold">{t('common:appName')}</span>
+      <div className="flex items-center justify-end gap-1">
         <NotificationBell />
         <UserMenu />
       </div>

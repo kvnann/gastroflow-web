@@ -27,6 +27,7 @@ import { Route as AppBBusinessIdSStoreIdRouteImport } from './routes/_app/b.$bus
 import { Route as AppBBusinessIdSStoreIdIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/index'
 import { Route as AppBBusinessIdSStoreIdActivitiesRouteImport } from './routes/_app/b.$businessId/s.$storeId/activities'
 import { Route as AppBBusinessIdSStoreIdDashboardRouteImport } from './routes/_app/b.$businessId/s.$storeId/dashboard'
+import { Route as AppBBusinessIdSStoreIdMyShiftsRouteImport } from './routes/_app/b.$businessId/s.$storeId/my-shifts'
 import { Route as AppBBusinessIdSStoreIdPermissionsReviewRouteImport } from './routes/_app/b.$businessId/s.$storeId/permissions-review'
 import { Route as AppBBusinessIdSStoreIdShiftsRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts'
 import { Route as AppBBusinessIdSStoreIdStoreSettingsRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings'
@@ -131,6 +132,12 @@ const AppBBusinessIdSStoreIdDashboardRoute =
     path: '/dashboard',
     getParentRoute: () => AppBBusinessIdSStoreIdRoute,
   } as any)
+const AppBBusinessIdSStoreIdMyShiftsRoute =
+  AppBBusinessIdSStoreIdMyShiftsRouteImport.update({
+    id: '/my-shifts',
+    path: '/my-shifts',
+    getParentRoute: () => AppBBusinessIdSStoreIdRoute,
+  } as any)
 const AppBBusinessIdSStoreIdPermissionsReviewRoute =
   AppBBusinessIdSStoreIdPermissionsReviewRouteImport.update({
     id: '/permissions-review',
@@ -215,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
   '/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
   '/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
+  '/b/$businessId/s/$storeId/my-shifts': typeof AppBBusinessIdSStoreIdMyShiftsRoute
   '/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   '/b/$businessId/s/$storeId/shifts': typeof AppBBusinessIdSStoreIdShiftsRouteWithChildren
   '/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsRouteWithChildren
@@ -244,6 +252,7 @@ export interface FileRoutesByTo {
   '/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
   '/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
   '/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
+  '/b/$businessId/s/$storeId/my-shifts': typeof AppBBusinessIdSStoreIdMyShiftsRoute
   '/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdIndexRoute
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
@@ -273,6 +282,7 @@ export interface FileRoutesById {
   '/_app/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
   '/_app/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
   '/_app/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
+  '/_app/b/$businessId/s/$storeId/my-shifts': typeof AppBBusinessIdSStoreIdMyShiftsRoute
   '/_app/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   '/_app/b/$businessId/s/$storeId/shifts': typeof AppBBusinessIdSStoreIdShiftsRouteWithChildren
   '/_app/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsRouteWithChildren
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId'
     | '/b/$businessId/s/$storeId/activities'
     | '/b/$businessId/s/$storeId/dashboard'
+    | '/b/$businessId/s/$storeId/my-shifts'
     | '/b/$businessId/s/$storeId/permissions-review'
     | '/b/$businessId/s/$storeId/shifts'
     | '/b/$businessId/s/$storeId/store-settings'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/b/$businessId/stores'
     | '/b/$businessId/s/$storeId/activities'
     | '/b/$businessId/s/$storeId/dashboard'
+    | '/b/$businessId/s/$storeId/my-shifts'
     | '/b/$businessId/s/$storeId/permissions-review'
     | '/b/$businessId/s/$storeId'
     | '/b/$businessId/s/$storeId/shifts/claims'
@@ -362,6 +374,7 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/s/$storeId'
     | '/_app/b/$businessId/s/$storeId/activities'
     | '/_app/b/$businessId/s/$storeId/dashboard'
+    | '/_app/b/$businessId/s/$storeId/my-shifts'
     | '/_app/b/$businessId/s/$storeId/permissions-review'
     | '/_app/b/$businessId/s/$storeId/shifts'
     | '/_app/b/$businessId/s/$storeId/store-settings'
@@ -515,6 +528,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBBusinessIdSStoreIdDashboardRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdRoute
     }
+    '/_app/b/$businessId/s/$storeId/my-shifts': {
+      id: '/_app/b/$businessId/s/$storeId/my-shifts'
+      path: '/my-shifts'
+      fullPath: '/b/$businessId/s/$storeId/my-shifts'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdMyShiftsRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdRoute
+    }
     '/_app/b/$businessId/s/$storeId/permissions-review': {
       id: '/_app/b/$businessId/s/$storeId/permissions-review'
       path: '/permissions-review'
@@ -655,6 +675,7 @@ const AppBBusinessIdSStoreIdWorkersRouteWithChildren =
 interface AppBBusinessIdSStoreIdRouteChildren {
   AppBBusinessIdSStoreIdActivitiesRoute: typeof AppBBusinessIdSStoreIdActivitiesRoute
   AppBBusinessIdSStoreIdDashboardRoute: typeof AppBBusinessIdSStoreIdDashboardRoute
+  AppBBusinessIdSStoreIdMyShiftsRoute: typeof AppBBusinessIdSStoreIdMyShiftsRoute
   AppBBusinessIdSStoreIdPermissionsReviewRoute: typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   AppBBusinessIdSStoreIdShiftsRoute: typeof AppBBusinessIdSStoreIdShiftsRouteWithChildren
   AppBBusinessIdSStoreIdStoreSettingsRoute: typeof AppBBusinessIdSStoreIdStoreSettingsRouteWithChildren
@@ -667,6 +688,7 @@ const AppBBusinessIdSStoreIdRouteChildren: AppBBusinessIdSStoreIdRouteChildren =
     AppBBusinessIdSStoreIdActivitiesRoute:
       AppBBusinessIdSStoreIdActivitiesRoute,
     AppBBusinessIdSStoreIdDashboardRoute: AppBBusinessIdSStoreIdDashboardRoute,
+    AppBBusinessIdSStoreIdMyShiftsRoute: AppBBusinessIdSStoreIdMyShiftsRoute,
     AppBBusinessIdSStoreIdPermissionsReviewRoute:
       AppBBusinessIdSStoreIdPermissionsReviewRoute,
     AppBBusinessIdSStoreIdShiftsRoute:

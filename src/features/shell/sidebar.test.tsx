@@ -133,21 +133,31 @@ describe('access-aware navigation', () => {
 
   test('worker without grants sees only dashboard and shifts', async () => {
     await renderShell(storePath(), undefined, { permissions: memberPermissions('worker', {}) });
-    expect(navLinks()).toEqual([t('nav:dashboard'), t('nav:shifts')]);
+    expect(navLinks()).toEqual([t('nav:dashboard'), t('nav:shifts'), t('app:myShifts.nav')]);
   });
 
   test('manager with workers view sees Workers', async () => {
     await renderShell(storePath(), undefined, {
       permissions: memberPermissions('manager', { workers: 'view' }),
     });
-    expect(navLinks()).toEqual([t('nav:dashboard'), t('nav:shifts'), t('nav:workers')]);
+    expect(navLinks()).toEqual([
+      t('nav:dashboard'),
+      t('nav:shifts'),
+      t('app:myShifts.nav'),
+      t('nav:workers'),
+    ]);
   });
 
   test('a grant of level none shows nothing', async () => {
     await renderShell(storePath(), undefined, {
       permissions: memberPermissions('manager', { workers: 'none', activities: 'view' }),
     });
-    expect(navLinks()).toEqual([t('nav:dashboard'), t('nav:shifts'), t('nav:activities')]);
+    expect(navLinks()).toEqual([
+      t('nav:dashboard'),
+      t('nav:shifts'),
+      t('app:myShifts.nav'),
+      t('nav:activities'),
+    ]);
   });
 
   test('owner sees stores and permission review', async () => {
@@ -155,6 +165,7 @@ describe('access-aware navigation', () => {
     expect(navLinks()).toEqual([
       t('nav:dashboard'),
       t('nav:shifts'),
+      t('app:myShifts.nav'),
       t('nav:workers'),
       t('nav:storeSettings'),
       t('nav:activities'),

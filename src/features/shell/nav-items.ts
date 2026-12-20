@@ -2,6 +2,7 @@ import type { Section } from '@kvnann/gastroflow-domain';
 import { linkOptions, type LinkProps } from '@tanstack/react-router';
 import {
   Building2,
+  CalendarCheck,
   CalendarDays,
   History,
   LayoutDashboard,
@@ -43,6 +44,14 @@ export const navItems: NavItem[] = [
     segment: 'shifts',
     section: null,
     link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/shifts', params: context }),
+  },
+  {
+    id: 'my-shifts',
+    labelKey: 'app:myShifts.nav',
+    icon: CalendarCheck,
+    segment: 'my-shifts',
+    section: null,
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/my-shifts', params: context }),
   },
   {
     id: 'workers',

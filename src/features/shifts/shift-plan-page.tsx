@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useAccess } from '@/features/access/use-access';
 import { businessQuery } from '@/features/context/use-business';
+import { useMemberships } from '@/features/context/use-memberships';
 import {
   schedulingSettingsQuery,
   staffingExceptionsQuery,
@@ -19,6 +20,7 @@ import { PlanGrid, type StaffingData } from './plan-grid';
 import { defaultRange, normalizeRange, type PlanRange } from './plan-range';
 import { ShiftEditor, type EditorTarget } from './shift-editor';
 import { planViewQuery, useShiftMutations, type ShiftPatch } from './use-shift-queries';
+import { PlanCalendar } from './week-calendar';
 import type { Shift } from '@kvnann/gastroflow-contracts';
 
 interface PageProps {
@@ -104,6 +106,10 @@ function PlanLoader({
   const { mutate: update } = mutations.update;
   const [target, setTarget] = useState<EditorTarget | null>(null);
   const [publishing, setPublishing] = useState(false);
+  const [viewMode, setViewMode] = useState<'calendar' | 'roster'>('calendar');
+  const { data: memberships } = useMemberships();
+  const memberId =
+    memberships?.find((membership) => membership.business.id === businessId)?.memberId ?? null;
 
   const openShift = useCallback((shiftId: string) => {
     setTarget({ mode: 'edit', shiftId });
@@ -181,15 +187,51 @@ function PlanLoader({
       )}
       {view && access.ready && (
         <>
-          <PlanGrid
-            view={view}
-            country={business?.country}
-            canEdit={editable}
-            staffing={staffing}
-            onOpenShift={openShift}
-            onCreateShift={createShift}
-            onMove={moveShift}
-          />
+          {editable && (
+            <div
+              role="group"
+              aria-label={t('app:shiftPlan.calendar.view')}
+              className="flex w-fit gap-1 rounded-md border p-0.5"
+            >
+              {(['calendar', 'roster'] as const).map((mode) => (
+                <Button
+                  key={mode}
+                  type="button"
+                  size="sm"
+                  variant={viewMode === mode ? 'secondary' : 'ghost'}
+                  aria-pressed={viewMode === mode}
+                  onClick={() => {
+                    setViewMode(mode);
+                  }}
+                >
+                  {t(
+                    mode === 'calendar'
+                      ? 'app:shiftPlan.calendar.calendar'
+                      : 'app:shiftPlan.calendar.roster',
+                  )}
+                </Button>
+              ))}
+            </div>
+          )}
+          {viewMode === 'roster' && editable ? (
+            <PlanGrid
+              view={view}
+              country={business?.country}
+              canEdit={editable}
+              staffing={staffing}
+              onOpenShift={openShift}
+              onCreateShift={createShift}
+              onMove={moveShift}
+            />
+          ) : (
+            <PlanCalendar
+              view={view}
+              canEdit={editable}
+              memberId={memberId}
+              onOpenShift={openShift}
+              onCreateShift={createShift}
+            />
+          )}
           {editable && (
             <PublishDialog
               businessId={businessId}
