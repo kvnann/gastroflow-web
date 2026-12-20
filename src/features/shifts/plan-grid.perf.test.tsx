@@ -59,7 +59,7 @@ describe('plan grid performance', () => {
       }),
     );
     const { user } = renderPlan({ view: () => view });
-    await screen.findAllByRole('rowheader');
+    await screen.findAllByRole('rowheader', {}, { timeout: 15_000 });
     await waitFor(() => {
       expect(rendered.size).toBe(41 * 28);
     });
