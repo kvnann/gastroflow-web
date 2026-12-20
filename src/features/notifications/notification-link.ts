@@ -14,6 +14,17 @@ export function notificationLink(n: RenderableNotification, businessId: string):
       params: { ...params, requestId: n.payload.requestId },
     };
   }
+  if (n.type === 'absence.requested') {
+    return { to: '/b/$businessId/s/$storeId/absences/requests', params };
+  }
+  if (
+    n.type === 'absence.approved' ||
+    n.type === 'absence.rejected' ||
+    n.type === 'absence.recorded' ||
+    n.type === 'absence.cancelled'
+  ) {
+    return { to: '/b/$businessId/me/vacation', params: { businessId } };
+  }
   const date =
     n.type === 'shift_plan.published'
       ? n.payload.weekStarts[0]

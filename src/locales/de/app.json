@@ -271,6 +271,11 @@
     "settings": {
       "month": "Monat",
       "day": "Tag"
+    },
+    "myAbsences": "Meine Abwesenheiten",
+    "adjustments": {
+      "invalid": "Gib Tage in halben Schritten (ungleich 0) und einen Grund ein.",
+      "saved": "Die Korrektur wurde gespeichert."
     }
   },
   "availability": {
@@ -314,5 +319,26 @@
       "wholeDay": "ganztägig",
       "reminderHint": "Erinnerungen an fehlende Rückmeldungen werden automatisch verschickt."
     }
+  },
+  "absences": {
+    "tabs": "Bereiche der Abwesenheiten",
+    "legend": "Legende",
+    "period": "Zeitraum",
+    "days": "Angerechnet",
+    "counted": "Angerechnet: {{days}}",
+    "balanceAfter": "Verbleibend: {{days}}",
+    "previewDays": "{{days}} werden voraussichtlich angerechnet.",
+    "approved": "Der Antrag wurde genehmigt.",
+    "rejected": "Der Antrag wurde abgelehnt.",
+    "cancelled": "Die Abwesenheit wurde storniert.",
+    "recorded": "Die Abwesenheit wurde erfasst.",
+    "requested": "Der Urlaubsantrag wurde gesendet.",
+    "conflict": "Der Antrag wurde inzwischen geändert. Die Ansicht wurde aktualisiert.",
+    "cancelReason": "Grund der Stornierung",
+    "exceededConfirm": "Trotzdem genehmigen? Das Urlaubskonto wird dadurch negativ.",
+    "approveAnyway": "Trotzdem genehmigen",
+    "recordAnyway": "Trotzdem erfassen",
+    "paid": "Bezahlt",
+    "store": "Standort"
   }
 }

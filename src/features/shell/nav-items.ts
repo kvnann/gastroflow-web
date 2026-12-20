@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CalendarDays,
   History,
+  Plane,
   LayoutDashboard,
   Settings,
   ShieldCheck,
@@ -54,6 +55,14 @@ export const navItems: NavItem[] = [
     section: null,
     link: (context) =>
       linkOptions({ to: '/b/$businessId/s/$storeId/availability', params: context }),
+  },
+  {
+    id: 'absences',
+    labelKey: 'nav:absences',
+    icon: Plane,
+    segment: 'absences',
+    section: 'absences',
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/absences', params: context }),
   },
   {
     id: 'my-shifts',

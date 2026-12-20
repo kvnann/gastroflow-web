@@ -44,6 +44,23 @@ function renderMatrix({ actor, held = {}, targetRole = 'worker', memberId = targ
     })),
   };
   server.use(
+    http.get(endpointUrl(endpoints.vacationBalances.get), () =>
+      HttpResponse.json({
+        memberId,
+        year: 2026,
+        allowance: 24,
+        carriedOver: 0,
+        carryOverUsed: 0,
+        carryOverExpired: 0,
+        carryOverExpiresOn: null,
+        adjustments: 0,
+        taken: 0,
+        planned: 0,
+        requested: 0,
+        remaining: 24,
+      }),
+    ),
+    http.get(endpointUrl(endpoints.vacationAdjustments.list), () => HttpResponse.json([])),
     http.get(endpointUrl(endpoints.members.get), () =>
       HttpResponse.json(
         testMember({ id: memberId, stores: [{ storeId, role: targetRole, active: true }] }),

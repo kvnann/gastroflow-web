@@ -167,12 +167,21 @@ describe('access-aware navigation', () => {
     ]);
   });
 
+  test('Absences needs a view grant, Availability does not', async () => {
+    await renderShell(storePath(), undefined, {
+      permissions: memberPermissions('manager', { absences: 'view' }),
+    });
+    expect(navLinks()).toContain(t('nav:availability'));
+    expect(navLinks()).toContain(t('nav:absences'));
+  });
+
   test('owner sees stores and permission review', async () => {
     await renderShell();
     expect(navLinks()).toEqual([
       t('nav:dashboard'),
       t('nav:shifts'),
       t('nav:availability'),
+      t('nav:absences'),
       t('app:myShifts.nav'),
       t('nav:workers'),
       t('nav:storeSettings'),

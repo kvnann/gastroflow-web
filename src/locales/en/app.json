@@ -271,6 +271,11 @@
     "settings": {
       "month": "Month",
       "day": "Day"
+    },
+    "myAbsences": "My absences",
+    "adjustments": {
+      "invalid": "Enter days in half steps (not 0) and a reason.",
+      "saved": "The adjustment was saved."
     }
   },
   "availability": {
@@ -314,5 +319,26 @@
       "wholeDay": "all day",
       "reminderHint": "Reminders for missing responses are sent automatically."
     }
+  },
+  "absences": {
+    "tabs": "Absence sections",
+    "legend": "Legend",
+    "period": "Period",
+    "days": "Counted",
+    "counted": "Counted: {{days}}",
+    "balanceAfter": "Remaining: {{days}}",
+    "previewDays": "{{days}} will probably be counted.",
+    "approved": "The request was approved.",
+    "rejected": "The request was rejected.",
+    "cancelled": "The absence was cancelled.",
+    "recorded": "The absence was recorded.",
+    "requested": "The vacation request was sent.",
+    "conflict": "The request was changed in the meantime. The view has been refreshed.",
+    "cancelReason": "Reason for the cancellation",
+    "exceededConfirm": "Approve anyway? The vacation balance will become negative.",
+    "approveAnyway": "Approve anyway",
+    "recordAnyway": "Record anyway",
+    "paid": "Paid",
+    "store": "Store"
   }
 }

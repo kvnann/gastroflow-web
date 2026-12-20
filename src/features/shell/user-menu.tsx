@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useChangeLocale } from '@/features/account/use-change-locale';
+import { useStoreContext } from '@/features/context/use-store-context';
 import { focusPageHeading } from '@/features/navigation/focus-page';
 import { useSession } from '@/features/session/use-session';
 
@@ -23,6 +24,7 @@ const locales: Locale[] = ['de', 'en'];
 export function UserMenu() {
   const { t, i18n } = useTranslation();
   const session = useSession();
+  const context = useStoreContext();
   const { changeLocale, isPending } = useChangeLocale();
   const navigating = useRef(false);
   if (session.status !== 'authenticated') return null;
@@ -75,6 +77,18 @@ export function UserMenu() {
         >
           <Link to="/account">{t('nav:account')}</Link>
         </DropdownMenuItem>
+        {context && (
+          <DropdownMenuItem
+            asChild
+            onSelect={() => {
+              navigating.current = true;
+            }}
+          >
+            <Link to="/b/$businessId/me/vacation" params={{ businessId: context.businessId }}>
+              {t('app:vacation.menu')}
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           onSelect={() => {
             navigating.current = true;
