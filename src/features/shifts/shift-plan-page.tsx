@@ -14,7 +14,7 @@ import {
 } from '@/features/scheduling/use-scheduling-queries';
 import { GenerateDialog } from '@/features/schedule-runs/generate-dialog';
 import { RunProgress } from '@/features/schedule-runs/run-progress';
-import { RunSummary } from '@/features/schedule-runs/run-summary';
+import { RunSummaryLoader } from '@/features/schedule-runs/run-summary-loader';
 import { isFinished } from '@/features/schedule-runs/run-lock';
 import { scheduleRunsQuery } from '@/features/schedule-runs/use-schedule-runs';
 import { storeQuery } from '@/features/stores/use-store-queries';
@@ -114,7 +114,7 @@ function PlanLoader({
   const [viewMode, setViewMode] = useState<'calendar' | 'roster'>('calendar');
   const [generating, setGenerating] = useState(false);
   const [startedRunId, setStartedRunId] = useState<string | null>(null);
-  const [summary, setSummary] = useState<ScheduleRun | null>(null);
+  const [summaryRunId, setSummaryRunId] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { data: lastRuns } = useQuery({
     ...scheduleRunsQuery(businessId, storeId),
@@ -153,7 +153,7 @@ function PlanLoader({
   const runFinished = useCallback(
     (run: ScheduleRun) => {
       setStartedRunId(null);
-      setSummary(run);
+      setSummaryRunId(run.id);
       void queryClient.invalidateQueries({
         queryKey: scheduleRunsQuery(businessId, storeId).queryKey,
       });
@@ -189,7 +189,7 @@ function PlanLoader({
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  setSummary(lastRun);
+                  setSummaryRunId(lastRun.id);
                 }}
               >
                 {t('app:scheduler.lastGeneration')}
@@ -305,12 +305,13 @@ function PlanLoader({
               onStarted={setStartedRunId}
             />
           )}
-          {summary && (
-            <RunSummary
-              run={summary}
-              open
+          {summaryRunId && (
+            <RunSummaryLoader
+              businessId={businessId}
+              storeId={storeId}
+              runId={summaryRunId}
               onClose={() => {
-                setSummary(null);
+                setSummaryRunId(null);
               }}
             />
           )}

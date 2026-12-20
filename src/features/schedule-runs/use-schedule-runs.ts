@@ -8,7 +8,7 @@ import { api } from '@/lib/api';
 import { isFinished } from './run-lock';
 
 /** Fallback for a missed realtime event: the run is read again every five seconds until it ends. */
-export const pollIntervalMs = 5000;
+export const pollConfig = { intervalMs: 5000 };
 
 export function scheduleRunsQuery(businessId: string, storeId: string) {
   return queryOptions({
@@ -16,7 +16,7 @@ export function scheduleRunsQuery(businessId: string, storeId: string) {
     queryFn: () =>
       api.call(endpoints.scheduleRuns.list, {
         params: { businessId, storeId },
-        query: { limit: 1 },
+        query: { limit: 5 },
       }),
   });
 }
@@ -26,7 +26,7 @@ export function scheduleRunQuery(businessId: string, storeId: string, runId: str
     queryKey: [businessId, storeId, 'schedule-runs', runId],
     queryFn: () => api.call(endpoints.scheduleRuns.get, { params: { businessId, storeId, runId } }),
     refetchInterval: (query) =>
-      query.state.data && isFinished(query.state.data.status) ? false : pollIntervalMs,
+      query.state.data && isFinished(query.state.data.status) ? false : pollConfig.intervalMs,
   });
 }
 
