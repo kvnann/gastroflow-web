@@ -133,7 +133,12 @@ describe('access-aware navigation', () => {
 
   test('worker without grants sees only dashboard and shifts', async () => {
     await renderShell(storePath(), undefined, { permissions: memberPermissions('worker', {}) });
-    expect(navLinks()).toEqual([t('nav:dashboard'), t('nav:shifts'), t('app:myShifts.nav')]);
+    expect(navLinks()).toEqual([
+      t('nav:dashboard'),
+      t('nav:shifts'),
+      t('nav:availability'),
+      t('app:myShifts.nav'),
+    ]);
   });
 
   test('manager with workers view sees Workers', async () => {
@@ -143,6 +148,7 @@ describe('access-aware navigation', () => {
     expect(navLinks()).toEqual([
       t('nav:dashboard'),
       t('nav:shifts'),
+      t('nav:availability'),
       t('app:myShifts.nav'),
       t('nav:workers'),
     ]);
@@ -155,6 +161,7 @@ describe('access-aware navigation', () => {
     expect(navLinks()).toEqual([
       t('nav:dashboard'),
       t('nav:shifts'),
+      t('nav:availability'),
       t('app:myShifts.nav'),
       t('nav:activities'),
     ]);
@@ -165,6 +172,7 @@ describe('access-aware navigation', () => {
     expect(navLinks()).toEqual([
       t('nav:dashboard'),
       t('nav:shifts'),
+      t('nav:availability'),
       t('app:myShifts.nav'),
       t('nav:workers'),
       t('nav:storeSettings'),

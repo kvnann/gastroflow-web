@@ -27,12 +27,15 @@ import { Route as AppBBusinessIdVacationSettingsRouteImport } from './routes/_ap
 import { Route as AppBBusinessIdSStoreIdRouteImport } from './routes/_app/b.$businessId/s.$storeId'
 import { Route as AppBBusinessIdSStoreIdIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/index'
 import { Route as AppBBusinessIdSStoreIdActivitiesRouteImport } from './routes/_app/b.$businessId/s.$storeId/activities'
+import { Route as AppBBusinessIdSStoreIdAvailabilityRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability'
 import { Route as AppBBusinessIdSStoreIdDashboardRouteImport } from './routes/_app/b.$businessId/s.$storeId/dashboard'
 import { Route as AppBBusinessIdSStoreIdMyShiftsRouteImport } from './routes/_app/b.$businessId/s.$storeId/my-shifts'
 import { Route as AppBBusinessIdSStoreIdPermissionsReviewRouteImport } from './routes/_app/b.$businessId/s.$storeId/permissions-review'
 import { Route as AppBBusinessIdSStoreIdShiftsRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts'
 import { Route as AppBBusinessIdSStoreIdStoreSettingsRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings'
 import { Route as AppBBusinessIdSStoreIdWorkersRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers'
+import { Route as AppBBusinessIdSStoreIdAvailabilityIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.index'
+import { Route as AppBBusinessIdSStoreIdAvailabilityRequestIdRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.$requestId'
 import { Route as AppBBusinessIdSStoreIdShiftsIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts.index'
 import { Route as AppBBusinessIdSStoreIdShiftsClaimsRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts.claims'
 import { Route as AppBBusinessIdSStoreIdStoreSettingsIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings.index'
@@ -40,6 +43,8 @@ import { Route as AppBBusinessIdSStoreIdStoreSettingsSchedulingRouteImport } fro
 import { Route as AppBBusinessIdSStoreIdStoreSettingsStaffingRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings.staffing'
 import { Route as AppBBusinessIdSStoreIdWorkersIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers.index'
 import { Route as AppBBusinessIdSStoreIdWorkersMemberIdRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers.$memberId'
+import { Route as AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.$requestId.index'
+import { Route as AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.$requestId.my-response'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -133,6 +138,12 @@ const AppBBusinessIdSStoreIdActivitiesRoute =
     path: '/activities',
     getParentRoute: () => AppBBusinessIdSStoreIdRoute,
   } as any)
+const AppBBusinessIdSStoreIdAvailabilityRoute =
+  AppBBusinessIdSStoreIdAvailabilityRouteImport.update({
+    id: '/availability',
+    path: '/availability',
+    getParentRoute: () => AppBBusinessIdSStoreIdRoute,
+  } as any)
 const AppBBusinessIdSStoreIdDashboardRoute =
   AppBBusinessIdSStoreIdDashboardRouteImport.update({
     id: '/dashboard',
@@ -168,6 +179,18 @@ const AppBBusinessIdSStoreIdWorkersRoute =
     id: '/workers',
     path: '/workers',
     getParentRoute: () => AppBBusinessIdSStoreIdRoute,
+  } as any)
+const AppBBusinessIdSStoreIdAvailabilityIndexRoute =
+  AppBBusinessIdSStoreIdAvailabilityIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppBBusinessIdSStoreIdAvailabilityRoute,
+  } as any)
+const AppBBusinessIdSStoreIdAvailabilityRequestIdRoute =
+  AppBBusinessIdSStoreIdAvailabilityRequestIdRouteImport.update({
+    id: '/$requestId',
+    path: '/$requestId',
+    getParentRoute: () => AppBBusinessIdSStoreIdAvailabilityRoute,
   } as any)
 const AppBBusinessIdSStoreIdShiftsIndexRoute =
   AppBBusinessIdSStoreIdShiftsIndexRouteImport.update({
@@ -211,6 +234,18 @@ const AppBBusinessIdSStoreIdWorkersMemberIdRoute =
     path: '/$memberId',
     getParentRoute: () => AppBBusinessIdSStoreIdWorkersRoute,
   } as any)
+const AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute =
+  AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppBBusinessIdSStoreIdAvailabilityRequestIdRoute,
+  } as any)
+const AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute =
+  AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRouteImport.update({
+    id: '/my-response',
+    path: '/my-response',
+    getParentRoute: () => AppBBusinessIdSStoreIdAvailabilityRequestIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -229,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
   '/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
+  '/b/$businessId/s/$storeId/availability': typeof AppBBusinessIdSStoreIdAvailabilityRouteWithChildren
   '/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
   '/b/$businessId/s/$storeId/my-shifts': typeof AppBBusinessIdSStoreIdMyShiftsRoute
   '/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
@@ -236,13 +272,17 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsRouteWithChildren
   '/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersRouteWithChildren
   '/b/$businessId/s/$storeId/': typeof AppBBusinessIdSStoreIdIndexRoute
+  '/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
   '/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
+  '/b/$businessId/s/$storeId/availability/': typeof AppBBusinessIdSStoreIdAvailabilityIndexRoute
   '/b/$businessId/s/$storeId/shifts/': typeof AppBBusinessIdSStoreIdShiftsIndexRoute
   '/b/$businessId/s/$storeId/store-settings/': typeof AppBBusinessIdSStoreIdStoreSettingsIndexRoute
   '/b/$businessId/s/$storeId/workers/': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
+  '/b/$businessId/s/$storeId/availability/$requestId/my-response': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute
+  '/b/$businessId/s/$storeId/availability/$requestId/': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -268,9 +308,12 @@ export interface FileRoutesByTo {
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
   '/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
+  '/b/$businessId/s/$storeId/availability': typeof AppBBusinessIdSStoreIdAvailabilityIndexRoute
   '/b/$businessId/s/$storeId/shifts': typeof AppBBusinessIdSStoreIdShiftsIndexRoute
   '/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsIndexRoute
   '/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
+  '/b/$businessId/s/$storeId/availability/$requestId/my-response': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute
+  '/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -291,6 +334,7 @@ export interface FileRoutesById {
   '/_app/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/_app/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
   '/_app/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
+  '/_app/b/$businessId/s/$storeId/availability': typeof AppBBusinessIdSStoreIdAvailabilityRouteWithChildren
   '/_app/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
   '/_app/b/$businessId/s/$storeId/my-shifts': typeof AppBBusinessIdSStoreIdMyShiftsRoute
   '/_app/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
@@ -298,13 +342,17 @@ export interface FileRoutesById {
   '/_app/b/$businessId/s/$storeId/store-settings': typeof AppBBusinessIdSStoreIdStoreSettingsRouteWithChildren
   '/_app/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersRouteWithChildren
   '/_app/b/$businessId/s/$storeId/': typeof AppBBusinessIdSStoreIdIndexRoute
+  '/_app/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren
   '/_app/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/_app/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/_app/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
   '/_app/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
+  '/_app/b/$businessId/s/$storeId/availability/': typeof AppBBusinessIdSStoreIdAvailabilityIndexRoute
   '/_app/b/$businessId/s/$storeId/shifts/': typeof AppBBusinessIdSStoreIdShiftsIndexRoute
   '/_app/b/$businessId/s/$storeId/store-settings/': typeof AppBBusinessIdSStoreIdStoreSettingsIndexRoute
   '/_app/b/$businessId/s/$storeId/workers/': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
+  '/_app/b/$businessId/s/$storeId/availability/$requestId/my-response': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute
+  '/_app/b/$businessId/s/$storeId/availability/$requestId/': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -325,6 +373,7 @@ export interface FileRouteTypes {
     | '/b/$businessId/vacation-settings'
     | '/b/$businessId/s/$storeId'
     | '/b/$businessId/s/$storeId/activities'
+    | '/b/$businessId/s/$storeId/availability'
     | '/b/$businessId/s/$storeId/dashboard'
     | '/b/$businessId/s/$storeId/my-shifts'
     | '/b/$businessId/s/$storeId/permissions-review'
@@ -332,13 +381,17 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/store-settings'
     | '/b/$businessId/s/$storeId/workers'
     | '/b/$businessId/s/$storeId/'
+    | '/b/$businessId/s/$storeId/availability/$requestId'
     | '/b/$businessId/s/$storeId/shifts/claims'
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
     | '/b/$businessId/s/$storeId/workers/$memberId'
+    | '/b/$businessId/s/$storeId/availability/'
     | '/b/$businessId/s/$storeId/shifts/'
     | '/b/$businessId/s/$storeId/store-settings/'
     | '/b/$businessId/s/$storeId/workers/'
+    | '/b/$businessId/s/$storeId/availability/$requestId/my-response'
+    | '/b/$businessId/s/$storeId/availability/$requestId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -364,9 +417,12 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
     | '/b/$businessId/s/$storeId/workers/$memberId'
+    | '/b/$businessId/s/$storeId/availability'
     | '/b/$businessId/s/$storeId/shifts'
     | '/b/$businessId/s/$storeId/store-settings'
     | '/b/$businessId/s/$storeId/workers'
+    | '/b/$businessId/s/$storeId/availability/$requestId/my-response'
+    | '/b/$businessId/s/$storeId/availability/$requestId'
   id:
     | '__root__'
     | '/'
@@ -386,6 +442,7 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/vacation-settings'
     | '/_app/b/$businessId/s/$storeId'
     | '/_app/b/$businessId/s/$storeId/activities'
+    | '/_app/b/$businessId/s/$storeId/availability'
     | '/_app/b/$businessId/s/$storeId/dashboard'
     | '/_app/b/$businessId/s/$storeId/my-shifts'
     | '/_app/b/$businessId/s/$storeId/permissions-review'
@@ -393,13 +450,17 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/s/$storeId/store-settings'
     | '/_app/b/$businessId/s/$storeId/workers'
     | '/_app/b/$businessId/s/$storeId/'
+    | '/_app/b/$businessId/s/$storeId/availability/$requestId'
     | '/_app/b/$businessId/s/$storeId/shifts/claims'
     | '/_app/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/_app/b/$businessId/s/$storeId/store-settings/staffing'
     | '/_app/b/$businessId/s/$storeId/workers/$memberId'
+    | '/_app/b/$businessId/s/$storeId/availability/'
     | '/_app/b/$businessId/s/$storeId/shifts/'
     | '/_app/b/$businessId/s/$storeId/store-settings/'
     | '/_app/b/$businessId/s/$storeId/workers/'
+    | '/_app/b/$businessId/s/$storeId/availability/$requestId/my-response'
+    | '/_app/b/$businessId/s/$storeId/availability/$requestId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -541,6 +602,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBBusinessIdSStoreIdActivitiesRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdRoute
     }
+    '/_app/b/$businessId/s/$storeId/availability': {
+      id: '/_app/b/$businessId/s/$storeId/availability'
+      path: '/availability'
+      fullPath: '/b/$businessId/s/$storeId/availability'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdAvailabilityRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdRoute
+    }
     '/_app/b/$businessId/s/$storeId/dashboard': {
       id: '/_app/b/$businessId/s/$storeId/dashboard'
       path: '/dashboard'
@@ -582,6 +650,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/b/$businessId/s/$storeId/workers'
       preLoaderRoute: typeof AppBBusinessIdSStoreIdWorkersRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdRoute
+    }
+    '/_app/b/$businessId/s/$storeId/availability/': {
+      id: '/_app/b/$businessId/s/$storeId/availability/'
+      path: '/'
+      fullPath: '/b/$businessId/s/$storeId/availability/'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdAvailabilityIndexRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdAvailabilityRoute
+    }
+    '/_app/b/$businessId/s/$storeId/availability/$requestId': {
+      id: '/_app/b/$businessId/s/$storeId/availability/$requestId'
+      path: '/$requestId'
+      fullPath: '/b/$businessId/s/$storeId/availability/$requestId'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdAvailabilityRoute
     }
     '/_app/b/$businessId/s/$storeId/shifts/': {
       id: '/_app/b/$businessId/s/$storeId/shifts/'
@@ -632,8 +714,58 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBBusinessIdSStoreIdWorkersMemberIdRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdWorkersRoute
     }
+    '/_app/b/$businessId/s/$storeId/availability/$requestId/': {
+      id: '/_app/b/$businessId/s/$storeId/availability/$requestId/'
+      path: '/'
+      fullPath: '/b/$businessId/s/$storeId/availability/$requestId/'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRoute
+    }
+    '/_app/b/$businessId/s/$storeId/availability/$requestId/my-response': {
+      id: '/_app/b/$businessId/s/$storeId/availability/$requestId/my-response'
+      path: '/my-response'
+      fullPath: '/b/$businessId/s/$storeId/availability/$requestId/my-response'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRoute
+    }
   }
 }
+
+interface AppBBusinessIdSStoreIdAvailabilityRequestIdRouteChildren {
+  AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute
+  AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute
+}
+
+const AppBBusinessIdSStoreIdAvailabilityRequestIdRouteChildren: AppBBusinessIdSStoreIdAvailabilityRequestIdRouteChildren =
+  {
+    AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute:
+      AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute,
+    AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute:
+      AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute,
+  }
+
+const AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren =
+  AppBBusinessIdSStoreIdAvailabilityRequestIdRoute._addFileChildren(
+    AppBBusinessIdSStoreIdAvailabilityRequestIdRouteChildren,
+  )
+
+interface AppBBusinessIdSStoreIdAvailabilityRouteChildren {
+  AppBBusinessIdSStoreIdAvailabilityRequestIdRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren
+  AppBBusinessIdSStoreIdAvailabilityIndexRoute: typeof AppBBusinessIdSStoreIdAvailabilityIndexRoute
+}
+
+const AppBBusinessIdSStoreIdAvailabilityRouteChildren: AppBBusinessIdSStoreIdAvailabilityRouteChildren =
+  {
+    AppBBusinessIdSStoreIdAvailabilityRequestIdRoute:
+      AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren,
+    AppBBusinessIdSStoreIdAvailabilityIndexRoute:
+      AppBBusinessIdSStoreIdAvailabilityIndexRoute,
+  }
+
+const AppBBusinessIdSStoreIdAvailabilityRouteWithChildren =
+  AppBBusinessIdSStoreIdAvailabilityRoute._addFileChildren(
+    AppBBusinessIdSStoreIdAvailabilityRouteChildren,
+  )
 
 interface AppBBusinessIdSStoreIdShiftsRouteChildren {
   AppBBusinessIdSStoreIdShiftsClaimsRoute: typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
@@ -694,6 +826,7 @@ const AppBBusinessIdSStoreIdWorkersRouteWithChildren =
 
 interface AppBBusinessIdSStoreIdRouteChildren {
   AppBBusinessIdSStoreIdActivitiesRoute: typeof AppBBusinessIdSStoreIdActivitiesRoute
+  AppBBusinessIdSStoreIdAvailabilityRoute: typeof AppBBusinessIdSStoreIdAvailabilityRouteWithChildren
   AppBBusinessIdSStoreIdDashboardRoute: typeof AppBBusinessIdSStoreIdDashboardRoute
   AppBBusinessIdSStoreIdMyShiftsRoute: typeof AppBBusinessIdSStoreIdMyShiftsRoute
   AppBBusinessIdSStoreIdPermissionsReviewRoute: typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
@@ -707,6 +840,8 @@ const AppBBusinessIdSStoreIdRouteChildren: AppBBusinessIdSStoreIdRouteChildren =
   {
     AppBBusinessIdSStoreIdActivitiesRoute:
       AppBBusinessIdSStoreIdActivitiesRoute,
+    AppBBusinessIdSStoreIdAvailabilityRoute:
+      AppBBusinessIdSStoreIdAvailabilityRouteWithChildren,
     AppBBusinessIdSStoreIdDashboardRoute: AppBBusinessIdSStoreIdDashboardRoute,
     AppBBusinessIdSStoreIdMyShiftsRoute: AppBBusinessIdSStoreIdMyShiftsRoute,
     AppBBusinessIdSStoreIdPermissionsReviewRoute:

@@ -272,5 +272,47 @@
       "month": "Month",
       "day": "Day"
     }
+  },
+  "availability": {
+    "back": "Back to the requests",
+    "notFound": "This availability request does not exist.",
+    "form": {
+      "kind": "Kind of day",
+      "copyToAll": "Copy to all days",
+      "week": "Week {{from}} to {{to}}",
+      "note": "Note (optional)"
+    },
+    "errors": {
+      "range": "Time ranges must not overlap and must differ in start and end.",
+      "monday": "The period must start on a Monday.",
+      "deadline": "Enter the date and time of the deadline.",
+      "conflict": "The request was changed by someone else in the meantime. The view has been refreshed."
+    },
+    "dialog": {
+      "editTitle": "Edit request",
+      "description": "The period covers whole weeks from Monday to Sunday.",
+      "reopenHint": "A new deadline in the future reopens the closed request.",
+      "startWeek": "First Monday",
+      "weeks": "Number of weeks",
+      "deadlineDate": "Deadline (date)",
+      "deadlineTime": "Deadline (time)",
+      "saved": "The availability request was saved."
+    },
+    "list": {
+      "period": "Period",
+      "deadline": "Deadline",
+      "status": "Status",
+      "responses": "Responses",
+      "actions": "Actions",
+      "fill": "Fill in",
+      "overview": "Responses",
+      "edit": "Change deadline",
+      "closeConfirm": "Afterwards nobody can enter or change answers until a new deadline is set."
+    },
+    "matrix": {
+      "member": "Person",
+      "wholeDay": "all day",
+      "reminderHint": "Reminders for missing responses are sent automatically."
+    }
   }
 }

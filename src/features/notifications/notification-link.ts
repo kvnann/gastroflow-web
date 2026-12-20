@@ -8,6 +8,12 @@ export function notificationLink(n: RenderableNotification, businessId: string):
   if (n.type === 'shift_claim.created') {
     return { to: '/b/$businessId/s/$storeId/shifts/claims', params };
   }
+  if (n.type === 'availability_request.opened' || n.type === 'availability_request.reminder') {
+    return {
+      to: '/b/$businessId/s/$storeId/availability/$requestId/my-response',
+      params: { ...params, requestId: n.payload.requestId },
+    };
+  }
   const date =
     n.type === 'shift_plan.published'
       ? n.payload.weekStarts[0]

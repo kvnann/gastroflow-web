@@ -272,5 +272,47 @@
       "month": "Monat",
       "day": "Tag"
     }
+  },
+  "availability": {
+    "back": "Zurück zu den Abfragen",
+    "notFound": "Diese Verfügbarkeitsabfrage gibt es nicht.",
+    "form": {
+      "kind": "Art des Tages",
+      "copyToAll": "Auf alle Tage übernehmen",
+      "week": "Woche {{from}} bis {{to}}",
+      "note": "Notiz (optional)"
+    },
+    "errors": {
+      "range": "Die Zeiträume dürfen sich nicht überschneiden und müssen verschiedene Zeiten haben.",
+      "monday": "Der Zeitraum muss an einem Montag beginnen.",
+      "deadline": "Gib Datum und Uhrzeit der Frist ein.",
+      "conflict": "Die Abfrage wurde inzwischen von jemand anderem geändert. Die Ansicht wurde aktualisiert."
+    },
+    "dialog": {
+      "editTitle": "Abfrage bearbeiten",
+      "description": "Der Zeitraum umfasst ganze Wochen von Montag bis Sonntag.",
+      "reopenHint": "Eine neue Frist in der Zukunft öffnet die geschlossene Abfrage wieder.",
+      "startWeek": "Erster Montag",
+      "weeks": "Anzahl Wochen",
+      "deadlineDate": "Frist (Datum)",
+      "deadlineTime": "Frist (Uhrzeit)",
+      "saved": "Die Verfügbarkeitsabfrage wurde gespeichert."
+    },
+    "list": {
+      "period": "Zeitraum",
+      "deadline": "Frist",
+      "status": "Status",
+      "responses": "Rückmeldungen",
+      "actions": "Aktionen",
+      "fill": "Eintragen",
+      "overview": "Rückmeldungen",
+      "edit": "Frist ändern",
+      "closeConfirm": "Danach können keine Angaben mehr gemacht oder geändert werden, bis die Frist neu gesetzt wird."
+    },
+    "matrix": {
+      "member": "Person",
+      "wholeDay": "ganztägig",
+      "reminderHint": "Erinnerungen an fehlende Rückmeldungen werden automatisch verschickt."
+    }
   }
 }

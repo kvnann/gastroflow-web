@@ -46,6 +46,16 @@ export const navItems: NavItem[] = [
     link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/shifts', params: context }),
   },
   {
+    id: 'availability',
+    labelKey: 'nav:availability',
+    icon: CalendarCheck,
+    segment: 'availability',
+    // Every member fills in the form; management controls check `availability: edit` themselves.
+    section: null,
+    link: (context) =>
+      linkOptions({ to: '/b/$businessId/s/$storeId/availability', params: context }),
+  },
+  {
     id: 'my-shifts',
     labelKey: 'app:myShifts.nav',
     icon: CalendarCheck,
