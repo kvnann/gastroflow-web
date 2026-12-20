@@ -5,6 +5,7 @@ import type {
   StaffingException,
   StaffingRequirement,
 } from '@kvnann/gastroflow-contracts';
+import { addDays } from '@kvnann/gastroflow-domain';
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,25 +67,48 @@ export const PlanGrid = memo(function PlanGrid({
   );
   const dnd = usePlanDnd({ view, country, canEdit, locale, onMove });
 
+  // Coverage is memoised per date and the shifts that can touch it, so a change recomputes
+  // only the days it affects (a shift that ends after midnight also belongs to the next day).
+  const coverageCache = useMemo(
+    () => new Map<string, { signature: string; windows: CoverageWindow[] }>(),
+    // The cache is only valid for one set of staffing rules and one zone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [staffing, view.timezone],
+  );
   const coverage = useMemo(() => {
     if (!staffing || !canEdit) return undefined;
+    const signatures = new Map<string, string[]>();
+    for (const shift of view.shifts) {
+      const mark = `${shift.id}:${String(shift.version)}:${shift.startsAt}:${shift.endsAt}:${shift.assigneeMemberId ?? ''}`;
+      signatures.set(shift.date, [...(signatures.get(shift.date) ?? []), mark]);
+    }
     const byDate = new Map<string, CoverageWindow[]>();
     for (const week of weeks) {
       for (const date of week) {
-        byDate.set(
-          date,
-          staffingCoverage(
-            staffing.requirements,
-            staffing.exceptions,
-            view.shifts,
-            date,
-            view.timezone,
-          ),
-        );
+        const signature = [
+          ...(signatures.get(addDays(date, -1)) ?? []),
+          '|',
+          ...(signatures.get(date) ?? []),
+        ].join(',');
+        let entry = coverageCache.get(date);
+        if (entry?.signature !== signature) {
+          entry = {
+            signature,
+            windows: staffingCoverage(
+              staffing.requirements,
+              staffing.exceptions,
+              view.shifts,
+              date,
+              view.timezone,
+            ),
+          };
+          coverageCache.set(date, entry);
+        }
+        byDate.set(date, entry.windows);
       }
     }
     return byDate;
-  }, [staffing, canEdit, weeks, view.shifts, view.timezone]);
+  }, [staffing, canEdit, weeks, view.shifts, view.timezone, coverageCache]);
 
   const plansByWeek = useMemo(
     () => new Map(view.plans.map((plan) => [plan.weekStart, plan])),
@@ -120,6 +144,7 @@ export const PlanGrid = memo(function PlanGrid({
                 today={view.today}
                 canEdit={canEdit}
                 coverage={coverage}
+                activeRun={view.activeRun}
               />
             ))}
           </div>

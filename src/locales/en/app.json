@@ -340,5 +340,19 @@
     "recordAnyway": "Record anyway",
     "paid": "Paid",
     "store": "Store"
+  },
+  "scheduler": {
+    "description": "The shift plan is created as a draft from the answers of a closed availability request.",
+    "noClosedRequest": "There is no closed availability request. Close a request first.",
+    "overtime": "Overtime per week",
+    "cancel": "Cancel",
+    "lastGeneration": "Last generation",
+    "shiftCount": "Shifts",
+    "droppedExplanation": "Dropped assignments conflicted with availability, absences or working time rules and were not applied.",
+    "pendingAbsences": "Open vacation requests",
+    "openRequest": "Open availability request",
+    "draftMarker": "Draft",
+    "noPendingAbsences": "No open requests.",
+    "noOpenRequest": "No open request."
   }
 }

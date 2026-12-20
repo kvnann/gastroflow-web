@@ -17,6 +17,7 @@ import type { Locale } from '@kvnann/gastroflow-i18n';
 import { toast } from 'sonner';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isLockedByRun } from '@/features/schedule-runs/run-lock';
 import { createDragStore, idleDrag, type DragStore } from './drag-store';
 import { formatShortDate } from './plan-format';
 import type { ShiftPatch } from './use-shift-queries';
@@ -150,6 +151,10 @@ export function usePlanDnd({ view, country, canEdit, locale, onMove }: PlanDndOp
       const target = over ? parseCellKey(String(over.id)) : null;
       if (!shift || !target || !latest.current.canEdit) return;
       if (target.date === shift.date && target.memberId === shift.assigneeMemberId) return;
+      if (isLockedByRun(target.date, latest.current.view.activeRun)) {
+        toast.error(t('app:shiftPlan.dayLockedRefused'));
+        return;
+      }
       if (target.date < latest.current.view.today) {
         toast.error(t('app:shiftPlan.dayLockedRefused'));
         return;

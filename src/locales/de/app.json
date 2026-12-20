@@ -340,5 +340,19 @@
     "recordAnyway": "Trotzdem erfassen",
     "paid": "Bezahlt",
     "store": "Standort"
+  },
+  "scheduler": {
+    "description": "Der Dienstplan wird aus den Antworten einer geschlossenen Verfügbarkeitsabfrage als Entwurf erstellt.",
+    "noClosedRequest": "Es gibt keine geschlossene Verfügbarkeitsabfrage. Schließe zuerst eine Abfrage.",
+    "overtime": "Mehrarbeit pro Woche",
+    "cancel": "Abbrechen",
+    "lastGeneration": "Letzte Erstellung",
+    "shiftCount": "Schichten",
+    "droppedExplanation": "Verworfene Zuweisungen waren nicht mit Verfügbarkeit, Abwesenheiten oder Arbeitszeitregeln vereinbar und wurden nicht übernommen.",
+    "pendingAbsences": "Offene Urlaubsanträge",
+    "openRequest": "Offene Verfügbarkeitsabfrage",
+    "draftMarker": "Entwurf",
+    "noPendingAbsences": "Keine offenen Anträge.",
+    "noOpenRequest": "Keine offene Abfrage."
   }
 }

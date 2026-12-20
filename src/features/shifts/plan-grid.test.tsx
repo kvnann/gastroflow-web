@@ -128,6 +128,28 @@ describe('plan grid', () => {
     expect(chipIn(`${lena}|2026-12-16`)).toBeInTheDocument();
   });
 
+  test('days covered by a running generation refuse a drop before any request', async () => {
+    installGridLayout();
+    const seen: Patch[] = [];
+    server.use(patchShift(200, () => ({ shift: lenaShift, warnings: [] }), seen));
+    const { user } = renderPlan({
+      view: planView([testShift({ id: testId(3), date: '2026-12-22', assigneeMemberId: lena })], {
+        activeRun: {
+          id: testId(900),
+          status: 'running',
+          progress: { phase: 'solving', percent: 40 },
+          from: '2026-12-14',
+          to: '2026-12-20',
+        },
+      }),
+    });
+    await ready();
+    await dragShift(user, testId(3), `${lena}|2026-12-17`);
+    expect(seen).toEqual([]);
+    expect(await screen.findByText(t('app:shiftPlan.dayLockedRefused'))).toBeVisible();
+    expect(screen.getByText(t('scheduler:activeRun.banner'))).toBeVisible();
+  });
+
   test('moving a shift sends the new day and person with the version', async () => {
     installGridLayout();
     const seen: Patch[] = [];

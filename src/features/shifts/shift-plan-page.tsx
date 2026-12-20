@@ -1,6 +1,6 @@
 import { todayIn } from '@kvnann/gastroflow-domain';
-import { useQuery } from '@tanstack/react-query';
-import { Plus, Send } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Plus, Send, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,11 @@ import {
   staffingExceptionsQuery,
   staffingRequirementsQuery,
 } from '@/features/scheduling/use-scheduling-queries';
+import { GenerateDialog } from '@/features/schedule-runs/generate-dialog';
+import { RunProgress } from '@/features/schedule-runs/run-progress';
+import { RunSummary } from '@/features/schedule-runs/run-summary';
+import { isFinished } from '@/features/schedule-runs/run-lock';
+import { scheduleRunsQuery } from '@/features/schedule-runs/use-schedule-runs';
 import { storeQuery } from '@/features/stores/use-store-queries';
 import { HistoryFilter } from './history-filter';
 import { PublishDialog } from './publish-dialog';
@@ -21,7 +26,7 @@ import { defaultRange, normalizeRange, type PlanRange } from './plan-range';
 import { ShiftEditor, type EditorTarget } from './shift-editor';
 import { planViewQuery, useShiftMutations, type ShiftPatch } from './use-shift-queries';
 import { PlanCalendar } from './week-calendar';
-import type { Shift } from '@kvnann/gastroflow-contracts';
+import type { ScheduleRun, Shift } from '@kvnann/gastroflow-contracts';
 
 interface PageProps {
   businessId: string;
@@ -85,7 +90,7 @@ function PlanLoader({
   isCurrent: boolean;
   onSearchChange: (next: PlanRange | null) => void;
 }) {
-  const { t } = useTranslation(['shifts', 'app']);
+  const { t } = useTranslation(['shifts', 'app', 'scheduler']);
   const access = useAccess();
   const canEdit = access.ready && access.can('shifts', 'edit');
   const viewQuery = useQuery(planViewQuery(businessId, storeId, range));
@@ -107,6 +112,14 @@ function PlanLoader({
   const [target, setTarget] = useState<EditorTarget | null>(null);
   const [publishing, setPublishing] = useState(false);
   const [viewMode, setViewMode] = useState<'calendar' | 'roster'>('calendar');
+  const [generating, setGenerating] = useState(false);
+  const [startedRunId, setStartedRunId] = useState<string | null>(null);
+  const [summary, setSummary] = useState<ScheduleRun | null>(null);
+  const queryClient = useQueryClient();
+  const { data: lastRuns } = useQuery({
+    ...scheduleRunsQuery(businessId, storeId),
+    enabled: canEdit,
+  });
   const { data: memberships } = useMemberships();
   const memberId =
     memberships?.find((membership) => membership.business.id === businessId)?.memberId ?? null;
@@ -134,6 +147,19 @@ function PlanLoader({
 
   const view = viewQuery.data;
   const editable = canEdit && view?.canEdit === true;
+  const activeRun = view?.activeRun && !isFinished(view.activeRun.status) ? view.activeRun : null;
+  const progressRunId = startedRunId ?? activeRun?.id ?? null;
+  const lastRun = lastRuns?.find((run) => run.summary !== null || run.errorCode !== null);
+  const runFinished = useCallback(
+    (run: ScheduleRun) => {
+      setStartedRunId(null);
+      setSummary(run);
+      void queryClient.invalidateQueries({
+        queryKey: scheduleRunsQuery(businessId, storeId).queryKey,
+      });
+    },
+    [queryClient, businessId, storeId],
+  );
   const drafts = useMemo(() => (view ? draftPlans(view) : []), [view]);
   return (
     <div className="grid gap-4">
@@ -158,6 +184,28 @@ function PlanLoader({
                 {t('shifts:publish.action')}
               </Button>
             )}
+            {lastRun && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setSummary(lastRun);
+                }}
+              >
+                {t('app:scheduler.lastGeneration')}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={activeRun !== null}
+              onClick={() => {
+                setGenerating(true);
+              }}
+            >
+              <Sparkles aria-hidden />
+              {t('scheduler:generate.title')}
+            </Button>
             <Button
               type="button"
               onClick={() => {
@@ -170,6 +218,20 @@ function PlanLoader({
           </div>
         )}
       </div>
+      {activeRun && (
+        <p role="status" className="rounded-md border p-3 text-sm">
+          {t('scheduler:activeRun.banner')}
+        </p>
+      )}
+      {editable && progressRunId && (
+        <RunProgress
+          businessId={businessId}
+          storeId={storeId}
+          runId={progressRunId}
+          canCancel
+          onFinished={runFinished}
+        />
+      )}
       {viewQuery.isError && (
         <div role="alert" className="flex items-center gap-3 text-sm">
           {t('app:shiftPlan.loadError')}
@@ -226,10 +288,30 @@ function PlanLoader({
           ) : (
             <PlanCalendar
               view={view}
-              canEdit={editable}
+              canEdit={editable && activeRun === null}
               memberId={memberId}
               onOpenShift={openShift}
               onCreateShift={createShift}
+            />
+          )}
+          {editable && (
+            <GenerateDialog
+              businessId={businessId}
+              storeId={storeId}
+              open={generating}
+              onClose={() => {
+                setGenerating(false);
+              }}
+              onStarted={setStartedRunId}
+            />
+          )}
+          {summary && (
+            <RunSummary
+              run={summary}
+              open
+              onClose={() => {
+                setSummary(null);
+              }}
             />
           )}
           {editable && (

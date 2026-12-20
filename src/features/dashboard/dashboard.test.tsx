@@ -138,4 +138,21 @@ describe('dashboard', () => {
     setup('manager', '2026-12-20T10:00:00Z');
     expect(await screen.findByText(t('home:dashboard.noShiftsToday'))).toBeVisible();
   });
+
+  test('unpublished shifts of today carry a draft marker', async () => {
+    setup('manager');
+    const card = (await screen.findByText(t('home:dashboard.todayShifts'))).closest(
+      'div[aria-labelledby]',
+    );
+    expect(
+      (await within(card as HTMLElement).findAllByText(t('app:scheduler.draftMarker'))).length,
+    ).toBe(2);
+  });
+
+  test('the absence and availability cards need their permissions', async () => {
+    setup('manager');
+    await screen.findByText(t('home:dashboard.todayShifts'));
+    expect(screen.queryByText(t('app:scheduler.pendingAbsences'))).toBeNull();
+    expect(screen.queryByText(t('app:scheduler.openRequest'))).toBeNull();
+  });
 });

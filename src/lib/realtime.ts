@@ -2,8 +2,10 @@ import {
   notificationCreatedEventSchema,
   realtimeEvents,
   realtimePath,
+  scheduleRunUpdatedEventSchema,
   shiftsChangedEventSchema,
   type NotificationCreatedEvent,
+  type ScheduleRunUpdatedEvent,
   type ShiftsChangedEvent,
 } from '@kvnann/gastroflow-contracts';
 import { io, type Socket } from 'socket.io-client';
@@ -17,6 +19,7 @@ export interface StoreRef {
 interface EventPayloads {
   [realtimeEvents.shiftsChanged]: ShiftsChangedEvent;
   [realtimeEvents.notificationCreated]: NotificationCreatedEvent;
+  [realtimeEvents.scheduleRunUpdated]: ScheduleRunUpdatedEvent;
 }
 
 export type RealtimeEvent = keyof EventPayloads;
@@ -24,6 +27,7 @@ export type RealtimeEvent = keyof EventPayloads;
 const schemas: { [E in RealtimeEvent]: z.ZodType<EventPayloads[E]> } = {
   [realtimeEvents.shiftsChanged]: shiftsChangedEventSchema,
   [realtimeEvents.notificationCreated]: notificationCreatedEventSchema,
+  [realtimeEvents.scheduleRunUpdated]: scheduleRunUpdatedEventSchema,
 };
 
 export interface RealtimeOptions {
