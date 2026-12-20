@@ -8,7 +8,14 @@ export function notificationLink(n: RenderableNotification, businessId: string):
   if (n.type === 'shift_claim.created') {
     return { to: '/b/$businessId/s/$storeId/shifts/claims', params };
   }
-  const date = n.type === 'shift_plan.published' ? n.payload.weekStarts[0] : n.payload.date;
+  const date =
+    n.type === 'shift_plan.published'
+      ? n.payload.weekStarts[0]
+      : 'date' in n.payload
+        ? n.payload.date
+        : 'from' in n.payload
+          ? n.payload.from
+          : undefined;
   if (date === undefined) return { to: '/b/$businessId/s/$storeId/shifts', params };
   const from = isoWeekStart(date);
   return {

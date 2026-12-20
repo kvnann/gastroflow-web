@@ -265,5 +265,12 @@
     "nav": "Meine Schichten",
     "title": "Meine Schichten",
     "limited": "Der Zeitraum wurde auf 13 Wochen begrenzt."
+  },
+  "vacation": {
+    "menu": "Mein Urlaub",
+    "settings": {
+      "month": "Monat",
+      "day": "Tag"
+    }
   }
 }

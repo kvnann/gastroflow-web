@@ -51,12 +51,15 @@ export function ClaimsTable({
     });
   };
 
+  // Nothing is shown until the store's zone is known, so the time never flips after loading.
   const requestedAt = (iso: string): string =>
-    new Intl.DateTimeFormat(locale, {
-      dateStyle: 'short',
-      timeStyle: 'short',
-      ...(store ? { timeZone: store.timezone } : {}),
-    }).format(new Date(iso));
+    store
+      ? new Intl.DateTimeFormat(locale, {
+          dateStyle: 'short',
+          timeStyle: 'short',
+          timeZone: store.timezone,
+        }).format(new Date(iso))
+      : '';
 
   return (
     <div className="grid gap-4">

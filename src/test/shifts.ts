@@ -73,6 +73,7 @@ export function testView(spec: Partial<PlanView> = {}): PlanView {
     shifts: [],
     roster: [],
     externalShifts: [],
+    activeRun: null,
     ...spec,
   };
 }

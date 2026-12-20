@@ -161,7 +161,7 @@ function PlanLoader({
             <Button
               type="button"
               onClick={() => {
-                createShift(null, today > range.from ? today : range.from);
+                createShift(null, today > range.from && today <= range.to ? today : range.from);
               }}
             >
               <Plus aria-hidden />

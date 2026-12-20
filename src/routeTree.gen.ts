@@ -23,6 +23,7 @@ import { Route as AppOnboardingRouteImport } from './routes/_app/onboarding'
 import { Route as AppPlatformRouteImport } from './routes/_app/platform'
 import { Route as AppBBusinessIdRouteImport } from './routes/_app/b.$businessId'
 import { Route as AppBBusinessIdStoresRouteImport } from './routes/_app/b.$businessId/stores'
+import { Route as AppBBusinessIdVacationSettingsRouteImport } from './routes/_app/b.$businessId/vacation-settings'
 import { Route as AppBBusinessIdSStoreIdRouteImport } from './routes/_app/b.$businessId/s.$storeId'
 import { Route as AppBBusinessIdSStoreIdIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/index'
 import { Route as AppBBusinessIdSStoreIdActivitiesRouteImport } from './routes/_app/b.$businessId/s.$storeId/activities'
@@ -109,6 +110,12 @@ const AppBBusinessIdStoresRoute = AppBBusinessIdStoresRouteImport.update({
   path: '/stores',
   getParentRoute: () => AppBBusinessIdRoute,
 } as any)
+const AppBBusinessIdVacationSettingsRoute =
+  AppBBusinessIdVacationSettingsRouteImport.update({
+    id: '/vacation-settings',
+    path: '/vacation-settings',
+    getParentRoute: () => AppBBusinessIdRoute,
+  } as any)
 const AppBBusinessIdSStoreIdRoute = AppBBusinessIdSStoreIdRouteImport.update({
   id: '/s/$storeId',
   path: '/s/$storeId',
@@ -219,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/platform': typeof AppPlatformRoute
   '/b/$businessId': typeof AppBBusinessIdRouteWithChildren
   '/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
+  '/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
   '/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
   '/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
@@ -250,6 +258,7 @@ export interface FileRoutesByTo {
   '/platform': typeof AppPlatformRoute
   '/b/$businessId': typeof AppBBusinessIdRouteWithChildren
   '/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
+  '/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
   '/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
   '/b/$businessId/s/$storeId/my-shifts': typeof AppBBusinessIdSStoreIdMyShiftsRoute
@@ -279,6 +288,7 @@ export interface FileRoutesById {
   '/_app/platform': typeof AppPlatformRoute
   '/_app/b/$businessId': typeof AppBBusinessIdRouteWithChildren
   '/_app/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
+  '/_app/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/_app/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdRouteWithChildren
   '/_app/b/$businessId/s/$storeId/activities': typeof AppBBusinessIdSStoreIdActivitiesRoute
   '/_app/b/$businessId/s/$storeId/dashboard': typeof AppBBusinessIdSStoreIdDashboardRoute
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/b/$businessId'
     | '/b/$businessId/stores'
+    | '/b/$businessId/vacation-settings'
     | '/b/$businessId/s/$storeId'
     | '/b/$businessId/s/$storeId/activities'
     | '/b/$businessId/s/$storeId/dashboard'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/platform'
     | '/b/$businessId'
     | '/b/$businessId/stores'
+    | '/b/$businessId/vacation-settings'
     | '/b/$businessId/s/$storeId/activities'
     | '/b/$businessId/s/$storeId/dashboard'
     | '/b/$businessId/s/$storeId/my-shifts'
@@ -371,6 +383,7 @@ export interface FileRouteTypes {
     | '/_app/platform'
     | '/_app/b/$businessId'
     | '/_app/b/$businessId/stores'
+    | '/_app/b/$businessId/vacation-settings'
     | '/_app/b/$businessId/s/$storeId'
     | '/_app/b/$businessId/s/$storeId/activities'
     | '/_app/b/$businessId/s/$storeId/dashboard'
@@ -498,6 +511,13 @@ declare module '@tanstack/react-router' {
       path: '/stores'
       fullPath: '/b/$businessId/stores'
       preLoaderRoute: typeof AppBBusinessIdStoresRouteImport
+      parentRoute: typeof AppBBusinessIdRoute
+    }
+    '/_app/b/$businessId/vacation-settings': {
+      id: '/_app/b/$businessId/vacation-settings'
+      path: '/vacation-settings'
+      fullPath: '/b/$businessId/vacation-settings'
+      preLoaderRoute: typeof AppBBusinessIdVacationSettingsRouteImport
       parentRoute: typeof AppBBusinessIdRoute
     }
     '/_app/b/$businessId/s/$storeId': {
@@ -707,11 +727,13 @@ const AppBBusinessIdSStoreIdRouteWithChildren =
 
 interface AppBBusinessIdRouteChildren {
   AppBBusinessIdStoresRoute: typeof AppBBusinessIdStoresRoute
+  AppBBusinessIdVacationSettingsRoute: typeof AppBBusinessIdVacationSettingsRoute
   AppBBusinessIdSStoreIdRoute: typeof AppBBusinessIdSStoreIdRouteWithChildren
 }
 
 const AppBBusinessIdRouteChildren: AppBBusinessIdRouteChildren = {
   AppBBusinessIdStoresRoute: AppBBusinessIdStoresRoute,
+  AppBBusinessIdVacationSettingsRoute: AppBBusinessIdVacationSettingsRoute,
   AppBBusinessIdSStoreIdRoute: AppBBusinessIdSStoreIdRouteWithChildren,
 }
 

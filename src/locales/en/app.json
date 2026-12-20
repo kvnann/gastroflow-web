@@ -265,5 +265,12 @@
     "nav": "My shifts",
     "title": "My shifts",
     "limited": "The period was limited to 13 weeks."
+  },
+  "vacation": {
+    "menu": "My vacation",
+    "settings": {
+      "month": "Month",
+      "day": "Day"
+    }
   }
 }

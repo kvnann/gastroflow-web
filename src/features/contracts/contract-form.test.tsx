@@ -26,6 +26,7 @@ function contract(spec: Partial<Contract> = {}): Contract {
     validTo: null,
     weeklyMinutes: 1200,
     workingDaysPerWeek: 3,
+    workingWeekdays: null,
     payType: 'hourly',
     hourlyRateCents: 1450,
     monthlySalaryCents: null,
@@ -143,6 +144,7 @@ describe('contract form', () => {
           validFrom: '2027-03-01',
           weeklyMinutes: 2310,
           workingDaysPerWeek: 5,
+          workingWeekdays: [1, 2, 3, 4, 5],
           payType: 'hourly',
           hourlyRateCents: 1450,
           monthlySalaryCents: null,
@@ -151,6 +153,32 @@ describe('contract form', () => {
           vacationDaysPerYear: 20,
         },
       ]);
+    });
+  });
+
+  test('sends the chosen working weekdays and refuses a count that differs from the working days', async () => {
+    const { user, bodies } = renderDetail({ permissions: payrollManager });
+    const form = await formCard();
+    await fillBasics(user, form);
+    await user.type(form.getByLabelText(t('contracts:fields.hourlyRate')), '14,50');
+    await user.selectOptions(form.getByLabelText(t('contracts:fields.workingDays')), '3');
+    const day = (weekday: number) =>
+      form.getByRole('checkbox', { name: t(`scheduling:weekdaysShort.${String(weekday)}`) });
+    await user.click(day(3));
+    await user.click(form.getByRole('button', { name: t('contracts:create') }));
+    expect(await form.findByText(t('contracts:workingWeekdays.mismatch'))).toBeInTheDocument();
+    expect(bodies).toEqual([]);
+
+    await user.click(day(3));
+    await user.click(day(1));
+    await user.click(day(2));
+    await user.click(day(3));
+    await user.click(day(5));
+    await user.click(day(6));
+    await user.click(day(7));
+    await user.click(form.getByRole('button', { name: t('contracts:create') }));
+    await waitFor(() => {
+      expect(bodies).toMatchObject([{ workingDaysPerWeek: 3, workingWeekdays: [5, 6, 7] }]);
     });
   });
 
@@ -184,7 +212,7 @@ describe('contract form', () => {
       permissions: payrollManager,
       post: () =>
         HttpResponse.json(
-          { code: 'VACATION_BELOW_MINIMUM', message: 'x', details: { minimum: 20 } },
+          { code: 'VACATION_BELOW_MINIMUM', message: 'x', details: { minimum: 22.5 } },
           { status: 422 },
         ),
     });
@@ -196,7 +224,7 @@ describe('contract form', () => {
     await user.click(form.getByRole('button', { name: t('contracts:create') }));
     const alert = await form.findByRole('alert');
     expect(alert).toHaveTextContent(t('errors:VACATION_BELOW_MINIMUM'));
-    expect(alert).toHaveTextContent(t('contracts:vacationMinimum', { days: 20 }));
+    expect(alert).toHaveTextContent(t('contracts:vacationMinimum', { days: '22,5' }));
   });
 
   test('translates an overlapping contract', async () => {

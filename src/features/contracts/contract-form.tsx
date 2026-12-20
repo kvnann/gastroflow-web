@@ -6,8 +6,13 @@ import {
   type EmploymentType,
   type PayType,
 } from '@kvnann/gastroflow-contracts';
-import { minimumVacationDays } from '@kvnann/gastroflow-domain';
+import {
+  defaultWorkingWeekdays,
+  statutoryMinimumHalfDays,
+  vacationRulesFor,
+} from '@kvnann/gastroflow-domain';
 import { resolveLocale, type Locale } from '@kvnann/gastroflow-i18n';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -17,6 +22,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAccess } from '@/features/access/use-access';
 import { errorMessage } from '@/features/auth/auth-errors';
+import { businessQuery } from '@/features/context/use-business';
+import { formatDayCount } from '@/lib/days-format';
 import { splitDecimal } from '@/lib/decimal';
 import { parseHoursToMinutes } from '@/lib/hours';
 import { parseEuroToCents } from '@/lib/money';
@@ -32,6 +39,7 @@ const employmentTypes: EmploymentType[] = [
 ];
 const payTypes: PayType[] = ['hourly', 'fixed', 'fixed_plus_hourly'];
 const workingDayOptions = [1, 2, 3, 4, 5, 6];
+const weekdayOptions = [1, 2, 3, 4, 5, 6, 7];
 const defaultWorkingDays = 5;
 
 const selectClass =
@@ -42,6 +50,7 @@ interface Values {
   validFrom: string;
   weeklyHours: string;
   workingDays: number;
+  workingWeekdays: number[];
   payType: PayType;
   hourlyRate: string;
   monthlySalary: string;
@@ -52,18 +61,32 @@ interface Values {
 
 type Field = keyof Values;
 
-function initialValues(): Values {
+/** The statutory minimum for an adult, in days; the API checks the member's own minimum again. */
+function minimumFor(country: string, workingDays: number): number {
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    statutoryMinimumHalfDays({
+      workingDaysPerWeek: workingDays,
+      birthDate: null,
+      year: Number(today.slice(0, 4)),
+      rules: vacationRulesFor(country, today),
+    }) / 2
+  );
+}
+
+function initialValues(country: string): Values {
   return {
     type: 'full_time',
     validFrom: '',
     weeklyHours: '',
     workingDays: defaultWorkingDays,
+    workingWeekdays: defaultWorkingWeekdays(defaultWorkingDays),
     payType: 'hourly',
     hourlyRate: '',
     monthlySalary: '',
     extraHoursEnabled: false,
     extraRate: '',
-    vacation: String(minimumVacationDays(defaultWorkingDays)),
+    vacation: String(minimumFor(country, defaultWorkingDays)),
   };
 }
 
@@ -89,18 +112,20 @@ function Warnings({ warnings }: { warnings: ContractWarning[] }) {
 
 /** Creates a new contract version for a member; pay fields appear only for callers who may see pay. */
 export function ContractForm({ businessId, memberId }: { businessId: string; memberId: string }) {
-  const { t, i18n } = useTranslation(['contracts', 'app']);
+  const { t, i18n } = useTranslation(['contracts', 'app', 'scheduling']);
   const locale = resolveLocale(i18n.language);
   const access = useAccess();
   const create = useCreateContract(businessId, memberId);
-  const [values, setValues] = useState<Values>(initialValues);
+  const { data: business } = useQuery(businessQuery(businessId));
+  const country = business?.country ?? 'DE';
+  const [values, setValues] = useState<Values>(() => initialValues(country));
   const [vacationTouched, setVacationTouched] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<ContractWarning[]>([]);
 
   const showPay = access.can('payroll', 'view');
-  const minimum = minimumVacationDays(values.workingDays);
+  const minimum = minimumFor(country, values.workingDays);
   const set = <K extends Field>(field: K, value: Values[K]): void => {
     setValues((previous) => ({ ...previous, [field]: value }));
   };
@@ -120,6 +145,8 @@ export function ContractForm({ businessId, memberId }: { businessId: string; mem
     if (weeklyMinutes === null) invalid('weeklyHours', 'hours');
     const vacationDaysPerYear = parseVacation(values.vacation, locale);
     if (vacationDaysPerYear === null) invalid('vacation', 'vacation');
+    if (values.workingWeekdays.length !== values.workingDays)
+      next.workingWeekdays = t('contracts:workingWeekdays.mismatch');
     let hourlyRateCents: number | null = null;
     let monthlySalaryCents: number | null = null;
     let extraHourlyRateCents: number | null = null;
@@ -138,6 +165,7 @@ export function ContractForm({ businessId, memberId }: { businessId: string; mem
       validFrom: values.validFrom,
       weeklyMinutes,
       workingDaysPerWeek: values.workingDays,
+      workingWeekdays: [...values.workingWeekdays].sort((a, b) => a - b),
       payType: values.payType,
       hourlyRateCents,
       monthlySalaryCents,
@@ -152,7 +180,7 @@ export function ContractForm({ businessId, memberId }: { businessId: string; mem
     try {
       const saved = await create.mutateAsync(parsed.data);
       setWarnings(saved.warnings);
-      setValues(initialValues());
+      setValues(initialValues(country));
       setVacationTouched(false);
       toast.success(t('contracts:saved'));
     } catch (caught) {
@@ -163,7 +191,7 @@ export function ContractForm({ businessId, memberId }: { businessId: string; mem
           : null;
       setFailure(
         below?.success
-          ? `${errorMessage(t, caught)} ${t('contracts:vacationMinimum', { days: below.data.minimum })}`
+          ? `${errorMessage(t, caught)} ${t('contracts:vacationMinimum', { days: formatDayCount(below.data.minimum, locale) })}`
           : errorMessage(t, caught),
       );
     }
@@ -240,7 +268,8 @@ export function ContractForm({ businessId, memberId }: { businessId: string; mem
                 setValues((previous) => ({
                   ...previous,
                   workingDays: days,
-                  vacation: vacationTouched ? previous.vacation : String(minimumVacationDays(days)),
+                  workingWeekdays: defaultWorkingWeekdays(days),
+                  vacation: vacationTouched ? previous.vacation : String(minimumFor(country, days)),
                 }));
               }}
             >
@@ -251,6 +280,34 @@ export function ContractForm({ businessId, memberId }: { businessId: string; mem
               ))}
             </select>
           </div>
+          <fieldset className="grid gap-2" aria-describedby="contract-weekdays-hint">
+            <legend className="text-sm font-medium">{t('contracts:workingWeekdays.label')}</legend>
+            <div className="flex flex-wrap gap-3">
+              {weekdayOptions.map((weekday) => (
+                <label key={weekday} className="flex items-center gap-1.5 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={values.workingWeekdays.includes(weekday)}
+                    onChange={(event) => {
+                      set(
+                        'workingWeekdays',
+                        event.target.checked
+                          ? [...values.workingWeekdays, weekday]
+                          : values.workingWeekdays.filter((day) => day !== weekday),
+                      );
+                    }}
+                  />
+                  {t(`scheduling:weekdaysShort.${String(weekday)}`)}
+                </label>
+              ))}
+            </div>
+            <p id="contract-weekdays-hint" className="text-sm text-muted-foreground">
+              {t('contracts:workingWeekdays.hint')}
+            </p>
+            {errors.workingWeekdays ? (
+              <p className="text-sm text-destructive">{errors.workingWeekdays}</p>
+            ) : null}
+          </fieldset>
           {showPay ? (
             <>
               <div className="grid gap-2">
@@ -299,7 +356,7 @@ export function ContractForm({ businessId, memberId }: { businessId: string; mem
           {textField(
             'vacation',
             t('contracts:fields.vacationDays'),
-            t('contracts:vacationMinimum', { days: minimum }),
+            t('contracts:vacationMinimum', { days: formatDayCount(minimum, locale) }),
           )}
           {failure ? (
             <p role="alert" className="text-sm text-destructive">
