@@ -25,6 +25,13 @@ export function notificationLink(n: RenderableNotification, businessId: string):
   ) {
     return { to: '/b/$businessId/me/vacation', params: { businessId } };
   }
+  if (n.type === 'time_correction.created') {
+    return {
+      to: '/b/$businessId/s/$storeId/time-tracking/day',
+      params,
+      search: { date: n.payload.workDate },
+    };
+  }
   const date =
     n.type === 'shift_plan.published'
       ? n.payload.weekStarts[0]

@@ -57,4 +57,21 @@ describe('notificationLink', () => {
       params: { businessId, storeId, requestId: testId(9) },
     });
   });
+
+  test('a time correction links to the day view of its work date', () => {
+    expect(
+      notificationLink(
+        testNotification({
+          n: 9,
+          type: 'time_correction.created',
+          payload: { workDate: '2026-12-15' },
+        }),
+        businessId,
+      ),
+    ).toMatchObject({
+      to: '/b/$businessId/s/$storeId/time-tracking/day',
+      params: { businessId, storeId },
+      search: { date: '2026-12-15' },
+    });
+  });
 });

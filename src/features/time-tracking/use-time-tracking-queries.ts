@@ -47,8 +47,13 @@ export function timeEntriesQuery(businessId: string, storeId: string, filter: En
   });
 }
 
-export function useTimeEntries(businessId: string, storeId: string, filter: EntryFilter) {
-  return useQuery(timeEntriesQuery(businessId, storeId, filter));
+export function useTimeEntries(
+  businessId: string,
+  storeId: string,
+  filter: EntryFilter,
+  enabled = true,
+) {
+  return useQuery({ ...timeEntriesQuery(businessId, storeId, filter), enabled });
 }
 
 export function timeCorrectionsQuery(

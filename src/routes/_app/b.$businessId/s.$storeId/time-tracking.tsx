@@ -60,6 +60,23 @@ function TimeTrackingLayout() {
         >
           {t('app:timeTracking.today')}
         </Link>
+        <Link to="/b/$businessId/s/$storeId/time-tracking/day" params={params} className={tabClass}>
+          {t('app:timeTracking.day')}
+        </Link>
+        <Link
+          to="/b/$businessId/s/$storeId/time-tracking/workers"
+          params={params}
+          className={tabClass}
+        >
+          {t('app:timeTracking.workers')}
+        </Link>
+        <Link
+          to="/b/$businessId/s/$storeId/time-tracking/flags"
+          params={params}
+          className={tabClass}
+        >
+          {t('app:timeTracking.flags')}
+        </Link>
       </nav>
       <Outlet />
     </div>

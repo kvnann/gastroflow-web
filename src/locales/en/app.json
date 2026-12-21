@@ -365,6 +365,54 @@
     "settings": "Settings",
     "loadError": "Time tracking could not be loaded.",
     "liveEmpty": "There are no shifts or time entries today.",
-    "since": "since {{time}}"
+    "since": "since {{time}}",
+    "member": "Person",
+    "time": "Time",
+    "actions": "Actions",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "addTime": "Add time",
+    "dayEmpty": "There are no time entries for this day.",
+    "monthEmpty": "There are no time entries this month.",
+    "flagsEmpty": "Nothing to review in the chosen period.",
+    "from": "From",
+    "to": "To",
+    "rangeInvalid": "Please choose a period of at most 31 days.",
+    "dayTotals": "Worked time per day",
+    "unplannedApproved": "Unplanned approved",
+    "unplannedPending": "Unplanned to review",
+    "unplannedRejected": "Unplanned rejected",
+    "unplannedConfirm": "{{minutes}} of unplanned time for {{name}}. All pending minutes are decided at once; to approve part of it, correct the times.",
+    "conflict": "The entry was changed in the meantime and has been reloaded. Your input is still here, please save again.",
+    "eventType": {
+      "start": "Clock in",
+      "pause": "Pause",
+      "resume": "Resume",
+      "end": "Clock out"
+    },
+    "correction": {
+      "date": "Date",
+      "time": "Time",
+      "pause": "Pause {{n}}",
+      "removePause": "Remove pause {{n}}",
+      "member": "Person",
+      "memberRequired": "Please choose a person.",
+      "before": "Before",
+      "after": "After",
+      "monthLocked": "Month closed. Only owners can still correct it.",
+      "errors": {
+        "timeInvalid": "Please enter a date and time.",
+        "endBeforeStart": "The end must be after the start.",
+        "tooLong": "An entry can last at most 24 hours.",
+        "breakInvalid": "Please enter the start and end of the pause (end after start).",
+        "breakOutside": "The pause lies outside the entry.",
+        "breakOverlap": "The pause overlaps another one.",
+        "reasonShort": "Please give a reason (at least 3 characters).",
+        "reasonLong": "The reason can be at most 500 characters.",
+        "invalid": "Please check your input."
+      }
+    }
   }
 }

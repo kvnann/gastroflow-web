@@ -47,10 +47,15 @@ import { Route as AppBBusinessIdSStoreIdStoreSettingsIndexRouteImport } from './
 import { Route as AppBBusinessIdSStoreIdStoreSettingsSchedulingRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings.scheduling'
 import { Route as AppBBusinessIdSStoreIdStoreSettingsStaffingRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings.staffing'
 import { Route as AppBBusinessIdSStoreIdTimeTrackingIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/time-tracking.index'
+import { Route as AppBBusinessIdSStoreIdTimeTrackingDayRouteImport } from './routes/_app/b.$businessId/s.$storeId/time-tracking.day'
+import { Route as AppBBusinessIdSStoreIdTimeTrackingFlagsRouteImport } from './routes/_app/b.$businessId/s.$storeId/time-tracking.flags'
+import { Route as AppBBusinessIdSStoreIdTimeTrackingWorkersRouteImport } from './routes/_app/b.$businessId/s.$storeId/time-tracking.workers'
 import { Route as AppBBusinessIdSStoreIdWorkersIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers.index'
 import { Route as AppBBusinessIdSStoreIdWorkersMemberIdRouteImport } from './routes/_app/b.$businessId/s.$storeId/workers.$memberId'
 import { Route as AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.$requestId.index'
 import { Route as AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.$requestId.my-response'
+import { Route as AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/time-tracking.workers.index'
+import { Route as AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRouteImport } from './routes/_app/b.$businessId/s.$storeId/time-tracking.workers.$memberId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -264,6 +269,24 @@ const AppBBusinessIdSStoreIdTimeTrackingIndexRoute =
     path: '/',
     getParentRoute: () => AppBBusinessIdSStoreIdTimeTrackingRoute,
   } as any)
+const AppBBusinessIdSStoreIdTimeTrackingDayRoute =
+  AppBBusinessIdSStoreIdTimeTrackingDayRouteImport.update({
+    id: '/day',
+    path: '/day',
+    getParentRoute: () => AppBBusinessIdSStoreIdTimeTrackingRoute,
+  } as any)
+const AppBBusinessIdSStoreIdTimeTrackingFlagsRoute =
+  AppBBusinessIdSStoreIdTimeTrackingFlagsRouteImport.update({
+    id: '/flags',
+    path: '/flags',
+    getParentRoute: () => AppBBusinessIdSStoreIdTimeTrackingRoute,
+  } as any)
+const AppBBusinessIdSStoreIdTimeTrackingWorkersRoute =
+  AppBBusinessIdSStoreIdTimeTrackingWorkersRouteImport.update({
+    id: '/workers',
+    path: '/workers',
+    getParentRoute: () => AppBBusinessIdSStoreIdTimeTrackingRoute,
+  } as any)
 const AppBBusinessIdSStoreIdWorkersIndexRoute =
   AppBBusinessIdSStoreIdWorkersIndexRouteImport.update({
     id: '/',
@@ -287,6 +310,18 @@ const AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute =
     id: '/my-response',
     path: '/my-response',
     getParentRoute: () => AppBBusinessIdSStoreIdAvailabilityRequestIdRoute,
+  } as any)
+const AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute =
+  AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppBBusinessIdSStoreIdTimeTrackingWorkersRoute,
+  } as any)
+const AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute =
+  AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRouteImport.update({
+    id: '/$memberId',
+    path: '/$memberId',
+    getParentRoute: () => AppBBusinessIdSStoreIdTimeTrackingWorkersRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -322,6 +357,9 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
+  '/b/$businessId/s/$storeId/time-tracking/day': typeof AppBBusinessIdSStoreIdTimeTrackingDayRoute
+  '/b/$businessId/s/$storeId/time-tracking/flags': typeof AppBBusinessIdSStoreIdTimeTrackingFlagsRoute
+  '/b/$businessId/s/$storeId/time-tracking/workers': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersRouteWithChildren
   '/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
   '/b/$businessId/s/$storeId/absences/': typeof AppBBusinessIdSStoreIdAbsencesIndexRoute
   '/b/$businessId/s/$storeId/availability/': typeof AppBBusinessIdSStoreIdAvailabilityIndexRoute
@@ -330,7 +368,9 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/s/$storeId/time-tracking/': typeof AppBBusinessIdSStoreIdTimeTrackingIndexRoute
   '/b/$businessId/s/$storeId/workers/': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
   '/b/$businessId/s/$storeId/availability/$requestId/my-response': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute
+  '/b/$businessId/s/$storeId/time-tracking/workers/$memberId': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute
   '/b/$businessId/s/$storeId/availability/$requestId/': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute
+  '/b/$businessId/s/$storeId/time-tracking/workers/': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -357,6 +397,8 @@ export interface FileRoutesByTo {
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
+  '/b/$businessId/s/$storeId/time-tracking/day': typeof AppBBusinessIdSStoreIdTimeTrackingDayRoute
+  '/b/$businessId/s/$storeId/time-tracking/flags': typeof AppBBusinessIdSStoreIdTimeTrackingFlagsRoute
   '/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
   '/b/$businessId/s/$storeId/absences': typeof AppBBusinessIdSStoreIdAbsencesIndexRoute
   '/b/$businessId/s/$storeId/availability': typeof AppBBusinessIdSStoreIdAvailabilityIndexRoute
@@ -365,7 +407,9 @@ export interface FileRoutesByTo {
   '/b/$businessId/s/$storeId/time-tracking': typeof AppBBusinessIdSStoreIdTimeTrackingIndexRoute
   '/b/$businessId/s/$storeId/workers': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
   '/b/$businessId/s/$storeId/availability/$requestId/my-response': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute
+  '/b/$businessId/s/$storeId/time-tracking/workers/$memberId': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute
   '/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute
+  '/b/$businessId/s/$storeId/time-tracking/workers': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -402,6 +446,9 @@ export interface FileRoutesById {
   '/_app/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/_app/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/_app/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
+  '/_app/b/$businessId/s/$storeId/time-tracking/day': typeof AppBBusinessIdSStoreIdTimeTrackingDayRoute
+  '/_app/b/$businessId/s/$storeId/time-tracking/flags': typeof AppBBusinessIdSStoreIdTimeTrackingFlagsRoute
+  '/_app/b/$businessId/s/$storeId/time-tracking/workers': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersRouteWithChildren
   '/_app/b/$businessId/s/$storeId/workers/$memberId': typeof AppBBusinessIdSStoreIdWorkersMemberIdRoute
   '/_app/b/$businessId/s/$storeId/absences/': typeof AppBBusinessIdSStoreIdAbsencesIndexRoute
   '/_app/b/$businessId/s/$storeId/availability/': typeof AppBBusinessIdSStoreIdAvailabilityIndexRoute
@@ -410,7 +457,9 @@ export interface FileRoutesById {
   '/_app/b/$businessId/s/$storeId/time-tracking/': typeof AppBBusinessIdSStoreIdTimeTrackingIndexRoute
   '/_app/b/$businessId/s/$storeId/workers/': typeof AppBBusinessIdSStoreIdWorkersIndexRoute
   '/_app/b/$businessId/s/$storeId/availability/$requestId/my-response': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRoute
+  '/_app/b/$businessId/s/$storeId/time-tracking/workers/$memberId': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute
   '/_app/b/$businessId/s/$storeId/availability/$requestId/': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdIndexRoute
+  '/_app/b/$businessId/s/$storeId/time-tracking/workers/': typeof AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -447,6 +496,9 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/shifts/claims'
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
+    | '/b/$businessId/s/$storeId/time-tracking/day'
+    | '/b/$businessId/s/$storeId/time-tracking/flags'
+    | '/b/$businessId/s/$storeId/time-tracking/workers'
     | '/b/$businessId/s/$storeId/workers/$memberId'
     | '/b/$businessId/s/$storeId/absences/'
     | '/b/$businessId/s/$storeId/availability/'
@@ -455,7 +507,9 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/time-tracking/'
     | '/b/$businessId/s/$storeId/workers/'
     | '/b/$businessId/s/$storeId/availability/$requestId/my-response'
+    | '/b/$businessId/s/$storeId/time-tracking/workers/$memberId'
     | '/b/$businessId/s/$storeId/availability/$requestId/'
+    | '/b/$businessId/s/$storeId/time-tracking/workers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -482,6 +536,8 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/shifts/claims'
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
+    | '/b/$businessId/s/$storeId/time-tracking/day'
+    | '/b/$businessId/s/$storeId/time-tracking/flags'
     | '/b/$businessId/s/$storeId/workers/$memberId'
     | '/b/$businessId/s/$storeId/absences'
     | '/b/$businessId/s/$storeId/availability'
@@ -490,7 +546,9 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/time-tracking'
     | '/b/$businessId/s/$storeId/workers'
     | '/b/$businessId/s/$storeId/availability/$requestId/my-response'
+    | '/b/$businessId/s/$storeId/time-tracking/workers/$memberId'
     | '/b/$businessId/s/$storeId/availability/$requestId'
+    | '/b/$businessId/s/$storeId/time-tracking/workers'
   id:
     | '__root__'
     | '/'
@@ -526,6 +584,9 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/s/$storeId/shifts/claims'
     | '/_app/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/_app/b/$businessId/s/$storeId/store-settings/staffing'
+    | '/_app/b/$businessId/s/$storeId/time-tracking/day'
+    | '/_app/b/$businessId/s/$storeId/time-tracking/flags'
+    | '/_app/b/$businessId/s/$storeId/time-tracking/workers'
     | '/_app/b/$businessId/s/$storeId/workers/$memberId'
     | '/_app/b/$businessId/s/$storeId/absences/'
     | '/_app/b/$businessId/s/$storeId/availability/'
@@ -534,7 +595,9 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/s/$storeId/time-tracking/'
     | '/_app/b/$businessId/s/$storeId/workers/'
     | '/_app/b/$businessId/s/$storeId/availability/$requestId/my-response'
+    | '/_app/b/$businessId/s/$storeId/time-tracking/workers/$memberId'
     | '/_app/b/$businessId/s/$storeId/availability/$requestId/'
+    | '/_app/b/$businessId/s/$storeId/time-tracking/workers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -816,6 +879,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBBusinessIdSStoreIdTimeTrackingIndexRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdTimeTrackingRoute
     }
+    '/_app/b/$businessId/s/$storeId/time-tracking/day': {
+      id: '/_app/b/$businessId/s/$storeId/time-tracking/day'
+      path: '/day'
+      fullPath: '/b/$businessId/s/$storeId/time-tracking/day'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdTimeTrackingDayRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdTimeTrackingRoute
+    }
+    '/_app/b/$businessId/s/$storeId/time-tracking/flags': {
+      id: '/_app/b/$businessId/s/$storeId/time-tracking/flags'
+      path: '/flags'
+      fullPath: '/b/$businessId/s/$storeId/time-tracking/flags'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdTimeTrackingFlagsRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdTimeTrackingRoute
+    }
+    '/_app/b/$businessId/s/$storeId/time-tracking/workers': {
+      id: '/_app/b/$businessId/s/$storeId/time-tracking/workers'
+      path: '/workers'
+      fullPath: '/b/$businessId/s/$storeId/time-tracking/workers'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdTimeTrackingRoute
+    }
     '/_app/b/$businessId/s/$storeId/workers/': {
       id: '/_app/b/$businessId/s/$storeId/workers/'
       path: '/'
@@ -843,6 +927,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/b/$businessId/s/$storeId/availability/$requestId/my-response'
       preLoaderRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdMyResponseRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRoute
+    }
+    '/_app/b/$businessId/s/$storeId/time-tracking/workers/': {
+      id: '/_app/b/$businessId/s/$storeId/time-tracking/workers/'
+      path: '/'
+      fullPath: '/b/$businessId/s/$storeId/time-tracking/workers/'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersRoute
+    }
+    '/_app/b/$businessId/s/$storeId/time-tracking/workers/$memberId': {
+      id: '/_app/b/$businessId/s/$storeId/time-tracking/workers/$memberId'
+      path: '/$memberId'
+      fullPath: '/b/$businessId/s/$storeId/time-tracking/workers/$memberId'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersRoute
     }
   }
 }
@@ -940,12 +1038,39 @@ const AppBBusinessIdSStoreIdStoreSettingsRouteWithChildren =
     AppBBusinessIdSStoreIdStoreSettingsRouteChildren,
   )
 
+interface AppBBusinessIdSStoreIdTimeTrackingWorkersRouteChildren {
+  AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute
+  AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute
+}
+
+const AppBBusinessIdSStoreIdTimeTrackingWorkersRouteChildren: AppBBusinessIdSStoreIdTimeTrackingWorkersRouteChildren =
+  {
+    AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute:
+      AppBBusinessIdSStoreIdTimeTrackingWorkersMemberIdRoute,
+    AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute:
+      AppBBusinessIdSStoreIdTimeTrackingWorkersIndexRoute,
+  }
+
+const AppBBusinessIdSStoreIdTimeTrackingWorkersRouteWithChildren =
+  AppBBusinessIdSStoreIdTimeTrackingWorkersRoute._addFileChildren(
+    AppBBusinessIdSStoreIdTimeTrackingWorkersRouteChildren,
+  )
+
 interface AppBBusinessIdSStoreIdTimeTrackingRouteChildren {
+  AppBBusinessIdSStoreIdTimeTrackingDayRoute: typeof AppBBusinessIdSStoreIdTimeTrackingDayRoute
+  AppBBusinessIdSStoreIdTimeTrackingFlagsRoute: typeof AppBBusinessIdSStoreIdTimeTrackingFlagsRoute
+  AppBBusinessIdSStoreIdTimeTrackingWorkersRoute: typeof AppBBusinessIdSStoreIdTimeTrackingWorkersRouteWithChildren
   AppBBusinessIdSStoreIdTimeTrackingIndexRoute: typeof AppBBusinessIdSStoreIdTimeTrackingIndexRoute
 }
 
 const AppBBusinessIdSStoreIdTimeTrackingRouteChildren: AppBBusinessIdSStoreIdTimeTrackingRouteChildren =
   {
+    AppBBusinessIdSStoreIdTimeTrackingDayRoute:
+      AppBBusinessIdSStoreIdTimeTrackingDayRoute,
+    AppBBusinessIdSStoreIdTimeTrackingFlagsRoute:
+      AppBBusinessIdSStoreIdTimeTrackingFlagsRoute,
+    AppBBusinessIdSStoreIdTimeTrackingWorkersRoute:
+      AppBBusinessIdSStoreIdTimeTrackingWorkersRouteWithChildren,
     AppBBusinessIdSStoreIdTimeTrackingIndexRoute:
       AppBBusinessIdSStoreIdTimeTrackingIndexRoute,
   }

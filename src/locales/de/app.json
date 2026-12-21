@@ -365,6 +365,54 @@
     "settings": "Einstellungen",
     "loadError": "Die Zeiterfassung konnte nicht geladen werden.",
     "liveEmpty": "Heute gibt es weder Schichten noch Zeiteinträge.",
-    "since": "seit {{time}}"
+    "since": "seit {{time}}",
+    "member": "Person",
+    "time": "Zeit",
+    "actions": "Aktionen",
+    "previousDay": "Vorheriger Tag",
+    "nextDay": "Nächster Tag",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "addTime": "Zeit nachtragen",
+    "dayEmpty": "Für diesen Tag gibt es keine Zeiteinträge.",
+    "monthEmpty": "In diesem Monat gibt es keine Zeiteinträge.",
+    "flagsEmpty": "Im gewählten Zeitraum gibt es nichts zu prüfen.",
+    "from": "Von",
+    "to": "Bis",
+    "rangeInvalid": "Bitte wählen Sie einen Zeitraum von höchstens 31 Tagen.",
+    "dayTotals": "Arbeitszeit pro Tag",
+    "unplannedApproved": "Ungeplant genehmigt",
+    "unplannedPending": "Ungeplant zu prüfen",
+    "unplannedRejected": "Ungeplant abgelehnt",
+    "unplannedConfirm": "{{minutes}} ungeplante Zeit von {{name}}. Es werden immer alle offenen Minuten entschieden; für einen Teil korrigieren Sie die Zeiten.",
+    "conflict": "Der Eintrag wurde inzwischen geändert und neu geladen. Ihre Eingaben sind noch da, bitte speichern Sie erneut.",
+    "eventType": {
+      "start": "Einstempeln",
+      "pause": "Pause",
+      "resume": "Weiter",
+      "end": "Ausstempeln"
+    },
+    "correction": {
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "pause": "Pause {{n}}",
+      "removePause": "Pause {{n}} entfernen",
+      "member": "Person",
+      "memberRequired": "Bitte wählen Sie eine Person.",
+      "before": "Bisher",
+      "after": "Neu",
+      "monthLocked": "Monat abgeschlossen. Nur Inhaber:innen können noch korrigieren.",
+      "errors": {
+        "timeInvalid": "Bitte Datum und Uhrzeit angeben.",
+        "endBeforeStart": "Das Ende muss nach dem Beginn liegen.",
+        "tooLong": "Ein Eintrag darf höchstens 24 Stunden dauern.",
+        "breakInvalid": "Bitte Beginn und Ende der Pause angeben (Ende nach Beginn).",
+        "breakOutside": "Die Pause liegt außerhalb des Eintrags.",
+        "breakOverlap": "Die Pause überschneidet sich mit einer anderen.",
+        "reasonShort": "Bitte geben Sie einen Grund an (mindestens 3 Zeichen).",
+        "reasonLong": "Der Grund darf höchstens 500 Zeichen lang sein.",
+        "invalid": "Bitte überprüfen Sie Ihre Eingaben."
+      }
+    }
   }
 }
