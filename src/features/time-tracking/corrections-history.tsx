@@ -28,14 +28,14 @@ export function CorrectionsHistory({
   workDate: string;
   timeZone: string;
 }) {
-  const { t, i18n } = useTranslation(['timeTracking', 'common']);
+  const { t, i18n } = useTranslation(['timeTracking', 'app']);
   const locale = resolveLocale(i18n.language);
   const { data, isError } = useTimeCorrections(businessId, storeId, {
     from: workDate,
     to: workDate,
     memberId,
   });
-  if (isError) return <p role="alert">{t('common:loading')}</p>;
+  if (isError) return <p role="alert">{t('app:timeTracking.loadError')}</p>;
   const own = (data ?? []).filter((correction) => correction.entryKey === entryKey);
   return (
     <ul className="grid gap-1 text-sm" aria-label={t('timeTracking:correction.history')}>

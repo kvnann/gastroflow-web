@@ -22,15 +22,13 @@ export function ReviewList({
       {entries.length === 0 && data.noShows.length === 0 && (
         <p className="text-muted-foreground">{t('timeTracking.flagsEmpty')}</p>
       )}
-      {entries.length > 0 && (
-        <EntryTable
-          businessId={businessId}
-          storeId={storeId}
-          timeZone={timeZone}
-          entries={entries}
-          showDate
-        />
-      )}
+      <EntryTable
+        businessId={businessId}
+        storeId={storeId}
+        timeZone={timeZone}
+        entries={entries}
+        showDate
+      />
       <NoShowList noShows={[...data.noShows].sort((a, b) => b.date.localeCompare(a.date))} />
     </div>
   );

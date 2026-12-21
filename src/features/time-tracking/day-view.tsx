@@ -82,16 +82,15 @@ export function DayView({
       {list.isError && <p role="alert">{t('app:timeTracking.loadError')}</p>}
       {data && (
         <>
-          {data.entries.length === 0 ? (
+          {data.entries.length === 0 && (
             <p className="text-muted-foreground">{t('app:timeTracking.dayEmpty')}</p>
-          ) : (
-            <EntryTable
-              businessId={businessId}
-              storeId={storeId}
-              timeZone={store.timezone}
-              entries={data.entries}
-            />
           )}
+          <EntryTable
+            businessId={businessId}
+            storeId={storeId}
+            timeZone={store.timezone}
+            entries={data.entries}
+          />
           {data.ignoredEventCount > 0 && (
             <p className="text-sm text-muted-foreground">
               {t('timeTracking:entry.ignoredEvents', { count: data.ignoredEventCount })}

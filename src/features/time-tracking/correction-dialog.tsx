@@ -2,7 +2,7 @@ import type { TimeEntry } from '@kvnann/gastroflow-contracts';
 import { todayIn } from '@kvnann/gastroflow-domain';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -40,6 +40,8 @@ interface Props {
   entry?: TimeEntry | undefined;
   /** Day the new entry starts on (`add`). */
   date?: string | undefined;
+  /** The entry is no longer in the list (someone else changed it); retrying would send a stale version. */
+  gone?: boolean;
   onClose: () => void;
 }
 
@@ -112,6 +114,7 @@ export function CorrectionDialog({
   mode,
   entry,
   date,
+  gone = false,
   onClose,
 }: Props) {
   const { t } = useTranslation(['timeTracking', 'app', 'common']);
@@ -133,8 +136,23 @@ export function CorrectionDialog({
   const lockedMonth =
     closes.data?.find((status) => status.month === state.startDate.slice(0, 7))?.status ===
     'locked';
-  const locked = lockedMonth || (entry?.locked ?? false);
-  const blocked = locked && !access.isOwner;
+  const entryLocked = entry?.locked ?? false;
+  const locked = lockedMonth || entryLocked;
+  // Fields follow the entry's own month; moving the date into a locked month only blocks saving.
+  const blocked = entryLocked && !access.isOwner;
+  const saveBlocked = locked && !access.isOwner;
+  const submitting = useRef(false);
+  const goneRef = useRef(gone);
+  const closeChanged = (): void => {
+    toast.error(t('app:timeTracking.entryChanged'));
+    onClose();
+  };
+  useEffect(() => {
+    goneRef.current = gone;
+    // While a save is in flight its own refetch can drop the entry; the save's outcome decides.
+    if (gone && !submitting.current) closeChanged();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the entry leaving the list only
+  }, [gone]);
 
   const update = (patch: Partial<CorrectionFormState>): void => {
     setState((current) => ({ ...current, ...patch }));
@@ -161,12 +179,19 @@ export function CorrectionDialog({
       return;
     }
     setIssues([]);
+    submitting.current = true;
     try {
       await save.mutateAsync(result.request);
       toast.success(t('timeTracking:correction.saved'));
       onClose();
     } catch (caught) {
+      if (goneRef.current) {
+        closeChanged();
+        return;
+      }
       setFailure(timeErrorText(t, caught));
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -236,7 +261,7 @@ export function CorrectionDialog({
                 : t('timeTracking:correction.title')}
             </DialogDescription>
           </DialogHeader>
-          {blocked && (
+          {saveBlocked && (
             <p role="alert" className="rounded-md border p-2 text-sm">
               {t('app:timeTracking.correction.monthLocked')}
             </p>
@@ -369,7 +394,7 @@ export function CorrectionDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               {t('common:cancel')}
             </Button>
-            <Button type="submit" disabled={blocked || save.isPending}>
+            <Button type="submit" disabled={saveBlocked || save.isPending}>
               {t('common:save')}
             </Button>
           </DialogFooter>

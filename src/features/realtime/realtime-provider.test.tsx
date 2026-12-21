@@ -17,6 +17,7 @@ import {
 import { fakeSockets, lastSocket } from '@/test/fake-io';
 import { endpointUrl, server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
+import { lena, testEntryList, testLiveBoard, testLiveMember } from '@/test/time-tracking';
 import { okEmptyDashboard, testView } from '@/test/shifts';
 import { t } from '@/test/translate';
 
@@ -224,5 +225,55 @@ describe('realtime provider', () => {
       expect(planRequests).toBeGreaterThan(before.plan);
       expect(unreadRequests).toBeGreaterThan(before.unread);
     });
+  });
+
+  test('time.status patches the cached live board and a reconnect refetches board and entries', async () => {
+    let boardReads = 0;
+    server.use(
+      http.get(endpointUrl(endpoints.timeTracking.live), () => {
+        boardReads += 1;
+        return HttpResponse.json(testLiveBoard([testLiveMember({ memberId: lena })]));
+      }),
+      okStoreGet([testStore({ id: storeId, timezone: 'Europe/Berlin' })]),
+      ...okEmptyDashboard(),
+    );
+    const { queryClient } = renderWithProviders(<AppRouter />, {
+      route: storePath('dashboard'),
+      session: 'authenticated',
+    });
+    await waitFor(() => {
+      expect(boardReads).toBe(1);
+      expect(lastSocket().emitted(realtimeEvents.subscribeStore)).toEqual([ctx]);
+    });
+    const entriesKey = [
+      businessId,
+      storeId,
+      'time-entries',
+      { from: '2026-12-15', to: '2026-12-15' },
+    ];
+    queryClient.setQueryData(entriesKey, testEntryList());
+    act(() => {
+      lastSocket().receive(realtimeEvents.timeStatus, {
+        businessId,
+        storeId,
+        date: '2026-12-15',
+        members: [{ memberId: lena, state: 'working', since: '2026-12-15T08:02:00.000Z' }],
+      });
+    });
+    const board = queryClient.getQueryData<{ members: { status: string }[] }>([
+      businessId,
+      storeId,
+      'time-tracking',
+      'live',
+    ]);
+    expect(board?.members[0]?.status).toBe('working');
+    expect(boardReads).toBe(1);
+    act(() => {
+      lastSocket().dropConnection();
+    });
+    await waitFor(() => {
+      expect(boardReads).toBe(2);
+    });
+    expect(queryClient.getQueryState(entriesKey)?.isInvalidated).toBe(true);
   });
 });

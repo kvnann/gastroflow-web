@@ -1,5 +1,5 @@
 import type { PairingCode } from '@kvnann/gastroflow-contracts';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +19,11 @@ import { errorMessage } from '@/features/auth/auth-errors';
 import { storeQuery } from '@/features/stores/use-store-queries';
 import { formatClock } from './format';
 import { formatCountdown, formatPairingCode, remainingSeconds } from './pairing-countdown';
-import { useCreatePairingCode, useKioskDevices } from './use-time-tracking-queries';
+import {
+  kioskDevicesQuery,
+  useCreatePairingCode,
+  useKioskDevices,
+} from './use-time-tracking-queries';
 
 /** A device that is paired shows up as active in the list; polled while the code is on screen. */
 const pollMs = 5000;
@@ -80,12 +84,16 @@ function PairingCodeView({
 export function PairingDialog({ businessId, storeId }: { businessId: string; storeId: string }) {
   const { t } = useTranslation(['timeTracking', 'app', 'common']);
   const create = useCreatePairingCode(businessId, storeId);
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [pairing, setPairing] = useState<PairingCode | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
 
   const close = (): void => {
+    void queryClient.invalidateQueries({
+      queryKey: kioskDevicesQuery(businessId, storeId).queryKey,
+    });
     setOpen(false);
     setPairing(null);
     setName('');

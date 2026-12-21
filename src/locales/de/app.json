@@ -421,6 +421,7 @@
         "reasonLong": "Der Grund darf höchstens 500 Zeichen lang sein.",
         "invalid": "Bitte überprüfen Sie Ihre Eingaben."
       }
-    }
+    },
+    "entryChanged": "Der Eintrag wurde inzwischen von jemand anderem geändert. Bitte prüfen Sie ihn in der aktualisierten Liste."
   }
 }

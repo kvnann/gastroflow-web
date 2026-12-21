@@ -421,6 +421,7 @@
         "reasonLong": "The reason can be at most 500 characters.",
         "invalid": "Please check your input."
       }
-    }
+    },
+    "entryChanged": "The entry was changed by someone else in the meantime. Please check it in the updated list."
   }
 }

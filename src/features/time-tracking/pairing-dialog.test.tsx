@@ -15,6 +15,7 @@ afterEach(() => {
 
 function setup(options: { manager?: 'view' | 'edit'; expiresInSeconds?: number } = {}) {
   const created: unknown[] = [];
+  const reads = { devices: 0 };
   const state = { paired: false };
   const revoked: string[] = [];
   const now = Date.now();
@@ -22,12 +23,13 @@ function setup(options: { manager?: 'view' | 'edit'; expiresInSeconds?: number }
     route: storePath('time-tracking/devices'),
     ...(options.manager ? { manager: options.manager } : {}),
     handlers: [
-      http.get(endpointUrl(endpoints.kioskDevices.list), () =>
-        HttpResponse.json([
+      http.get(endpointUrl(endpoints.kioskDevices.list), () => {
+        reads.devices += 1;
+        return HttpResponse.json([
           testDevice(),
           ...(state.paired ? [testDevice({ id: testId(601), name: 'Bar' })] : []),
-        ]),
-      ),
+        ]);
+      }),
       http.post(endpointUrl(endpoints.kioskDevices.createPairingCode), async ({ request }) => {
         created.push(await request.json());
         return HttpResponse.json(
@@ -45,13 +47,13 @@ function setup(options: { manager?: 'view' | 'edit'; expiresInSeconds?: number }
       }),
     ],
   });
-  return { created, revoked, state };
+  return { created, revoked, state, reads };
 }
 
 describe('pairing dialog', () => {
   test('shows the six digit code with a countdown and closes when it expires', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
-    const { created } = setup({ expiresInSeconds: 3 });
+    const { created, reads } = setup({ expiresInSeconds: 3 });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     await user.click(await screen.findByRole('button', { name: t('timeTracking:devices.add') }));
     const dialog = await screen.findByRole('dialog');
@@ -62,11 +64,16 @@ describe('pairing dialog', () => {
     expect(await within(dialog).findByText('123 456')).toBeVisible();
     expect(created).toEqual([{ name: 'Tresen' }]);
     expect(within(dialog).getByRole('timer')).toHaveTextContent('0:03');
+    const before = reads.devices;
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3000);
     });
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    // Closing at 0 s refreshes the list.
+    await waitFor(() => {
+      expect(reads.devices).toBeGreaterThan(before);
     });
     expect(screen.queryByText('123 456')).toBeNull();
   });

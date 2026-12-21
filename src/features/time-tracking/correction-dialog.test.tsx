@@ -175,4 +175,49 @@ describe('correction dialog', () => {
       ]);
     });
   });
+
+  test('an entry another manager already changed closes the dialog instead of retrying', async () => {
+    let gone = false;
+    renderTimeTracking({
+      list: () => testEntryList({ entries: gone ? [] : [entry] }),
+      handlers: [
+        http.post(endpointUrl(endpoints.timeCorrections.create), () => {
+          gone = true;
+          return HttpResponse.json(
+            { code: 'VERSION_CONFLICT', message: 'x', details: { currentVersion: 6 } },
+            { status: 409 },
+          );
+        }),
+      ],
+    });
+    const user = userEvent.setup();
+    const dialog = await openDialog(user);
+    await user.type(within(dialog).getByLabelText(reasonLabel), 'Auch korrigiert');
+    await user.click(within(dialog).getByRole('button', { name: t('common:save') }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(await screen.findByText(t('app:timeTracking.entryChanged'))).toBeVisible();
+  });
+
+  test('moving the start into a locked month disables only saving', async () => {
+    const { user } = setup({
+      manager: 'edit',
+      lockedMonths: ['2027-01'],
+      entry: testEntry({
+        workDate: '2027-02-01',
+        startAt: '2027-02-01T08:00:00.000Z',
+        endAt: '2027-02-01T16:00:00.000Z',
+      }),
+    });
+    const dialog = await openDialog(user);
+    const start = within(dialog).getByLabelText(/Beginn Datum/);
+    expect(within(dialog).getByRole('button', { name: t('common:save') })).toBeEnabled();
+    await user.clear(start);
+    await user.type(start, '2027-01-31');
+    expect(await within(dialog).findByText(/Monat abgeschlossen/)).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: t('common:save') })).toBeDisabled();
+    expect(start).toBeEnabled();
+    expect(within(dialog).getByLabelText(reasonLabel)).toBeEnabled();
+  });
 });

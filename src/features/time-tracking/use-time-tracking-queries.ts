@@ -92,6 +92,8 @@ export function useMonthCloses(businessId: string, storeId: string, year: number
         params: { businessId, storeId },
         query: { year },
       }),
+    // The contract starts at 2020; 0 means the date or store is not known yet.
+    enabled: year >= 2020,
   });
 }
 

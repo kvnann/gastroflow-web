@@ -150,4 +150,28 @@ describe('worker, flags and day views', () => {
       ]);
     });
   });
+
+  test('the month status is only requested for a real year', async () => {
+    const years: string[] = [];
+    renderTimeTracking({
+      route: storePath('time-tracking'),
+      handlers: [
+        http.get(endpointUrl(endpoints.monthCloses.list), ({ request }) => {
+          years.push(new URL(request.url).searchParams.get('year') ?? '');
+          return HttpResponse.json(
+            Array.from({ length: 12 }, (_, index) => ({
+              month: `2026-${String(index + 1).padStart(2, '0')}`,
+              status: 'open',
+              lockDueAt: '2027-01-31T23:00:00.000Z',
+              lockedAt: null,
+              postLockCorrectionCount: 0,
+            })),
+          );
+        }),
+      ],
+    });
+    await screen.findByText(/Offen · schließt am/);
+    expect(years.length).toBeGreaterThan(0);
+    expect(years.every((year) => Number(year) >= 2020)).toBe(true);
+  });
 });
