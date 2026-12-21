@@ -187,6 +187,18 @@ describe('access-aware navigation', () => {
     expect(navLinks()).not.toContain(t('nav:timeTracking'));
   });
 
+  test('Payroll shows for payroll view and never for a worker', async () => {
+    await renderShell(storePath(), undefined, {
+      permissions: memberPermissions('manager', { payroll: 'view' }),
+    });
+    expect(navLinks()).toContain(t('nav:payroll'));
+  });
+
+  test('a worker has no Payroll item', async () => {
+    await renderShell(storePath(), undefined, { permissions: memberPermissions('worker', {}) });
+    expect(navLinks()).not.toContain(t('nav:payroll'));
+  });
+
   test('owner sees stores and permission review', async () => {
     await renderShell();
     expect(navLinks()).toEqual([
@@ -195,6 +207,7 @@ describe('access-aware navigation', () => {
       t('nav:availability'),
       t('nav:absences'),
       t('nav:timeTracking'),
+      t('nav:payroll'),
       t('app:myShifts.nav'),
       t('nav:workers'),
       t('nav:storeSettings'),
