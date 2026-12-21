@@ -1,6 +1,7 @@
 import type { Section } from '@kvnann/gastroflow-domain';
 import { linkOptions, type LinkProps } from '@tanstack/react-router';
 import {
+  Banknote,
   Building2,
   CalendarCheck,
   CalendarDays,
@@ -73,6 +74,14 @@ export const navItems: NavItem[] = [
     section: 'time_tracking',
     link: (context) =>
       linkOptions({ to: '/b/$businessId/s/$storeId/time-tracking', params: context }),
+  },
+  {
+    id: 'payroll',
+    labelKey: 'nav:payroll',
+    icon: Banknote,
+    segment: 'payroll',
+    section: 'payroll',
+    link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/payroll', params: context }),
   },
   {
     id: 'my-shifts',
