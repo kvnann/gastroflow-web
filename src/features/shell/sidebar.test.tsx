@@ -175,6 +175,18 @@ describe('access-aware navigation', () => {
     expect(navLinks()).toContain(t('nav:absences'));
   });
 
+  test('Time Tracking shows for time_tracking view and never for a worker', async () => {
+    await renderShell(storePath(), undefined, {
+      permissions: memberPermissions('manager', { time_tracking: 'view' }),
+    });
+    expect(navLinks()).toContain(t('nav:timeTracking'));
+  });
+
+  test('a worker has no Time Tracking item', async () => {
+    await renderShell(storePath(), undefined, { permissions: memberPermissions('worker', {}) });
+    expect(navLinks()).not.toContain(t('nav:timeTracking'));
+  });
+
   test('owner sees stores and permission review', async () => {
     await renderShell();
     expect(navLinks()).toEqual([
@@ -182,6 +194,7 @@ describe('access-aware navigation', () => {
       t('nav:shifts'),
       t('nav:availability'),
       t('nav:absences'),
+      t('nav:timeTracking'),
       t('app:myShifts.nav'),
       t('nav:workers'),
       t('nav:storeSettings'),

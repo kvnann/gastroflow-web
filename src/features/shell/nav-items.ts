@@ -4,6 +4,7 @@ import {
   Building2,
   CalendarCheck,
   CalendarDays,
+  Clock,
   History,
   Plane,
   LayoutDashboard,
@@ -63,6 +64,15 @@ export const navItems: NavItem[] = [
     segment: 'absences',
     section: 'absences',
     link: (context) => linkOptions({ to: '/b/$businessId/s/$storeId/absences', params: context }),
+  },
+  {
+    id: 'time-tracking',
+    labelKey: 'nav:timeTracking',
+    icon: Clock,
+    segment: 'time-tracking',
+    section: 'time_tracking',
+    link: (context) =>
+      linkOptions({ to: '/b/$businessId/s/$storeId/time-tracking', params: context }),
   },
   {
     id: 'my-shifts',
