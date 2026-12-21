@@ -22,6 +22,7 @@ import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app/onboarding'
 import { Route as AppPlatformRouteImport } from './routes/_app/platform'
 import { Route as AppBBusinessIdRouteImport } from './routes/_app/b.$businessId'
+import { Route as AppBBusinessIdPayrollSettingsRouteImport } from './routes/_app/b.$businessId/payroll-settings'
 import { Route as AppBBusinessIdStoresRouteImport } from './routes/_app/b.$businessId/stores'
 import { Route as AppBBusinessIdVacationSettingsRouteImport } from './routes/_app/b.$businessId/vacation-settings'
 import { Route as AppBBusinessIdMeVacationRouteImport } from './routes/_app/b.$businessId/me.vacation'
@@ -43,6 +44,7 @@ import { Route as AppBBusinessIdSStoreIdAbsencesRequestsRouteImport } from './ro
 import { Route as AppBBusinessIdSStoreIdAvailabilityIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.index'
 import { Route as AppBBusinessIdSStoreIdAvailabilityRequestIdRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.$requestId'
 import { Route as AppBBusinessIdSStoreIdPayrollIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/payroll.index'
+import { Route as AppBBusinessIdSStoreIdPayrollSummaryRouteImport } from './routes/_app/b.$businessId/s.$storeId/payroll.summary'
 import { Route as AppBBusinessIdSStoreIdShiftsIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts.index'
 import { Route as AppBBusinessIdSStoreIdShiftsClaimsRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts.claims'
 import { Route as AppBBusinessIdSStoreIdStoreSettingsIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings.index'
@@ -125,6 +127,12 @@ const AppBBusinessIdRoute = AppBBusinessIdRouteImport.update({
   path: '/b/$businessId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBBusinessIdPayrollSettingsRoute =
+  AppBBusinessIdPayrollSettingsRouteImport.update({
+    id: '/payroll-settings',
+    path: '/payroll-settings',
+    getParentRoute: () => AppBBusinessIdRoute,
+  } as any)
 const AppBBusinessIdStoresRoute = AppBBusinessIdStoresRouteImport.update({
   id: '/stores',
   path: '/stores',
@@ -249,6 +257,12 @@ const AppBBusinessIdSStoreIdPayrollIndexRoute =
     path: '/',
     getParentRoute: () => AppBBusinessIdSStoreIdPayrollRoute,
   } as any)
+const AppBBusinessIdSStoreIdPayrollSummaryRoute =
+  AppBBusinessIdSStoreIdPayrollSummaryRouteImport.update({
+    id: '/summary',
+    path: '/summary',
+    getParentRoute: () => AppBBusinessIdSStoreIdPayrollRoute,
+  } as any)
 const AppBBusinessIdSStoreIdShiftsIndexRoute =
   AppBBusinessIdSStoreIdShiftsIndexRouteImport.update({
     id: '/',
@@ -365,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AppOnboardingRoute
   '/platform': typeof AppPlatformRoute
   '/b/$businessId': typeof AppBBusinessIdRouteWithChildren
+  '/b/$businessId/payroll-settings': typeof AppBBusinessIdPayrollSettingsRoute
   '/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
   '/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/b/$businessId/me/vacation': typeof AppBBusinessIdMeVacationRoute
@@ -383,6 +398,7 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/s/$storeId/': typeof AppBBusinessIdSStoreIdIndexRoute
   '/b/$businessId/s/$storeId/absences/requests': typeof AppBBusinessIdSStoreIdAbsencesRequestsRoute
   '/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren
+  '/b/$businessId/s/$storeId/payroll/summary': typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
@@ -417,6 +433,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AppOnboardingRoute
   '/platform': typeof AppPlatformRoute
   '/b/$businessId': typeof AppBBusinessIdRouteWithChildren
+  '/b/$businessId/payroll-settings': typeof AppBBusinessIdPayrollSettingsRoute
   '/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
   '/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/b/$businessId/me/vacation': typeof AppBBusinessIdMeVacationRoute
@@ -426,6 +443,7 @@ export interface FileRoutesByTo {
   '/b/$businessId/s/$storeId/permissions-review': typeof AppBBusinessIdSStoreIdPermissionsReviewRoute
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdIndexRoute
   '/b/$businessId/s/$storeId/absences/requests': typeof AppBBusinessIdSStoreIdAbsencesRequestsRoute
+  '/b/$businessId/s/$storeId/payroll/summary': typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
@@ -461,6 +479,7 @@ export interface FileRoutesById {
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/platform': typeof AppPlatformRoute
   '/_app/b/$businessId': typeof AppBBusinessIdRouteWithChildren
+  '/_app/b/$businessId/payroll-settings': typeof AppBBusinessIdPayrollSettingsRoute
   '/_app/b/$businessId/stores': typeof AppBBusinessIdStoresRoute
   '/_app/b/$businessId/vacation-settings': typeof AppBBusinessIdVacationSettingsRoute
   '/_app/b/$businessId/me/vacation': typeof AppBBusinessIdMeVacationRoute
@@ -479,6 +498,7 @@ export interface FileRoutesById {
   '/_app/b/$businessId/s/$storeId/': typeof AppBBusinessIdSStoreIdIndexRoute
   '/_app/b/$businessId/s/$storeId/absences/requests': typeof AppBBusinessIdSStoreIdAbsencesRequestsRoute
   '/_app/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren
+  '/_app/b/$businessId/s/$storeId/payroll/summary': typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
   '/_app/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/_app/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/_app/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
@@ -515,6 +535,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/platform'
     | '/b/$businessId'
+    | '/b/$businessId/payroll-settings'
     | '/b/$businessId/stores'
     | '/b/$businessId/vacation-settings'
     | '/b/$businessId/me/vacation'
@@ -533,6 +554,7 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/'
     | '/b/$businessId/s/$storeId/absences/requests'
     | '/b/$businessId/s/$storeId/availability/$requestId'
+    | '/b/$businessId/s/$storeId/payroll/summary'
     | '/b/$businessId/s/$storeId/shifts/claims'
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
@@ -567,6 +589,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/platform'
     | '/b/$businessId'
+    | '/b/$businessId/payroll-settings'
     | '/b/$businessId/stores'
     | '/b/$businessId/vacation-settings'
     | '/b/$businessId/me/vacation'
@@ -576,6 +599,7 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/permissions-review'
     | '/b/$businessId/s/$storeId'
     | '/b/$businessId/s/$storeId/absences/requests'
+    | '/b/$businessId/s/$storeId/payroll/summary'
     | '/b/$businessId/s/$storeId/shifts/claims'
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
@@ -610,6 +634,7 @@ export interface FileRouteTypes {
     | '/_app/onboarding'
     | '/_app/platform'
     | '/_app/b/$businessId'
+    | '/_app/b/$businessId/payroll-settings'
     | '/_app/b/$businessId/stores'
     | '/_app/b/$businessId/vacation-settings'
     | '/_app/b/$businessId/me/vacation'
@@ -628,6 +653,7 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/s/$storeId/'
     | '/_app/b/$businessId/s/$storeId/absences/requests'
     | '/_app/b/$businessId/s/$storeId/availability/$requestId'
+    | '/_app/b/$businessId/s/$storeId/payroll/summary'
     | '/_app/b/$businessId/s/$storeId/shifts/claims'
     | '/_app/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/_app/b/$businessId/s/$storeId/store-settings/staffing'
@@ -753,6 +779,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/b/$businessId'
       preLoaderRoute: typeof AppBBusinessIdRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/b/$businessId/payroll-settings': {
+      id: '/_app/b/$businessId/payroll-settings'
+      path: '/payroll-settings'
+      fullPath: '/b/$businessId/payroll-settings'
+      preLoaderRoute: typeof AppBBusinessIdPayrollSettingsRouteImport
+      parentRoute: typeof AppBBusinessIdRoute
     }
     '/_app/b/$businessId/stores': {
       id: '/_app/b/$businessId/stores'
@@ -899,6 +932,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/b/$businessId/s/$storeId/payroll/'
       preLoaderRoute: typeof AppBBusinessIdSStoreIdPayrollIndexRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdPayrollRoute
+    }
+    '/_app/b/$businessId/s/$storeId/payroll/summary': {
+      id: '/_app/b/$businessId/s/$storeId/payroll/summary'
+      path: '/summary'
+      fullPath: '/b/$businessId/s/$storeId/payroll/summary'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdPayrollSummaryRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdPayrollRoute
     }
     '/_app/b/$businessId/s/$storeId/shifts/': {
@@ -1078,11 +1118,14 @@ const AppBBusinessIdSStoreIdAvailabilityRouteWithChildren =
   )
 
 interface AppBBusinessIdSStoreIdPayrollRouteChildren {
+  AppBBusinessIdSStoreIdPayrollSummaryRoute: typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
   AppBBusinessIdSStoreIdPayrollIndexRoute: typeof AppBBusinessIdSStoreIdPayrollIndexRoute
 }
 
 const AppBBusinessIdSStoreIdPayrollRouteChildren: AppBBusinessIdSStoreIdPayrollRouteChildren =
   {
+    AppBBusinessIdSStoreIdPayrollSummaryRoute:
+      AppBBusinessIdSStoreIdPayrollSummaryRoute,
     AppBBusinessIdSStoreIdPayrollIndexRoute:
       AppBBusinessIdSStoreIdPayrollIndexRoute,
   }
@@ -1243,6 +1286,7 @@ const AppBBusinessIdSStoreIdRouteWithChildren =
   )
 
 interface AppBBusinessIdRouteChildren {
+  AppBBusinessIdPayrollSettingsRoute: typeof AppBBusinessIdPayrollSettingsRoute
   AppBBusinessIdStoresRoute: typeof AppBBusinessIdStoresRoute
   AppBBusinessIdVacationSettingsRoute: typeof AppBBusinessIdVacationSettingsRoute
   AppBBusinessIdMeVacationRoute: typeof AppBBusinessIdMeVacationRoute
@@ -1250,6 +1294,7 @@ interface AppBBusinessIdRouteChildren {
 }
 
 const AppBBusinessIdRouteChildren: AppBBusinessIdRouteChildren = {
+  AppBBusinessIdPayrollSettingsRoute: AppBBusinessIdPayrollSettingsRoute,
   AppBBusinessIdStoresRoute: AppBBusinessIdStoresRoute,
   AppBBusinessIdVacationSettingsRoute: AppBBusinessIdVacationSettingsRoute,
   AppBBusinessIdMeVacationRoute: AppBBusinessIdMeVacationRoute,

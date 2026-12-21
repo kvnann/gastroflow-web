@@ -1,6 +1,7 @@
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { PageHeading } from '@/components/page-heading';
+import { useAccess } from '@/features/access/use-access';
 import { requireSection } from '@/features/access/guards';
 
 export const Route = createFileRoute('/_app/b/$businessId/s/$storeId/payroll')({
@@ -15,6 +16,7 @@ const tabClass =
 function PayrollLayout() {
   const { t } = useTranslation(['nav', 'app']);
   const params = Route.useParams();
+  const access = useAccess();
   return (
     <div className="grid gap-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -29,6 +31,11 @@ function PayrollLayout() {
         >
           {t('app:payroll.runs')}
         </Link>
+        {access.isOwner && (
+          <Link to="/b/$businessId/s/$storeId/payroll/summary" params={params} className={tabClass}>
+            {t('app:payroll.summary')}
+          </Link>
+        )}
       </nav>
       <Outlet />
     </div>
