@@ -361,8 +361,16 @@
     "day": "Day",
     "workers": "Team",
     "flags": "Flags",
-    "devices": "Tablets",
-    "settings": "Settings",
+    "devices": {
+      "tab": "Tablets",
+      "instruction": "Enter this code in the Gastroflow app on the tablet.",
+      "createCode": "Create code",
+      "status": "Status"
+    },
+    "settings": {
+      "tab": "Settings",
+      "toleranceInvalid": "Please enter a whole number from 0 to 30."
+    },
     "loadError": "Time tracking could not be loaded.",
     "liveEmpty": "There are no shifts or time entries today.",
     "since": "since {{time}}",

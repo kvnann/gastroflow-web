@@ -77,6 +77,20 @@ function TimeTrackingLayout() {
         >
           {t('app:timeTracking.flags')}
         </Link>
+        <Link
+          to="/b/$businessId/s/$storeId/time-tracking/devices"
+          params={params}
+          className={tabClass}
+        >
+          {t('app:timeTracking.devices.tab')}
+        </Link>
+        <Link
+          to="/b/$businessId/s/$storeId/time-tracking/settings"
+          params={params}
+          className={tabClass}
+        >
+          {t('app:timeTracking.settings.tab')}
+        </Link>
       </nav>
       <Outlet />
     </div>
