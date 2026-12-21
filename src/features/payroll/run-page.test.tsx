@@ -2,7 +2,7 @@ import { endpoints } from '@kvnann/gastroflow-contracts';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { storeId, testId } from '@/test/fixtures';
 import { endpointUrl } from '@/test/msw';
 import {
@@ -15,6 +15,9 @@ import {
 import { renderPayroll } from '@/test/payroll-page';
 import { location } from '@/test/render';
 import { t } from '@/test/translate';
+import { downloadUrl } from './download';
+
+vi.mock('./download', () => ({ downloadUrl: vi.fn() }));
 
 const settings = http.get(endpointUrl(endpoints.payrollSettings.get), () =>
   HttpResponse.json(testPayrollSettings()),
@@ -117,5 +120,144 @@ describe('payroll run page', () => {
     });
     await user.click(await screen.findByRole('button', { name: t('payroll:actions.calculate') }));
     expect(await screen.findByText(/Lena Hoffmann/)).toBeVisible();
+  });
+
+  test('a warning code the client does not know is dropped by the contract', async () => {
+    const user = userEvent.setup();
+    const run = testRun();
+    const detail = testDetail(run);
+    const line = {
+      ...detail.lines[0],
+      warnings: [
+        { code: 'UNPLANNED_PENDING', details: { minutes: 30 } },
+        { code: 'BRAND_NEW', details: null },
+      ],
+    };
+    renderPayroll({
+      handlers: [
+        settings,
+        http.get(endpointUrl(endpoints.payrollRuns.list), () =>
+          HttpResponse.json(testRunList({ runs: [run] })),
+        ),
+        http.get(endpointUrl(endpoints.payrollRuns.get), () =>
+          HttpResponse.json({ ...detail, lines: [line] }),
+        ),
+      ],
+    });
+    await user.click(await screen.findByRole('button', { name: /Details/ }));
+    const warnings = screen.getByRole('region', { name: t('app:payroll.warningsTitle') });
+    expect(within(warnings).getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.queryByText(/BRAND_NEW/)).toBeNull();
+  });
+
+  test('a store without surcharge rules says so and links to the surcharges tab', async () => {
+    const run = testRun({ surchargeRulesSet: false });
+    renderPayroll({
+      handlers: [settings, ...okPayrollRuns(testRunList({ runs: [run] }), [testDetail(run)])],
+    });
+    const note = await screen.findByRole('note');
+    expect(note).toHaveTextContent(t('app:payroll.noRulesNotice'));
+    expect(within(note).getByRole('link', { name: t('app:payroll.surcharges') })).toBeVisible();
+  });
+
+  test('a correction draft is labelled and the finalized run stays visible with its exports', async () => {
+    const user = userEvent.setup();
+    const valid = testRun({ id: testId(701), status: 'finalized' });
+    const draft = testRun({ id: testId(702), supersedesRunId: valid.id });
+    renderPayroll({
+      handlers: [
+        settings,
+        http.get(endpointUrl(endpoints.payrollExports.list), () => HttpResponse.json([])),
+        ...okPayrollRuns(testRunList({ runs: [draft, valid] }), [
+          testDetail(draft),
+          testDetail(valid),
+        ]),
+      ],
+    });
+    const aside = await screen.findByRole('region', { name: t('app:payroll.validRun.title') });
+    expect(within(aside).getByRole('button', { name: /CSV/ })).toBeVisible();
+    expect(
+      await screen.findByText(t('app:payroll.correctionDraft'), { exact: false }),
+    ).toBeVisible();
+    await user.click(within(aside).getByRole('button', { name: t('app:payroll.historyOpen') }));
+    await waitFor(() => {
+      expect(location()).toContain(`run=${valid.id}`);
+    });
+  });
+
+  test('a correction run of a valid finalized run asks first', async () => {
+    const user = userEvent.setup();
+    let calculated = 0;
+    const valid = testRun({ status: 'finalized' });
+    renderPayroll({
+      handlers: [
+        settings,
+        http.get(endpointUrl(endpoints.payrollExports.list), () => HttpResponse.json([])),
+        ...okPayrollRuns(testRunList({ runs: [valid] }), [testDetail(valid)]),
+        http.post(endpointUrl(endpoints.payrollRuns.calculate), () => {
+          calculated += 1;
+          return HttpResponse.json(testDetail(valid), { status: 201 });
+        }),
+      ],
+    });
+    await user.click(await screen.findByRole('button', { name: t('payroll:actions.correction') }));
+    const dialog = await screen.findByRole('dialog');
+    expect(calculated).toBe(0);
+    await user.click(within(dialog).getByRole('button', { name: t('common:cancel') }));
+    expect(calculated).toBe(0);
+    await user.click(screen.getByRole('button', { name: t('payroll:actions.correction') }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: t('payroll:actions.correction'),
+      }),
+    );
+    await waitFor(() => {
+      expect(calculated).toBe(1);
+    });
+  });
+
+  test('view-only users can only download exports that exist', async () => {
+    const user = userEvent.setup();
+    const run = testRun({ status: 'finalized' });
+    const creates: unknown[] = [];
+    renderPayroll({
+      manager: 'view',
+      handlers: [
+        settings,
+        http.get(endpointUrl(endpoints.payrollExports.list), () =>
+          HttpResponse.json([
+            {
+              id: testId(800),
+              runId: run.id,
+              format: 'csv',
+              fileName: 'lohnlauf-2026-11-x.csv',
+              byteSize: 5,
+              sha256: 'a'.repeat(64),
+              createdAt: '2026-12-03T09:00:00.000Z',
+              createdBy: { memberId: testId(900), name: 'Jonas Weber' },
+            },
+          ]),
+        ),
+        http.post(endpointUrl(endpoints.payrollExports.create), () => {
+          creates.push(1);
+          return HttpResponse.json({}, { status: 403 });
+        }),
+        http.post(endpointUrl(endpoints.payrollExports.download), () =>
+          HttpResponse.json({ url: 'https://files.test/x', expiresAt: '2026-12-03T09:01:00.000Z' }),
+        ),
+        ...okPayrollRuns(testRunList({ runs: [run] }), [testDetail(run)]),
+      ],
+    });
+    const csv = await screen.findByRole('button', { name: /CSV/ });
+    await waitFor(() => {
+      expect(csv).toBeEnabled();
+    });
+    expect(screen.getByRole('button', { name: /PDF/ })).toBeDisabled();
+    expect(screen.getByText(t('app:payroll.exports.viewOnly'))).toBeVisible();
+    await user.click(csv);
+    await waitFor(() => {
+      expect(downloadUrl).toHaveBeenCalledWith('https://files.test/x', 'lohnlauf-2026-11-x.csv');
+    });
+    expect(creates).toHaveLength(0);
   });
 });

@@ -1,10 +1,12 @@
 import {
   ApiError,
   payrollPersonnelNumberMissingDetailsSchema,
+  payrollWageTypeMissingDetailsSchema,
   type PayrollExportFormat,
   type PayrollLineValue,
   type PayrollRun,
 } from '@kvnann/gastroflow-contracts';
+import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,8 +19,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { componentLabel } from './component-label';
 import { payrollErrorMessage } from './payroll-errors';
-import { useExportDownload, usePayrollSettings } from './use-payroll-queries';
+import { useExportDownload, usePayrollExports, usePayrollSettings } from './use-payroll-queries';
 
 const formats: readonly PayrollExportFormat[] = ['csv', 'pdf', 'datev'];
 
@@ -29,14 +32,19 @@ export function ExportButtons({
   run,
   lines,
   isOwner,
+  canCreate,
 }: {
   businessId: string;
   storeId: string;
   run: PayrollRun;
   lines: readonly PayrollLineValue[];
   isOwner: boolean;
+  /** `payroll: edit`; without it only exports that already exist can be downloaded. */
+  canCreate: boolean;
 }) {
-  const { t } = useTranslation(['payroll', 'app']);
+  const { t, i18n } = useTranslation(['payroll', 'app', 'common']);
+  const locale = resolveLocale(i18n.language);
+  const exportList = usePayrollExports(businessId, storeId, run.id);
   const settings = usePayrollSettings(businessId);
   const download = useExportDownload(businessId, storeId);
   const [confirming, setConfirming] = useState<PayrollExportFormat | null>(null);
@@ -47,11 +55,18 @@ export function ExportButtons({
     typeof saved.datevConsultantNumber === 'number' &&
     typeof saved.datevClientNumber === 'number';
 
+  const existingOf = (format: PayrollExportFormat) =>
+    exportList.data?.find((file) => file.format === format);
+
   const start = async (format: PayrollExportFormat): Promise<void> => {
     setConfirming(null);
     setError(null);
     try {
-      await download.mutateAsync({ runId: run.id, format });
+      await download.mutateAsync({
+        runId: run.id,
+        format,
+        existing: canCreate ? undefined : existingOf(format),
+      });
     } catch (caught) {
       setError(caught);
     }
@@ -77,9 +92,19 @@ export function ExportButtons({
       {t('app:payroll.exports.toSettings')}
     </Link>
   );
+  const wageTypeText = (() => {
+    if (!(error instanceof ApiError) || error.code !== 'PAYROLL_WAGE_TYPE_MISSING') return null;
+    const details = payrollWageTypeMissingDetailsSchema.safeParse(error.details);
+    if (!details.success) return null;
+    return t('app:payroll.exports.missingWageTypes', {
+      items: details.data.componentKeys.map((key) => componentLabel(t, key, locale)).join(', '),
+    });
+  })();
   const missingText = missing();
   const needsSettings =
-    missingText !== null || (error instanceof ApiError && error.code.startsWith('PAYROLL_DATEV'));
+    missingText !== null ||
+    wageTypeText !== null ||
+    (error instanceof ApiError && error.code.startsWith('PAYROLL_DATEV'));
 
   return (
     <section aria-label={t('app:payroll.exports.title')} className="grid gap-2">
@@ -89,7 +114,11 @@ export function ExportButtons({
             key={format}
             type="button"
             variant="outline"
-            disabled={download.isPending || (format === 'datev' && !configured)}
+            disabled={
+              download.isPending ||
+              (format === 'datev' && !configured) ||
+              (!canCreate && existingOf(format) === undefined)
+            }
             onClick={() => {
               if (run.stale) setConfirming(format);
               else void start(format);
@@ -105,11 +134,15 @@ export function ExportButtons({
         )}
         {!configured && settingsLink}
       </div>
+      {!canCreate && (
+        <p className="text-sm text-muted-foreground">{t('app:payroll.exports.viewOnly')}</p>
+      )}
       <p className="max-w-prose text-sm text-muted-foreground">{t('payroll:datev.notice')}</p>
       {error !== null && (
         <div role="alert" className="grid gap-1 text-sm text-destructive">
           <p>{payrollErrorMessage(error, t)}</p>
           {missingText && <p>{missingText}</p>}
+          {wageTypeText && <p>{wageTypeText}</p>}
           {needsSettings && settingsLink}
         </div>
       )}
@@ -125,6 +158,15 @@ export function ExportButtons({
             <DialogDescription>{t('app:payroll.exports.staleWarning')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setConfirming(null);
+              }}
+            >
+              {t('common:cancel')}
+            </Button>
             <Button
               type="button"
               onClick={() => {

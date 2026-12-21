@@ -1,8 +1,17 @@
 import type { PayrollLineValue, PayrollRun } from '@kvnann/gastroflow-contracts';
 import type { Locale } from '@kvnann/gastroflow-i18n';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { ExportButtons } from './export-buttons';
 import { FinalizeDialog } from './finalize-dialog';
 import { payrollErrorMessage } from './payroll-errors';
@@ -36,9 +45,10 @@ export function RunActionsBar({
   /** A new run or a finalization replaced what was in view. */
   onChanged: () => void;
 }) {
-  const { t } = useTranslation('payroll');
+  const { t } = useTranslation(['payroll', 'app', 'common']);
   const calculate = useCalculatePayroll(businessId, storeId);
   const [error, setError] = useState<unknown>(null);
+  const [confirmCorrection, setConfirmCorrection] = useState(false);
   const actions = runActions({ run, monthLocked, canEdit });
   const calculateRun = async (): Promise<void> => {
     setError(null);
@@ -58,10 +68,13 @@ export function RunActionsBar({
             variant={actions.calculate === 'recalculate' ? 'outline' : 'default'}
             disabled={calculate.isPending}
             onClick={() => {
-              void calculateRun();
+              // A correction run supersedes a valid run once finalized: ask when nothing is stale.
+              if (actions.calculate === 'correction' && run && !run.stale)
+                setConfirmCorrection(true);
+              else void calculateRun();
             }}
           >
-            {t(`actions.${actions.calculate}`)}
+            {t(`payroll:actions.${actions.calculate}`)}
           </Button>
         )}
         {actions.finalize && run && (
@@ -71,6 +84,15 @@ export function RunActionsBar({
             run={run}
             lines={lines}
             onDone={onChanged}
+            surchargesNotice={
+              <Link
+                to="/b/$businessId/s/$storeId/payroll/surcharges"
+                params={{ businessId, storeId }}
+                className="underline"
+              >
+                {t('app:payroll.surcharges')}
+              </Link>
+            }
           />
         )}
       </div>
@@ -86,8 +108,37 @@ export function RunActionsBar({
           run={run}
           lines={lines}
           isOwner={isOwner}
+          canCreate={actions.createExports}
         />
       )}
+      <Dialog open={confirmCorrection} onOpenChange={setConfirmCorrection}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('payroll:actions.correction')}</DialogTitle>
+            <DialogDescription>{t('app:payroll.correctionConfirm')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setConfirmCorrection(false);
+              }}
+            >
+              {t('common:cancel')}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setConfirmCorrection(false);
+                void calculateRun();
+              }}
+            >
+              {t('payroll:actions.correction')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

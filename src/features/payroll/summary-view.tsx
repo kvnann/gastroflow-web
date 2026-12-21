@@ -8,7 +8,7 @@ import { MonthNav } from '@/features/time-tracking/month-nav';
 import { formatCents } from '@/lib/money';
 import { formatMinutesAsHours } from './format';
 import { usePayrollSummary } from './use-payroll-queries';
-import { knownWarnings, warningText } from './warning-text';
+import { isSevereWarning, sortWarnings, warningText } from './warning-text';
 
 /** Owners: every member's gross per store and in total, and which stores have a run. */
 export function SummaryView({
@@ -86,9 +86,16 @@ export function SummaryView({
                       <td className="p-2">{formatMinutesAsHours(member.creditMinutes)}</td>
                       <td className="p-2">
                         <ul className="grid gap-1">
-                          {knownWarnings(member.warnings).map((warning, index) => (
-                            <li key={`${warning.code}-${String(index)}`}>
-                              {warningText(t, warning, locale)}
+                          {sortWarnings(member.warnings).map((warning, index) => (
+                            <li
+                              key={`${warning.code}-${String(index)}`}
+                              className={
+                                isSevereWarning(warning.code)
+                                  ? 'font-medium text-destructive'
+                                  : undefined
+                              }
+                            >
+                              {warningText(t, warning, locale, storeName)}
                             </li>
                           ))}
                         </ul>

@@ -4,13 +4,12 @@ import {
   type SurchargeKind,
 } from '@kvnann/gastroflow-domain';
 import type { Locale } from '@kvnann/gastroflow-i18n';
-import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { selectClass } from '@/features/time-tracking/time-errors';
-import { formatBasisPoints } from './format';
+import { componentLabel } from './component-label';
 import { percentToBasisPoints } from './percent';
 
 export interface WageTypeRow {
@@ -18,14 +17,6 @@ export interface WageTypeRow {
   /** Text of the number field; empty until the owner enters it. */
   wageType: string;
   transfer: 'hours' | 'amount';
-}
-
-function componentLabel(t: TFunction, key: string, locale: Locale): string {
-  const [component, kind, basisPoints] = key.split(':');
-  if (component === 'surcharge' && kind && basisPoints) {
-    return `${t(`payroll:surchargeKinds.${kind}`, { defaultValue: kind })} ${formatBasisPoints(Number(basisPoints), locale)}`;
-  }
-  return t(`payroll:components.${key}`, { defaultValue: key });
 }
 
 /** The wage-type mapping: one row per pay component, plus custom surcharge keys. */

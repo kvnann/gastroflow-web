@@ -21,5 +21,10 @@ export function payrollErrorMessage(
       });
     }
   }
+  // The shared text says "no surcharge rules", but the backend raises this code when the minimum
+  // wage or the Minijob cap of the month is missing (follow-up for the next shared release).
+  if (error instanceof ApiError && error.code === 'PAYROLL_RULES_MISSING') {
+    return t('app:payroll.rulesMissing');
+  }
   return errorMessage(t, error);
 }

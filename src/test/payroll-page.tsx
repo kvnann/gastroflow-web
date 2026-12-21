@@ -1,4 +1,6 @@
-import type { HttpHandler } from 'msw';
+import { endpoints } from '@kvnann/gastroflow-contracts';
+import { surchargePresets } from '@kvnann/gastroflow-domain';
+import { http, HttpResponse, type HttpHandler } from 'msw';
 import { AppRouter } from '@/router';
 import {
   businessId,
@@ -6,10 +8,11 @@ import {
   okStoreGet,
   storeId,
   storePath,
+  testId,
   testMembership,
   testStore,
 } from './fixtures';
-import { server } from './msw';
+import { endpointUrl, server } from './msw';
 import { renderWithProviders } from './render';
 
 interface Options {
@@ -24,6 +27,18 @@ export function renderPayroll(options: Options = {}) {
   server.use(
     ...(options.handlers ?? []),
     okStoreGet([testStore({ id: storeId, timezone: 'Europe/Berlin' })]),
+    // Defaults the run page reads along; tests override them through `handlers`.
+    http.get(endpointUrl(endpoints.surchargeRules.get), () =>
+      HttpResponse.json({
+        storeId,
+        version: 1,
+        rules: surchargePresets('DE', '2026-12-01').map((rule, index) => ({
+          ...rule,
+          id: testId(5000 + index),
+        })),
+      }),
+    ),
+    http.get(endpointUrl(endpoints.payrollExports.list), () => HttpResponse.json([])),
   );
   const manager = options.manager;
   return renderWithProviders(<AppRouter />, {

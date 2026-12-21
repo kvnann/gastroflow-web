@@ -6,7 +6,9 @@ const maxBasisPoints = 30_000;
 
 /** A percentage typed in the locale's notation (two decimals at most) as basis points; null when invalid or out of range. */
 export function percentToBasisPoints(input: string, locale: Locale): number | null {
-  const parts = splitDecimal(input, locale, 2);
+  // The other notation is accepted too: switching the language mid-edit must not invalidate '25,5'.
+  const other: Locale = locale === 'de' ? 'en' : 'de';
+  const parts = splitDecimal(input, locale, 2) ?? splitDecimal(input, other, 2);
   if (!parts) return null;
   const basisPoints = Number(parts.whole) * 100 + Number(parts.fraction.padEnd(2, '0'));
   return Number.isSafeInteger(basisPoints) && basisPoints >= 1 && basisPoints <= maxBasisPoints

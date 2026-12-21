@@ -2,6 +2,7 @@ import { monthOf, payrollWarningCodes, todayIn } from '@kvnann/gastroflow-domain
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { useAccess } from '@/features/access/use-access';
 import { shiftMonth } from '@/features/absences/month';
@@ -15,7 +16,8 @@ import { RunHistory } from './run-history';
 import { RunTable } from './run-table';
 import { StaleBanner } from './stale-banner';
 import { payrollSearch, type PayrollSearch, type PayrollWarningCode } from './search';
-import { usePayrollRun, usePayrollRuns } from './use-payroll-queries';
+import { usePayrollRun, usePayrollRuns, useSurchargeRules } from './use-payroll-queries';
+import { ValidRunAside } from './valid-run-aside';
 import { filterLines } from './warning-filter';
 
 /** The payroll runs of one store and month. */
@@ -41,10 +43,22 @@ export function RunView({
   const current = list?.runs.find((run) => run.status !== 'superseded');
   const selectedId = search.run ?? current?.id ?? null;
   const detail = usePayrollRun(businessId, storeId, selectedId);
+  const rules = useSurchargeRules(businessId, storeId);
   if (!store || month === null) {
     return <p className="text-muted-foreground">{t('common:loading')}</p>;
   }
   const run = detail.data;
+  const canEdit = access.ready && access.can('payroll', 'edit');
+  // The run's own snapshot says what its numbers were based on; without a run the saved rules do.
+  const noRules = run ? !run.surchargeRulesSet : rules.data?.rules.length === 0;
+  const validRun =
+    run?.status === 'draft' && run.supersedesRunId
+      ? list?.runs.find(
+          (candidate) =>
+            candidate.id === run.supersedesRunId &&
+            (candidate.status === 'finalized' || candidate.status === 'exported'),
+        )
+      : undefined;
   const filter = search.warning ?? null;
   return (
     <div className="grid gap-4">
@@ -69,10 +83,28 @@ export function RunView({
       {list && list.monthLocked && !selectedId && (
         <p className="text-muted-foreground">{t('app:payroll.noRun')}</p>
       )}
+      {selectedId !== null && detail.isPending && (
+        <p className="text-muted-foreground">{t('common:loading')}</p>
+      )}
+      {noRules && (
+        <p role="note" className="rounded-md border p-3 text-sm">
+          {t('app:payroll.noRulesNotice')}{' '}
+          <Link
+            to="/b/$businessId/s/$storeId/payroll/surcharges"
+            params={{ businessId, storeId }}
+            className="underline"
+          >
+            {t('app:payroll.surcharges')}
+          </Link>
+        </p>
+      )}
       {run && (
         <p className="text-sm text-muted-foreground">
           {t('app:payroll.runInfo', {
-            status: t(`payroll:status.${run.status}`),
+            status:
+              run.status === 'draft' && run.supersedesRunId
+                ? t('app:payroll.correctionDraft')
+                : t(`payroll:status.${run.status}`),
             date: formatDateTime(run.calculatedAt, locale, store.timezone),
             name: run.calculatedBy.name,
           })}
@@ -111,13 +143,27 @@ export function RunView({
           monthLocked={list.monthLocked}
           run={run ?? null}
           lines={run?.lines ?? []}
-          canEdit={access.ready && access.can('payroll', 'edit')}
+          canEdit={canEdit}
           isOwner={access.isOwner}
           locale={locale}
           timeZone={store.timezone}
           onChanged={() => {
             // A new run or a finalization replaces the run in view.
             if (search.run) onSearch({ month });
+          }}
+        />
+      )}
+      {validRun && (
+        <ValidRunAside
+          businessId={businessId}
+          storeId={storeId}
+          run={validRun}
+          locale={locale}
+          timeZone={store.timezone}
+          canCreate={canEdit}
+          isOwner={access.isOwner}
+          onOpen={(runId) => {
+            onSearch({ month, run: runId });
           }}
         />
       )}

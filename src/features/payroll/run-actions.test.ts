@@ -2,38 +2,32 @@ import { describe, expect, test } from 'vitest';
 import { testRun } from '@/test/payroll';
 import { runActions } from './run-actions';
 
-const none = { calculate: null, finalize: false, exports: false };
+const none = { calculate: null, finalize: false, exports: false, createExports: false };
 
 describe('runActions', () => {
   test.each([
-    [
-      'no run, locked',
-      null,
-      true,
-      true,
-      { calculate: 'calculate', finalize: false, exports: false },
-    ],
-    ['draft', testRun(), true, true, { calculate: 'recalculate', finalize: true, exports: false }],
+    ['no run, locked', null, true, true, { ...none, calculate: 'calculate' }],
+    ['draft', testRun(), true, true, { ...none, calculate: 'recalculate', finalize: true }],
     [
       'finalized',
       testRun({ status: 'finalized' }),
       true,
       true,
-      { calculate: 'correction', finalize: false, exports: true },
+      { calculate: 'correction', finalize: false, exports: true, createExports: true },
     ],
     [
       'stale finalized',
       testRun({ status: 'finalized', stale: true }),
       true,
       true,
-      { calculate: 'correction', finalize: false, exports: true },
+      { calculate: 'correction', finalize: false, exports: true, createExports: true },
     ],
     [
       'exported',
       testRun({ status: 'exported' }),
       true,
       true,
-      { calculate: 'correction', finalize: false, exports: true },
+      { calculate: 'correction', finalize: false, exports: true, createExports: true },
     ],
     ['not locked', null, false, true, none],
     ['not locked with draft', testRun(), false, true, none],

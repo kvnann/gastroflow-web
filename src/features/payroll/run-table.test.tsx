@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
+import { t } from '@/test/translate';
 import { testLine } from '@/test/payroll';
 import { RunTable } from './run-table';
 
@@ -36,20 +37,73 @@ describe('RunTable', () => {
     expect(screen.getByText(/05\.11\.2026/)).toBeVisible();
   });
 
-  test('a warning code this client does not know is not rendered', async () => {
+  test('the totals row sits under the columns it belongs to', () => {
+    render(
+      <RunTable
+        lines={[testLine()]}
+        locale="de"
+        totals={{
+          grossCents: 33900,
+          paidMinutes: 480,
+          creditMinutes: 60,
+          surchargeCents: 2400,
+          taxFreeCents: 2400,
+        }}
+      />,
+    );
+    const headers = screen.getAllByRole('columnheader');
+    const footer = screen.getByText(t('app:payroll.col.totals')).closest('tr') as HTMLElement;
+    // Column index of each footer cell, with colSpans counted.
+    const positions = new Map<string, number>();
+    let column = 0;
+    for (const cell of Array.from(footer.children)) {
+      positions.set(cell.textContent, column);
+      column += (cell as HTMLTableCellElement).colSpan;
+    }
+    const index = (label: string): number =>
+      headers.findIndex((header) => header.textContent === label);
+    expect(column).toBe(headers.length);
+    expect(positions.get('339,00\u00a0€')).toBe(index(t('payroll:columns.gross')));
+    expect(positions.get('24,00\u00a0€')).toBe(index(t('payroll:columns.taxFree')));
+    expect(positions.get('8:00 h')).toBe(index(t('payroll:columns.paid')));
+    expect(positions.get('1:00 h')).toBe(index(t('payroll:columns.credits')));
+  });
+
+  test('a legal-risk warning makes the chip stand out', () => {
+    render(
+      <RunTable
+        lines={[
+          testLine({
+            warnings: [
+              { code: 'BELOW_MINIMUM_WAGE', details: { rateCents: 1000, minimumCents: 1282 } },
+            ],
+          }),
+        ]}
+        locale="de"
+      />,
+    );
+    expect(screen.getByText(/1 Warnung/)).toHaveClass('text-destructive');
+  });
+
+  test('severe warnings are listed first in the detail', async () => {
     const user = userEvent.setup();
-    const line = testLine({
-      warnings: [
-        { code: 'UNPLANNED_PENDING', details: { minutes: 30 } },
-        // A newer server may send codes the client has no text for.
-        { code: 'BRAND_NEW' as 'OPEN_ENTRY', details: null },
-      ],
-    });
-    render(<RunTable lines={[line]} locale="de" />);
+    render(
+      <RunTable
+        lines={[
+          testLine({
+            warnings: [
+              { code: 'UNPLANNED_PENDING', details: { minutes: 30 } },
+              { code: 'MINIJOB_CAP_EXCEEDED', details: { grossCents: 61800, capCents: 53600 } },
+            ],
+          }),
+        ]}
+        locale="de"
+      />,
+    );
     await user.click(screen.getByRole('button', { name: /Details/ }));
-    expect(screen.getByText(/30 ungeplante Minuten/)).toBeVisible();
-    expect(screen.queryByText(/BRAND_NEW/)).toBeNull();
-    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent(/Minijob-Grenze/);
+    expect(items[0]).toHaveTextContent(/Grenze 536,00/);
   });
 
   test('half-day vacation warning and dated warnings read as sentences', async () => {

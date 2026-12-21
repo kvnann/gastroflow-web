@@ -29,6 +29,15 @@ export type ToRequestResult =
   | { ok: true; request: PutSurchargeRules }
   | { ok: false; issues: { row: number; field: RowField }[] };
 
+/** `MM-DD` that exists in a leap year (so `02-31` is out, `02-29` stays). */
+function isRealDay(monthDay: string | null): boolean {
+  if (monthDay === null || !/^\d{2}-\d{2}$/.test(monthDay)) return false;
+  const month = Number(monthDay.slice(0, 2));
+  const day = Number(monthDay.slice(3));
+  const date = new Date(Date.UTC(2024, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 const pad = (value: string): string => value.padStart(2, '0');
 
 function toRow(rule: RuleFields, locale: Locale): SurchargeRow {
@@ -81,10 +90,7 @@ export function toRequest(
       row.kind === 'special_day' && row.monthDay
         ? `${pad(row.monthDay.month)}-${pad(row.monthDay.day)}`
         : null;
-    if (
-      row.kind === 'special_day' &&
-      !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(monthDay ?? '')
-    ) {
+    if (row.kind === 'special_day' && !isRealDay(monthDay)) {
       issues.push({ row: index, field: 'monthDay' });
     }
     return {

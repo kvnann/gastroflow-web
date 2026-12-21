@@ -29,15 +29,16 @@ const members = {
 };
 
 function setup(onPut: () => Response = () => HttpResponse.json(members)) {
+  let current = members;
   const bodies: unknown[] = [];
-  renderPayroll({
+  const view = renderPayroll({
     route: `/b/${businessId}/payroll-settings`,
     handlers: [
       http.get(endpointUrl(endpoints.payrollSettings.get), () =>
         HttpResponse.json(testPayrollSettings()),
       ),
       http.get(endpointUrl(endpoints.payrollPersonnelNumbers.list), () =>
-        HttpResponse.json(members),
+        HttpResponse.json(current),
       ),
       http.put(endpointUrl(endpoints.payrollPersonnelNumbers.put), async ({ request }) => {
         bodies.push(await request.json());
@@ -45,7 +46,14 @@ function setup(onPut: () => Response = () => HttpResponse.json(members)) {
       }),
     ],
   });
-  return { bodies, user: userEvent.setup() };
+  return {
+    bodies,
+    user: userEvent.setup(),
+    queryClient: view.queryClient,
+    change: (next: typeof members) => {
+      current = next;
+    },
+  };
 }
 
 describe('personnel numbers form', () => {
@@ -72,5 +80,28 @@ describe('personnel numbers form', () => {
       expect(bodies).toEqual([{ numbers: [{ memberId: paul, personnelNumber: 102 }] }]);
     });
     expect(await screen.findByText(t('errors:PERSONNEL_NUMBER_TAKEN'))).toBeVisible();
+  });
+
+  test('a background refetch does not make untouched rows count as changed', async () => {
+    const { bodies, user, queryClient, change } = setup();
+    await user.type(await screen.findByLabelText(/Paul Becker/), '102');
+    // Somebody else gives Lena another number while this form is open.
+    change({
+      members: [{ ...members.members[0], personnelNumber: 105 }, members.members[1]],
+    } as typeof members);
+    await queryClient.invalidateQueries({ queryKey: [businessId, 'payroll-personnel-numbers'] });
+    await waitFor(() => {
+      expect(queryClient.getQueryData([businessId, 'payroll-personnel-numbers'])).toMatchObject({
+        members: [{ personnelNumber: 105 }, expect.anything()],
+      });
+    });
+    // The typed value survives and Lena's row is neither reset nor sent.
+    expect(screen.getByLabelText(/Paul Becker/)).toHaveValue('102');
+    await user.click(
+      screen.getByRole('button', { name: t('app:payroll.settingsPage.savePersonnel') }),
+    );
+    await waitFor(() => {
+      expect(bodies).toEqual([{ numbers: [{ memberId: paul, personnelNumber: 102 }] }]);
+    });
   });
 });

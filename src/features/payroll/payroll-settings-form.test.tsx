@@ -12,10 +12,11 @@ import { t } from '@/test/translate';
 const route = `/b/${businessId}/payroll-settings`;
 
 function setup(
-  settings = testPayrollSettings({ wageTypes: [...defaultWageTypeMappings], version: 2 }),
+  initial = testPayrollSettings({ wageTypes: [...defaultWageTypeMappings], version: 2 }),
 ) {
+  let settings = initial;
   const bodies: unknown[] = [];
-  renderPayroll({
+  const view = renderPayroll({
     route,
     handlers: [
       http.get(endpointUrl(endpoints.payrollSettings.get), () => HttpResponse.json(settings)),
@@ -23,12 +24,23 @@ function setup(
         HttpResponse.json({ members: [] }),
       ),
       http.put(endpointUrl(endpoints.payrollSettings.put), async ({ request }) => {
-        bodies.push(await request.json());
+        const body = (await request.json()) as { version: number };
+        bodies.push(body);
+        if (body.version !== settings.version) {
+          return HttpResponse.json({ code: 'VERSION_CONFLICT', message: 'x' }, { status: 409 });
+        }
         return HttpResponse.json({ ...settings, version: settings.version + 1 });
       }),
     ],
   });
-  return { bodies, user: userEvent.setup() };
+  return {
+    bodies,
+    user: userEvent.setup(),
+    queryClient: view.queryClient,
+    change: (next: typeof initial) => {
+      settings = next;
+    },
+  };
 }
 
 describe('payroll settings form', () => {
@@ -99,5 +111,48 @@ describe('payroll settings form', () => {
       wageType: 1700,
       transfer: 'amount',
     });
+  });
+
+  test('a refetched version replaces the form; saving sends the version that is shown', async () => {
+    const { bodies, user, queryClient, change } = setup();
+    expect(await screen.findByLabelText(t('app:payroll.settingsPage.client'))).toHaveValue('12345');
+    change(
+      testPayrollSettings({
+        datevClientNumber: 777,
+        wageTypes: [...defaultWageTypeMappings],
+        version: 3,
+      }),
+    );
+    await queryClient.invalidateQueries({ queryKey: [businessId, 'payroll-settings'] });
+    await waitFor(() => {
+      expect(screen.getByLabelText(t('app:payroll.settingsPage.client'))).toHaveValue('777');
+    });
+    await user.click(
+      screen.getByRole('button', { name: t('app:payroll.settingsPage.saveConfirm') }),
+    );
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect(bodies[0]).toMatchObject({ datevClientNumber: 777, version: 3 });
+  });
+
+  test("a conflict shows the message and the other person's values, without a retry", async () => {
+    const { bodies, user, change } = setup();
+    await screen.findByLabelText(t('app:payroll.settingsPage.client'));
+    change(
+      testPayrollSettings({
+        datevClientNumber: 888,
+        wageTypes: [...defaultWageTypeMappings],
+        version: 3,
+      }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: t('app:payroll.settingsPage.saveConfirm') }),
+    );
+    expect(await screen.findByText(t('app:payroll.settingsPage.conflict'))).toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByLabelText(t('app:payroll.settingsPage.client'))).toHaveValue('888');
+    });
+    expect(bodies).toHaveLength(1);
   });
 });

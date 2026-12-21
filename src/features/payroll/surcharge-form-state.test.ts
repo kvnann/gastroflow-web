@@ -54,4 +54,13 @@ describe('surcharge form state', () => {
       ],
     });
   });
+
+  test('an impossible date such as 31 February is refused', () => {
+    const rows = fromPresets('DE', '2026-12-01', 'de').map((row) =>
+      row.kind === 'special_day' ? { ...row, monthDay: { month: '2', day: '31' } } : row,
+    );
+    const result = toRequest(rows, 1, 'de');
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.issues.every((issue) => issue.field === 'monthDay')).toBe(true);
+  });
 });

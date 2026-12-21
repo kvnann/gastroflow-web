@@ -485,7 +485,8 @@
       "gross": "Brutto gesamt: {{amount}}",
       "warningsHeading": "Warnungen",
       "checked": "Ich habe die Warnungen geprüft",
-      "confirm": "Abschließen"
+      "confirm": "Abschließen",
+      "moreWarnings": "{{count}} weitere Warnung(en)"
     },
     "stale": {
       "title": "Veralteter Lauf",
@@ -500,7 +501,9 @@
       "datevDisabled": "Der DATEV-Export ist erst möglich, wenn die Lohneinstellungen bestätigt sind.",
       "toSettings": "Zu den Lohneinstellungen",
       "missingNumbers": "Personalnummer fehlt für: {{names}}.",
-      "downloadStarted": "Der Download wurde gestartet."
+      "downloadStarted": "Der Download wurde gestartet.",
+      "viewOnly": "Ohne Bearbeitungsrecht können nur bereits erzeugte Exporte heruntergeladen werden.",
+      "missingWageTypes": "Lohnart fehlt für: {{items}}."
     },
     "summaryTitle": "Lohnübersicht aller Standorte",
     "noRunStore": "kein Lauf",
@@ -580,6 +583,14 @@
       "VACATION_DAYS_ADJUSTED": "Urlaubstage neu gezählt",
       "NO_SURCHARGE_BASE": "Zuschlagsbasis fehlt",
       "OTHER_STORE_MONTH_OPEN": "Anderer Standort offen"
-    }
+    },
+    "correctionDraft": "Korrekturlauf (Entwurf)",
+    "correctionConfirm": "Der abgeschlossene Lauf bleibt gültig, bis der Korrekturlauf abgeschlossen ist. Danach wird er ersetzt. Korrekturlauf erstellen?",
+    "validRun": {
+      "title": "Gültiger Lauf",
+      "body": "{{status}} am {{date}}. Er bleibt gültig, bis der Korrekturlauf abgeschlossen ist."
+    },
+    "noRulesNotice": "Für diesen Standort sind keine Zuschläge eingerichtet; es werden keine Zuschläge gezahlt.",
+    "rulesMissing": "Mindestlohn oder Minijob-Grenze für diesen Monat fehlt. Bitte wenden Sie sich an den Support."
   }
 }

@@ -12,7 +12,8 @@ describe('percentToBasisPoints', () => {
     ['25,555', 'de', null],
     ['abc', 'de', null],
     ['', 'de', null],
-    ['25.5', 'de', null],
+    ['25.5', 'de', 2550],
+    ['25,5', 'en', 2550],
   ] as const)('%s in %s is %s', (input, locale, expected) => {
     expect(percentToBasisPoints(input, locale)).toBe(expected);
   });

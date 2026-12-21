@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { formatCents } from '@/lib/money';
 import { formatMinutesAsHours, formatSignedHours } from './format';
 import { LineDetail } from './line-detail';
-import { knownWarnings } from './warning-text';
+import { isSevereWarning } from './warning-text';
 
 const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
 const lineKey = (line: PayrollLineValue): string => `${line.memberId}:${line.storeId}`;
@@ -59,7 +59,8 @@ export function RunTable({
             const key = lineKey(line);
             const expanded = open.has(key);
             const name = `${line.member.firstName} ${line.member.lastName}`;
-            const warnings = knownWarnings(line.warnings).length;
+            const warnings = line.warnings.length;
+            const hasSevere = line.warnings.some((w) => isSevereWarning(w.code));
             return (
               <Fragment key={key}>
                 <tr className="align-top">
@@ -117,7 +118,9 @@ export function RunTable({
                   </td>
                   <td className="p-2">
                     {warnings > 0 ? (
-                      <span className="rounded-full border px-2 py-0.5 text-xs">
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-xs ${hasSevere ? 'border-destructive font-medium text-destructive' : ''}`}
+                      >
                         {t('app:payroll.warningCount', { count: warnings })}
                       </span>
                     ) : (
@@ -143,7 +146,7 @@ export function RunTable({
                 {t('app:payroll.col.totals')}
               </td>
               <td className="p-2">{formatMinutesAsHours(totals.paidMinutes)}</td>
-              <td colSpan={4} />
+              <td colSpan={3} />
               <td className="p-2">{formatMinutesAsHours(totals.creditMinutes)}</td>
               <td />
               <td className="p-2">{formatCents(totals.grossCents, locale)}</td>

@@ -77,19 +77,23 @@ function Editor({
   storeId,
   canEdit,
   initial,
+  version,
   country,
   today,
+  onConflict,
 }: {
   businessId: string;
   storeId: string;
   canEdit: boolean;
   initial: SurchargeRow[];
+  /** The version the rows were loaded at: the one sent, whatever a refetch brought since. */
+  version: number;
   country: string;
   today: string;
+  onConflict: (conflict: boolean) => void;
 }) {
   const { t, i18n } = useTranslation(['payroll', 'app', 'common']);
   const locale = resolveLocale(i18n.language);
-  const rules = useSurchargeRules(businessId, storeId);
   const save = usePutSurchargeRules(businessId, storeId);
   const [rows, setRows] = useState(initial);
   const [issues, setIssues] = useState<{ row: number; field: RowField }[]>([]);
@@ -111,23 +115,21 @@ function Editor({
   };
   const submit = async (): Promise<void> => {
     setFailure(null);
-    // Read at submit time: after a conflict the refetched version is used by the retry.
-    const result = toRequest(rows, rules.data?.version ?? 0, locale);
+    const result = toRequest(rows, version, locale);
     if (!result.ok) {
       setIssues(result.issues);
       return;
     }
     setIssues([]);
+    onConflict(false);
     try {
       const saved = await save.mutateAsync(result.request);
       setRows(fromRules(saved.rules, locale));
       toast.success(t('app:payroll.surchargeEditor.saved'));
     } catch (caught) {
-      setFailure(
-        caught instanceof ApiError && caught.code === 'VERSION_CONFLICT'
-          ? t('app:payroll.surchargeEditor.conflict')
-          : errorMessage(t, caught),
-      );
+      // The hook refetches on every error; the keyed wrapper then reloads the other person's rules.
+      if (caught instanceof ApiError && caught.code === 'VERSION_CONFLICT') onConflict(true);
+      else setFailure(errorMessage(t, caught));
     }
   };
   const issueOf = (row: number, field: RowField): boolean =>
@@ -155,7 +157,9 @@ function Editor({
         {rows.map((row, index) => {
           const max = taxFreeMax(
             row.kind,
-            row.monthDay ? `${row.monthDay.month}-${row.monthDay.day}` : null,
+            row.monthDay
+              ? `${row.monthDay.month.padStart(2, '0')}-${row.monthDay.day.padStart(2, '0')}`
+              : null,
             country,
             today,
           );
@@ -371,6 +375,7 @@ export function SurchargeEditor({
 }) {
   const { t, i18n } = useTranslation(['app', 'common']);
   const rules = useSurchargeRules(businessId, storeId);
+  const [conflict, setConflict] = useState(false);
   const business = useQuery(businessQuery(businessId));
   const { data: store } = useQuery(storeQuery(businessId, storeId));
   if (rules.isError || business.isError) return <p role="alert">{t('app:payroll.loadError')}</p>;
@@ -378,13 +383,24 @@ export function SurchargeEditor({
     return <p className="text-muted-foreground">{t('common:loading')}</p>;
   }
   return (
-    <Editor
-      businessId={businessId}
-      storeId={storeId}
-      canEdit={canEdit}
-      initial={fromRules(rules.data.rules, resolveLocale(i18n.language))}
-      country={business.data.country}
-      today={todayIn(store.timezone)}
-    />
+    <div className="grid gap-4">
+      {conflict && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('app:payroll.surchargeEditor.conflict')}
+        </p>
+      )}
+      <Editor
+        // Fresh rules replace the editor state: what is shown is what the version belongs to.
+        key={rules.data.version}
+        businessId={businessId}
+        storeId={storeId}
+        canEdit={canEdit}
+        initial={fromRules(rules.data.rules, resolveLocale(i18n.language))}
+        version={rules.data.version}
+        country={business.data.country}
+        today={todayIn(store.timezone)}
+        onConflict={setConflict}
+      />
+    </div>
   );
 }

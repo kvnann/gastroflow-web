@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test, vi } from 'vitest';
+import { AppProviders } from '@/app-providers';
 import { businessId, storeId } from '@/test/fixtures';
 import { endpointUrl, server } from '@/test/msw';
 import { testLine, testRun } from '@/test/payroll';
@@ -111,5 +112,79 @@ describe('FinalizeDialog', () => {
     await waitFor(() => {
       expect(calculated).toBe(1);
     });
+  });
+
+  test('the check box starts unticked again when the run is recalculated', async () => {
+    const user = userEvent.setup();
+    const view = renderWithProviders(
+      <FinalizeDialog
+        businessId={businessId}
+        storeId={storeId}
+        run={run}
+        lines={lines}
+        onDone={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: t('payroll:actions.finalize') }));
+    await user.click(await screen.findByLabelText(t('app:payroll.finalize.checked')));
+    expect(screen.getByLabelText(t('app:payroll.finalize.checked'))).toBeChecked();
+    view.rerender(
+      <AppProviders queryClient={view.queryClient}>
+        <FinalizeDialog
+          businessId={businessId}
+          storeId={storeId}
+          run={{ ...run, version: 5 }}
+          lines={lines}
+          onDone={vi.fn()}
+        />
+      </AppProviders>,
+    );
+    await user.click(screen.getByRole('button', { name: t('payroll:actions.finalize') }));
+    expect(await screen.findByLabelText(t('app:payroll.finalize.checked'))).not.toBeChecked();
+  });
+
+  test('the run warning count gates the check box and unlisted warnings are counted', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <FinalizeDialog
+        businessId={businessId}
+        storeId={storeId}
+        run={testRun({ warningCount: 2 })}
+        lines={[testLine()]}
+        onDone={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: t('payroll:actions.finalize') }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/2 weitere Warnung/)).toBeVisible();
+    expect(
+      within(dialog).getByRole('button', { name: t('app:payroll.finalize.confirm') }),
+    ).toBeDisabled();
+  });
+
+  test('legal-risk warnings come first and a store without rules is told', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <FinalizeDialog
+        businessId={businessId}
+        storeId={storeId}
+        run={testRun({ warningCount: 2, surchargeRulesSet: false })}
+        lines={[
+          testLine({
+            warnings: [
+              { code: 'UNPLANNED_PENDING', details: { minutes: 30 } },
+              { code: 'BELOW_MINIMUM_WAGE', details: { rateCents: 1000, minimumCents: 1282 } },
+            ],
+          }),
+        ]}
+        onDone={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: t('payroll:actions.finalize') }));
+    const dialog = await screen.findByRole('dialog');
+    const items = within(dialog).getAllByRole('listitem');
+    expect(items[0]).toHaveTextContent(t('app:payroll.warningCodes.BELOW_MINIMUM_WAGE'));
+    expect(items[0]).toHaveClass('text-destructive');
+    expect(within(dialog).getByRole('note')).toHaveTextContent(t('app:payroll.noRulesNotice'));
   });
 });

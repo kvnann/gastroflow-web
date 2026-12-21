@@ -47,6 +47,18 @@ export function usePayrollRun(businessId: string, storeId: string, runId: string
   });
 }
 
+export function payrollExportsQuery(businessId: string, storeId: string, runId: string) {
+  return queryOptions({
+    queryKey: [businessId, storeId, 'payroll-exports', runId],
+    queryFn: () =>
+      api.call(endpoints.payrollExports.list, { params: { businessId, storeId, runId } }),
+  });
+}
+
+export function usePayrollExports(businessId: string, storeId: string, runId: string) {
+  return useQuery(payrollExportsQuery(businessId, storeId, runId));
+}
+
 /** Runs, run details and the business summary move together after any run change. */
 function useRefreshPayroll(businessId: string, storeId: string) {
   const queryClient = useQueryClient();
@@ -55,6 +67,7 @@ function useRefreshPayroll(businessId: string, storeId: string) {
       [
         [businessId, storeId, 'payroll-runs'],
         [businessId, storeId, 'payroll-run'],
+        [businessId, storeId, 'payroll-exports'],
         [businessId, 'payroll-summary'],
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
     );
@@ -94,18 +107,23 @@ export function useExportDownload(businessId: string, storeId: string) {
     mutationFn: async ({
       runId,
       format,
+      existing,
     }: {
       runId: string;
       format: PayrollExportFormat;
+      /** An export that already exists: view-only users cannot create one. */
+      existing?: { id: string; fileName: string } | undefined;
     }): Promise<void> => {
-      const created = await api.call(endpoints.payrollExports.create, {
-        params: { businessId, storeId, runId },
-        body: { format },
-      });
+      const file =
+        existing ??
+        (await api.call(endpoints.payrollExports.create, {
+          params: { businessId, storeId, runId },
+          body: { format },
+        }));
       const { url } = await api.call(endpoints.payrollExports.download, {
-        params: { businessId, storeId, exportId: created.id },
+        params: { businessId, storeId, exportId: file.id },
       });
-      downloadUrl(url, created.fileName);
+      downloadUrl(url, file.fileName);
     },
     onSettled: refresh,
   });

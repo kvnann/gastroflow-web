@@ -39,19 +39,27 @@ function initialRows(settings: PayrollSettings): WageTypeRow[] {
 
 const numberOrNull = (text: string): number | null => (text.trim() === '' ? null : Number(text));
 
-function Form({ businessId, initial }: { businessId: string; initial: PayrollSettings }) {
+function Form({
+  businessId,
+  initial,
+  onConflict,
+}: {
+  businessId: string;
+  initial: PayrollSettings;
+  onConflict: (conflict: boolean) => void;
+}) {
   const { t, i18n } = useTranslation(['app', 'common']);
   const locale = resolveLocale(i18n.language);
-  const settings = usePayrollSettings(businessId);
   const save = usePutPayrollSettings(businessId);
   const [consultant, setConsultant] = useState(String(initial.datevConsultantNumber ?? ''));
   const [client, setClient] = useState(String(initial.datevClientNumber ?? ''));
   const [rows, setRows] = useState(() => initialRows(initial));
   const [failure, setFailure] = useState<string | null>(null);
-  const confirmedAt = settings.data?.confirmedAt ?? initial.confirmedAt;
+  const confirmedAt = initial.confirmedAt;
 
   const submit = async (): Promise<void> => {
     setFailure(null);
+    onConflict(false);
     const parsed = putPayrollSettingsRequestSchema.safeParse({
       datevConsultantNumber: numberOrNull(consultant),
       datevClientNumber: numberOrNull(client),
@@ -60,8 +68,8 @@ function Form({ businessId, initial }: { businessId: string; initial: PayrollSet
         wageType: row.wageType.trim() === '' ? Number.NaN : Number(row.wageType),
         transfer: row.transfer,
       })),
-      // Read at submit time: after a conflict the refetched version is used by the retry.
-      version: settings.data?.version ?? initial.version,
+      // The version the form was loaded at; a refetch re-creates the form instead.
+      version: initial.version,
     });
     if (!parsed.success) {
       const field = parsed.error.issues[0]?.path[0];
@@ -81,11 +89,8 @@ function Form({ businessId, initial }: { businessId: string; initial: PayrollSet
       await save.mutateAsync(parsed.data);
       toast.success(t('app:payroll.settingsPage.saved'));
     } catch (caught) {
-      setFailure(
-        caught instanceof ApiError && caught.code === 'VERSION_CONFLICT'
-          ? t('app:payroll.settingsPage.conflict')
-          : errorMessage(t, caught),
-      );
+      if (caught instanceof ApiError && caught.code === 'VERSION_CONFLICT') onConflict(true);
+      else setFailure(errorMessage(t, caught));
     }
   };
 
@@ -164,7 +169,18 @@ function Form({ businessId, initial }: { businessId: string; initial: PayrollSet
 export function PayrollSettingsForm({ businessId }: { businessId: string }) {
   const { t } = useTranslation(['app', 'common']);
   const { data, isError } = usePayrollSettings(businessId);
+  const [conflict, setConflict] = useState(false);
   if (isError) return <p role="alert">{t('app:payroll.loadError')}</p>;
   if (!data) return <p className="text-muted-foreground">{t('common:loading')}</p>;
-  return <Form businessId={businessId} initial={data} />;
+  return (
+    <div className="grid gap-4">
+      {conflict && (
+        <p role="alert" className="text-sm text-destructive">
+          {t('app:payroll.settingsPage.conflict')}
+        </p>
+      )}
+      {/* Fresh settings replace the form state: the version sent belongs to what is shown. */}
+      <Form key={data.version} businessId={businessId} initial={data} onConflict={setConflict} />
+    </div>
+  );
 }

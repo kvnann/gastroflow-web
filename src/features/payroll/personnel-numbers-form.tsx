@@ -19,9 +19,11 @@ function parseNumber(text: string): number | null | 'invalid' {
 }
 
 function Form({ businessId, members }: { businessId: string; members: readonly Member[] }) {
+  // The numbers the form started from: a background refetch must not make untouched rows look changed.
+  const [snapshot, setSnapshot] = useState(members);
   const { t } = useTranslation(['app', 'errors']);
   const save = usePutPersonnelNumbers(businessId);
-  const sorted = [...members].sort(
+  const sorted = [...snapshot].sort(
     (a, b) =>
       Number(a.status === 'left') - Number(b.status === 'left') ||
       a.lastName.localeCompare(b.lastName),
@@ -33,11 +35,11 @@ function Form({ businessId, members }: { businessId: string; members: readonly M
   const [taken, setTaken] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
-  const parsed = new Map(members.map((m) => [m.memberId, parseNumber(values[m.memberId] ?? '')]));
+  const parsed = new Map(snapshot.map((m) => [m.memberId, parseNumber(values[m.memberId] ?? '')]));
   const counts = new Map<number, number>();
   for (const value of parsed.values())
     if (typeof value === 'number') counts.set(value, (counts.get(value) ?? 0) + 1);
-  const changed = members.filter(
+  const changed = snapshot.filter(
     (m) => (values[m.memberId] ?? '') !== String(m.personnelNumber ?? ''),
   );
   const rowError = (m: Member): 'invalid' | 'duplicate' | 'taken' | null => {
@@ -56,19 +58,24 @@ function Form({ businessId, members }: { businessId: string; members: readonly M
       memberId: m.memberId,
       personnelNumber: parsed.get(m.memberId),
     }));
-    const blocked = members.some((m) => {
+    const blocked = snapshot.some((m) => {
       const value = parsed.get(m.memberId);
       return value === 'invalid' || (typeof value === 'number' && (counts.get(value) ?? 0) > 1);
     });
     if (blocked) return;
     if (numbers.length === 0) return;
     try {
-      await save.mutateAsync({
+      const saved = await save.mutateAsync({
         numbers: numbers.map((n) => ({
           memberId: n.memberId,
           personnelNumber: typeof n.personnelNumber === 'number' ? n.personnelNumber : null,
         })),
       });
+      // What was saved is the new starting point.
+      setSnapshot(saved.members);
+      setValues(
+        Object.fromEntries(saved.members.map((m) => [m.memberId, String(m.personnelNumber ?? '')])),
+      );
       setChecked(false);
       toast.success(t('app:payroll.settingsPage.personnelSaved'));
     } catch (caught) {

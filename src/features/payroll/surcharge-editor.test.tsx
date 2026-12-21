@@ -4,7 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
-import { okBusiness, storePath, testId } from '@/test/fixtures';
+import { businessId, okBusiness, storeId, storePath, testId } from '@/test/fixtures';
 import { endpointUrl } from '@/test/msw';
 import { testSurchargeSet } from '@/test/payroll';
 import { renderPayroll } from '@/test/payroll-page';
@@ -15,7 +15,7 @@ function setup(
 ) {
   const bodies: unknown[] = [];
   let current = options.rules ?? testSurchargeSet();
-  renderPayroll({
+  const view = renderPayroll({
     route: storePath('payroll/surcharges'),
     ...(options.manager ? { manager: options.manager } : {}),
     handlers: [
@@ -24,6 +24,9 @@ function setup(
       http.put(endpointUrl(endpoints.surchargeRules.put), async ({ request }) => {
         const body = (await request.json()) as { rules: object[]; version: number };
         bodies.push(body);
+        if (body.version !== current.version) {
+          return HttpResponse.json({ code: 'VERSION_CONFLICT', message: 'x' }, { status: 409 });
+        }
         current = {
           ...current,
           version: body.version + 1,
@@ -33,7 +36,15 @@ function setup(
       }),
     ],
   });
-  return { bodies, user: userEvent.setup() };
+  return {
+    bodies,
+    user: userEvent.setup(),
+    queryClient: view.queryClient,
+    /** Somebody else saves: the server moves on without the open editor knowing. */
+    change: (next: ReturnType<typeof testSurchargeSet>) => {
+      current = next;
+    },
+  };
 }
 
 describe('surcharge editor', () => {
@@ -114,5 +125,51 @@ describe('surcharge editor', () => {
       await screen.findByLabelText(`${t('app:payroll.surchargeEditor.percent')} 1`),
     ).toBeDisabled();
     expect(screen.queryByRole('button', { name: t('common:save') })).toBeNull();
+  });
+
+  test('a refetched version replaces the editor: the version sent is the one shown', async () => {
+    const presets = surchargePresets('DE', '2026-12-01');
+    const night = presets[0];
+    const sunday = presets.find((rule) => rule.kind === 'sunday');
+    if (!night || !sunday) throw new Error('no preset');
+    const { bodies, user, queryClient, change } = setup({
+      rules: testSurchargeSet({ version: 2, rules: [{ ...night, id: testId(1) }] }),
+    });
+    expect(
+      await screen.findByLabelText(`${t('app:payroll.surchargeEditor.percent')} 1`),
+    ).toHaveValue('25');
+    change(testSurchargeSet({ version: 3, rules: [{ ...sunday, id: testId(2) }] }));
+    await queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'surcharge-rules'] });
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${t('app:payroll.surchargeEditor.percent')} 1`)).toHaveValue(
+        '50',
+      );
+    });
+    await user.click(screen.getByRole('button', { name: t('common:save') }));
+    await waitFor(() => {
+      expect(bodies).toHaveLength(1);
+    });
+    expect((bodies[0] as { version: number }).version).toBe(3);
+  });
+
+  test("a conflict reloads the other person's rules instead of retrying blindly", async () => {
+    const presets = surchargePresets('DE', '2026-12-01');
+    const night = presets[0];
+    const sunday = presets.find((rule) => rule.kind === 'sunday');
+    if (!night || !sunday) throw new Error('no preset');
+    const { bodies, user, change } = setup({
+      rules: testSurchargeSet({ version: 2, rules: [{ ...night, id: testId(1) }] }),
+    });
+    await screen.findByLabelText(`${t('app:payroll.surchargeEditor.percent')} 1`);
+    // The server moves on; no refetch has happened yet, so the editor still holds version 2.
+    change(testSurchargeSet({ version: 3, rules: [{ ...sunday, id: testId(2) }] }));
+    await user.click(screen.getByRole('button', { name: t('common:save') }));
+    expect(await screen.findByText(t('app:payroll.surchargeEditor.conflict'))).toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByLabelText(`${t('app:payroll.surchargeEditor.percent')} 1`)).toHaveValue(
+        '50',
+      );
+    });
+    expect(bodies).toHaveLength(1);
   });
 });

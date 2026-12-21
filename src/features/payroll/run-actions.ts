@@ -3,10 +3,13 @@ import type { PayrollRun } from '@kvnann/gastroflow-contracts';
 export interface RunActions {
   calculate: 'calculate' | 'recalculate' | 'correction' | null;
   finalize: boolean;
+  /** Existing exports can be downloaded (`payroll: view`). */
   exports: boolean;
+  /** New exports can be created (`payroll: edit`); view-only users get existing ones only. */
+  createExports: boolean;
 }
 
-const none: RunActions = { calculate: null, finalize: false, exports: false };
+const none: RunActions = { calculate: null, finalize: false, exports: false, createExports: false };
 
 /**
  * Which buttons a run page offers. Only hides controls: the API refuses everything else (a stale
@@ -22,10 +25,15 @@ export function runActions(input: {
   if (run === null) return canEdit ? { ...none, calculate: 'calculate' } : none;
   switch (run.status) {
     case 'draft':
-      return canEdit ? { calculate: 'recalculate', finalize: true, exports: false } : none;
+      return canEdit ? { ...none, calculate: 'recalculate', finalize: true } : none;
     case 'finalized':
     case 'exported':
-      return { calculate: canEdit ? 'correction' : null, finalize: false, exports: true };
+      return {
+        calculate: canEdit ? 'correction' : null,
+        finalize: false,
+        exports: true,
+        createExports: canEdit,
+      };
     default:
       return none;
   }

@@ -485,7 +485,8 @@
       "gross": "Total gross: {{amount}}",
       "warningsHeading": "Warnings",
       "checked": "I have reviewed the warnings",
-      "confirm": "Finalize"
+      "confirm": "Finalize",
+      "moreWarnings": "{{count}} further warning(s)"
     },
     "stale": {
       "title": "Outdated run",
@@ -500,7 +501,9 @@
       "datevDisabled": "The DATEV export is available once the payroll settings are confirmed.",
       "toSettings": "Go to payroll settings",
       "missingNumbers": "Personnel number missing for: {{names}}.",
-      "downloadStarted": "The download has started."
+      "downloadStarted": "The download has started.",
+      "viewOnly": "Without edit rights only exports that already exist can be downloaded.",
+      "missingWageTypes": "Wage type missing for: {{items}}."
     },
     "summaryTitle": "Payroll summary of all stores",
     "noRunStore": "no run",
@@ -580,6 +583,14 @@
       "VACATION_DAYS_ADJUSTED": "Vacation days recounted",
       "NO_SURCHARGE_BASE": "No surcharge base",
       "OTHER_STORE_MONTH_OPEN": "Other store still open"
-    }
+    },
+    "correctionDraft": "Correction run (draft)",
+    "correctionConfirm": "The finalized run stays valid until the correction run is finalized; it is replaced then. Create a correction run?",
+    "validRun": {
+      "title": "Valid run",
+      "body": "{{status}} on {{date}}. It stays valid until the correction run is finalized."
+    },
+    "noRulesNotice": "This store has no surcharge rules set up; no surcharges are paid.",
+    "rulesMissing": "The minimum wage or Minijob limit for this month is missing. Please contact support."
   }
 }

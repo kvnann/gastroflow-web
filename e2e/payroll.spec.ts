@@ -30,7 +30,9 @@ test('a manager calculates, finalizes and exports a payroll run; the owner expor
 
   // 1. Payroll opens on the month before the current one; calculate it.
   await page.getByRole('link', { name: de.nav.payroll, exact: true }).click();
-  await page.getByRole('button', { name: de.payroll.actions.calculate }).click();
+  // A re-run finds the month already calculated or finalized: only do what is still open.
+  const calculate = page.getByRole('button', { name: de.payroll.actions.calculate, exact: true });
+  if (await calculate.isVisible().catch(() => false)) await calculate.click();
 
   // 2. Lena's row expands into her items.
   const lena = page.getByRole('row').filter({ hasText: 'Lena Fischer' }).first();
@@ -39,12 +41,15 @@ test('a manager calculates, finalizes and exports a payroll run; the owner expor
   await expect(page.getByText(de.payroll.components.base).first()).toBeVisible();
 
   // 3. Finalize; the warnings box only exists when the run has warnings.
-  await page.getByRole('button', { name: de.payroll.actions.finalize, exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  const checkbox = dialog.getByRole('checkbox');
-  if (await checkbox.isVisible()) await checkbox.check();
-  await dialog.getByRole('button', { name: 'Abschließen', exact: true }).click();
-  await expect(dialog).toBeHidden();
+  const finalize = page.getByRole('button', { name: de.payroll.actions.finalize, exact: true });
+  if (await finalize.isVisible().catch(() => false)) {
+    await finalize.click();
+    const dialog = page.getByRole('dialog');
+    const checkbox = dialog.getByRole('checkbox');
+    if (await checkbox.isVisible()) await checkbox.check();
+    await dialog.getByRole('button', { name: 'Abschließen', exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
   await expect(page.getByText(de.payroll.status.finalized).first()).toBeVisible();
 
   // 4. The CSV download has the canonical name and header.
