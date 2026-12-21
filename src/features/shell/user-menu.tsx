@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useAccess } from '@/features/access/use-access';
 import { useChangeLocale } from '@/features/account/use-change-locale';
 import { useStoreContext } from '@/features/context/use-store-context';
 import { focusPageHeading } from '@/features/navigation/focus-page';
@@ -25,6 +26,7 @@ export function UserMenu() {
   const { t, i18n } = useTranslation();
   const session = useSession();
   const context = useStoreContext();
+  const access = useAccess();
   const { changeLocale, isPending } = useChangeLocale();
   const navigating = useRef(false);
   if (session.status !== 'authenticated') return null;
@@ -86,6 +88,18 @@ export function UserMenu() {
           >
             <Link to="/b/$businessId/me/vacation" params={{ businessId: context.businessId }}>
               {t('app:vacation.menu')}
+            </Link>
+          </DropdownMenuItem>
+        )}
+        {context && access.isOwner && (
+          <DropdownMenuItem
+            asChild
+            onSelect={() => {
+              navigating.current = true;
+            }}
+          >
+            <Link to="/b/$businessId/payroll-settings" params={{ businessId: context.businessId }}>
+              {t('app:payroll.settingsLink')}
             </Link>
           </DropdownMenuItem>
         )}

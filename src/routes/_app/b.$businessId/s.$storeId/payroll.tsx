@@ -21,6 +21,15 @@ function PayrollLayout() {
     <div className="grid gap-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PageHeading>{t('nav:payroll')}</PageHeading>
+        {access.isOwner && (
+          <Link
+            to="/b/$businessId/payroll-settings"
+            params={{ businessId: params.businessId }}
+            className="text-sm underline"
+          >
+            {t('app:payroll.settingsLink')}
+          </Link>
+        )}
       </div>
       <nav aria-label={t('app:payroll.tabs')} className="flex flex-wrap gap-1 border-b pb-2">
         <Link
@@ -30,6 +39,13 @@ function PayrollLayout() {
           className={tabClass}
         >
           {t('app:payroll.runs')}
+        </Link>
+        <Link
+          to="/b/$businessId/s/$storeId/payroll/surcharges"
+          params={params}
+          className={tabClass}
+        >
+          {t('app:payroll.surcharges')}
         </Link>
         {access.isOwner && (
           <Link to="/b/$businessId/s/$storeId/payroll/summary" params={params} className={tabClass}>

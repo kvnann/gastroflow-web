@@ -562,7 +562,8 @@
       "personnelSaved": "Personalnummern gespeichert.",
       "customKind": "Art",
       "customPercent": "Prozent",
-      "customAdd": "Hinzufügen"
+      "customAdd": "Hinzufügen",
+      "savePersonnel": "Personalnummern speichern"
     },
     "warningCodes": {
       "UNPLANNED_PENDING": "Ungeplant offen",

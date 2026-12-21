@@ -45,6 +45,7 @@ import { Route as AppBBusinessIdSStoreIdAvailabilityIndexRouteImport } from './r
 import { Route as AppBBusinessIdSStoreIdAvailabilityRequestIdRouteImport } from './routes/_app/b.$businessId/s.$storeId/availability.$requestId'
 import { Route as AppBBusinessIdSStoreIdPayrollIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/payroll.index'
 import { Route as AppBBusinessIdSStoreIdPayrollSummaryRouteImport } from './routes/_app/b.$businessId/s.$storeId/payroll.summary'
+import { Route as AppBBusinessIdSStoreIdPayrollSurchargesRouteImport } from './routes/_app/b.$businessId/s.$storeId/payroll.surcharges'
 import { Route as AppBBusinessIdSStoreIdShiftsIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts.index'
 import { Route as AppBBusinessIdSStoreIdShiftsClaimsRouteImport } from './routes/_app/b.$businessId/s.$storeId/shifts.claims'
 import { Route as AppBBusinessIdSStoreIdStoreSettingsIndexRouteImport } from './routes/_app/b.$businessId/s.$storeId/store-settings.index'
@@ -263,6 +264,12 @@ const AppBBusinessIdSStoreIdPayrollSummaryRoute =
     path: '/summary',
     getParentRoute: () => AppBBusinessIdSStoreIdPayrollRoute,
   } as any)
+const AppBBusinessIdSStoreIdPayrollSurchargesRoute =
+  AppBBusinessIdSStoreIdPayrollSurchargesRouteImport.update({
+    id: '/surcharges',
+    path: '/surcharges',
+    getParentRoute: () => AppBBusinessIdSStoreIdPayrollRoute,
+  } as any)
 const AppBBusinessIdSStoreIdShiftsIndexRoute =
   AppBBusinessIdSStoreIdShiftsIndexRouteImport.update({
     id: '/',
@@ -399,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/b/$businessId/s/$storeId/absences/requests': typeof AppBBusinessIdSStoreIdAbsencesRequestsRoute
   '/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren
   '/b/$businessId/s/$storeId/payroll/summary': typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
+  '/b/$businessId/s/$storeId/payroll/surcharges': typeof AppBBusinessIdSStoreIdPayrollSurchargesRoute
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
@@ -444,6 +452,7 @@ export interface FileRoutesByTo {
   '/b/$businessId/s/$storeId': typeof AppBBusinessIdSStoreIdIndexRoute
   '/b/$businessId/s/$storeId/absences/requests': typeof AppBBusinessIdSStoreIdAbsencesRequestsRoute
   '/b/$businessId/s/$storeId/payroll/summary': typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
+  '/b/$businessId/s/$storeId/payroll/surcharges': typeof AppBBusinessIdSStoreIdPayrollSurchargesRoute
   '/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
@@ -499,6 +508,7 @@ export interface FileRoutesById {
   '/_app/b/$businessId/s/$storeId/absences/requests': typeof AppBBusinessIdSStoreIdAbsencesRequestsRoute
   '/_app/b/$businessId/s/$storeId/availability/$requestId': typeof AppBBusinessIdSStoreIdAvailabilityRequestIdRouteWithChildren
   '/_app/b/$businessId/s/$storeId/payroll/summary': typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
+  '/_app/b/$businessId/s/$storeId/payroll/surcharges': typeof AppBBusinessIdSStoreIdPayrollSurchargesRoute
   '/_app/b/$businessId/s/$storeId/shifts/claims': typeof AppBBusinessIdSStoreIdShiftsClaimsRoute
   '/_app/b/$businessId/s/$storeId/store-settings/scheduling': typeof AppBBusinessIdSStoreIdStoreSettingsSchedulingRoute
   '/_app/b/$businessId/s/$storeId/store-settings/staffing': typeof AppBBusinessIdSStoreIdStoreSettingsStaffingRoute
@@ -555,6 +565,7 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId/absences/requests'
     | '/b/$businessId/s/$storeId/availability/$requestId'
     | '/b/$businessId/s/$storeId/payroll/summary'
+    | '/b/$businessId/s/$storeId/payroll/surcharges'
     | '/b/$businessId/s/$storeId/shifts/claims'
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
@@ -600,6 +611,7 @@ export interface FileRouteTypes {
     | '/b/$businessId/s/$storeId'
     | '/b/$businessId/s/$storeId/absences/requests'
     | '/b/$businessId/s/$storeId/payroll/summary'
+    | '/b/$businessId/s/$storeId/payroll/surcharges'
     | '/b/$businessId/s/$storeId/shifts/claims'
     | '/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/b/$businessId/s/$storeId/store-settings/staffing'
@@ -654,6 +666,7 @@ export interface FileRouteTypes {
     | '/_app/b/$businessId/s/$storeId/absences/requests'
     | '/_app/b/$businessId/s/$storeId/availability/$requestId'
     | '/_app/b/$businessId/s/$storeId/payroll/summary'
+    | '/_app/b/$businessId/s/$storeId/payroll/surcharges'
     | '/_app/b/$businessId/s/$storeId/shifts/claims'
     | '/_app/b/$businessId/s/$storeId/store-settings/scheduling'
     | '/_app/b/$businessId/s/$storeId/store-settings/staffing'
@@ -941,6 +954,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBBusinessIdSStoreIdPayrollSummaryRouteImport
       parentRoute: typeof AppBBusinessIdSStoreIdPayrollRoute
     }
+    '/_app/b/$businessId/s/$storeId/payroll/surcharges': {
+      id: '/_app/b/$businessId/s/$storeId/payroll/surcharges'
+      path: '/surcharges'
+      fullPath: '/b/$businessId/s/$storeId/payroll/surcharges'
+      preLoaderRoute: typeof AppBBusinessIdSStoreIdPayrollSurchargesRouteImport
+      parentRoute: typeof AppBBusinessIdSStoreIdPayrollRoute
+    }
     '/_app/b/$businessId/s/$storeId/shifts/': {
       id: '/_app/b/$businessId/s/$storeId/shifts/'
       path: '/'
@@ -1119,6 +1139,7 @@ const AppBBusinessIdSStoreIdAvailabilityRouteWithChildren =
 
 interface AppBBusinessIdSStoreIdPayrollRouteChildren {
   AppBBusinessIdSStoreIdPayrollSummaryRoute: typeof AppBBusinessIdSStoreIdPayrollSummaryRoute
+  AppBBusinessIdSStoreIdPayrollSurchargesRoute: typeof AppBBusinessIdSStoreIdPayrollSurchargesRoute
   AppBBusinessIdSStoreIdPayrollIndexRoute: typeof AppBBusinessIdSStoreIdPayrollIndexRoute
 }
 
@@ -1126,6 +1147,8 @@ const AppBBusinessIdSStoreIdPayrollRouteChildren: AppBBusinessIdSStoreIdPayrollR
   {
     AppBBusinessIdSStoreIdPayrollSummaryRoute:
       AppBBusinessIdSStoreIdPayrollSummaryRoute,
+    AppBBusinessIdSStoreIdPayrollSurchargesRoute:
+      AppBBusinessIdSStoreIdPayrollSurchargesRoute,
     AppBBusinessIdSStoreIdPayrollIndexRoute:
       AppBBusinessIdSStoreIdPayrollIndexRoute,
   }

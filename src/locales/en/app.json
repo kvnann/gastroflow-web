@@ -562,7 +562,8 @@
       "personnelSaved": "Personnel numbers saved.",
       "customKind": "Kind",
       "customPercent": "Percent",
-      "customAdd": "Add"
+      "customAdd": "Add",
+      "savePersonnel": "Save personnel numbers"
     },
     "warningCodes": {
       "UNPLANNED_PENDING": "Pending unplanned time",

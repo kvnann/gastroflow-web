@@ -98,6 +98,22 @@ describe('sidebar', () => {
     input.remove();
   });
 
+  test('the owner finds the payroll settings in the user menu, a manager does not', async () => {
+    const user = userEvent.setup();
+    const { unmount } = await renderShell();
+    await user.click(screen.getByRole('button', { name: userMenuName() }));
+    expect(
+      await screen.findByRole('menuitem', { name: t('app:payroll.settingsLink') }),
+    ).toBeVisible();
+    unmount();
+    await renderShell(storePath(), undefined, {
+      permissions: memberPermissions('manager', { payroll: 'edit' }),
+    });
+    await user.click(screen.getByRole('button', { name: userMenuName() }));
+    await screen.findByRole('menuitem', { name: t('nav:account') });
+    expect(screen.queryByRole('menuitem', { name: t('app:payroll.settingsLink') })).toBeNull();
+  });
+
   test('small screens use a drawer instead of the sidebar', async () => {
     setViewport(600);
     await renderShell();
