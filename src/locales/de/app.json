@@ -354,5 +354,17 @@
     "draftMarker": "Entwurf",
     "noPendingAbsences": "Keine offenen Anträge.",
     "noOpenRequest": "Keine offene Abfrage."
+  },
+  "timeTracking": {
+    "tabs": "Bereiche der Zeiterfassung",
+    "today": "Heute",
+    "day": "Tag",
+    "workers": "Team",
+    "flags": "Hinweise",
+    "devices": "Tablets",
+    "settings": "Einstellungen",
+    "loadError": "Die Zeiterfassung konnte nicht geladen werden.",
+    "liveEmpty": "Heute gibt es weder Schichten noch Zeiteinträge.",
+    "since": "seit {{time}}"
   }
 }

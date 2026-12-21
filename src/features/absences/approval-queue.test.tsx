@@ -2,13 +2,22 @@ import { endpoints, type Absence } from '@kvnann/gastroflow-contracts';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { AppRouter } from '@/router';
 import { testAbsence } from '@/test/absences';
 import { memberPermissions, okStoreGet, storeId, storePath, testStore } from '@/test/fixtures';
 import { endpointUrl, server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { t } from '@/test/translate';
+
+// The queue reads windows relative to today; the fixture sits in the first one.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-20T10:00:00Z'));
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function setup(level: 'view' | 'edit', approve?: (body: unknown) => Response) {
   const bodies: unknown[] = [];

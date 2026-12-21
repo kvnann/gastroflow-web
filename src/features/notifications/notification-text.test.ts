@@ -143,4 +143,35 @@ describe('notificationText', () => {
     );
     expect(body).toContain('98,7');
   });
+
+  test('a post-lock correction says so and carries the reason', () => {
+    const base = {
+      ...testNotification({ n: 1 }),
+      type: 'time_correction.created' as const,
+    };
+    const payload = {
+      storeId,
+      storeName: 'Stammhaus',
+      correctionId: testId(9),
+      memberName: 'Lena Hoffmann',
+      workDate: '2026-12-15',
+      reason: 'Ausstempeln vergessen',
+    };
+    const open = notificationText(
+      t,
+      { ...base, payload: { ...payload, postLock: false } },
+      'de',
+      'Europe/Berlin',
+    );
+    const locked = notificationText(
+      t,
+      { ...base, payload: { ...payload, postLock: true } },
+      'de',
+      'Europe/Berlin',
+    );
+    expect(open.title).toBe('Zeitkorrektur in Stammhaus');
+    expect(open.body).toContain('Lena Hoffmann');
+    expect(open.body).toContain('Ausstempeln vergessen');
+    expect(locked.body).toContain('Monatsabschluss');
+  });
 });

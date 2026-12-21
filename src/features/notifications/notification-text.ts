@@ -120,6 +120,14 @@ export function notificationText(
       }),
     };
   }
+  if (n.type === 'time_correction.created') {
+    const { memberName, reason, workDate, postLock } = n.payload;
+    const params = { storeName, memberName, reason, date: formatDate(workDate, locale, timeZone) };
+    return {
+      title: t(key('title'), params),
+      body: t(key(postLock ? 'body_postLock' : 'body'), params),
+    };
+  }
   const slot = n.payload;
   const common = {
     storeName,

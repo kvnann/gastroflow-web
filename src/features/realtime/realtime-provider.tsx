@@ -1,9 +1,11 @@
 import {
   realtimeEvents,
+  type LiveBoard,
   type PlanView,
   type ScheduleRun,
   type ScheduleRunUpdatedEvent,
   type ShiftsChangedEvent,
+  type TimeStatusEvent,
 } from '@kvnann/gastroflow-contracts';
 import { resolveLocale } from '@kvnann/gastroflow-i18n';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
@@ -16,6 +18,8 @@ import { i18n } from '@/lib/i18n';
 import { createRealtime, type Realtime, type StoreRef } from '@/lib/realtime';
 import { isFinished } from '@/features/schedule-runs/run-lock';
 import { invalidateShiftQueries } from '@/features/shifts/shift-sync';
+import { patchLiveBoard } from '@/features/time-tracking/live-board-patch';
+import { liveBoardKey } from '@/features/time-tracking/use-time-tracking-queries';
 import { freshAccessToken } from './fresh-access-token';
 import { RealtimeContext, type RealtimeHandle } from './realtime-context';
 
@@ -82,14 +86,28 @@ function applyRunUpdate(queryClient: QueryClient, event: ScheduleRunUpdatedEvent
   void queryClient.invalidateQueries({ queryKey: [businessId, 'notifications', 'unread-count'] });
 }
 
+/** Moves the members of a `time.status` event on the cached live board; entries are refetched. */
+function applyTimeStatus(queryClient: QueryClient, event: TimeStatusEvent): void {
+  const { businessId, storeId } = event;
+  const key = liveBoardKey(businessId, storeId);
+  const cached = queryClient.getQueryData<LiveBoard>(key);
+  if (cached) {
+    const { board, refetch } = patchLiveBoard(cached, event);
+    queryClient.setQueryData(key, board);
+    if (refetch) void queryClient.invalidateQueries({ queryKey: key });
+  }
+  void queryClient.invalidateQueries({ queryKey: [businessId, storeId, 'time-entries'] });
+}
+
 /** Events may have been missed while disconnected, so everything they touch is refetched. */
 function invalidateAfterReconnect(queryClient: QueryClient, store: StoreRef | null): void {
   if (!store) return;
   const { businessId, storeId } = store;
   invalidateShiftQueries(queryClient, businessId, storeId);
-  for (const kind of ['shift-claims', 'publish-preview', 'schedule-runs']) {
+  for (const kind of ['shift-claims', 'publish-preview', 'schedule-runs', 'time-entries']) {
     void queryClient.invalidateQueries({ queryKey: [businessId, storeId, kind] });
   }
+  void queryClient.invalidateQueries({ queryKey: liveBoardKey(businessId, storeId) });
   void queryClient.invalidateQueries({ queryKey: [businessId, 'notifications'] });
 }
 
@@ -137,6 +155,9 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     const offRun = live.on(realtimeEvents.scheduleRunUpdated, (event) => {
       applyRunUpdate(queryClient, event);
     });
+    const offTimeStatus = live.on(realtimeEvents.timeStatus, (event) => {
+      applyTimeStatus(queryClient, event);
+    });
     const offNotification = live.on(realtimeEvents.notificationCreated, (event) => {
       void queryClient.invalidateQueries({ queryKey: [event.businessId, 'notifications'] });
       const { title } = notificationText(
@@ -156,6 +177,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     return () => {
       offShifts();
       offRun();
+      offTimeStatus();
       offNotification();
       offReconnect();
       leaveStore.current = noop;

@@ -18,6 +18,7 @@ import { endpointUrl, server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { testClaim, testRoster, testShift, testView } from '@/test/shifts';
 import { t } from '@/test/translate';
+import { testLiveBoard, testLiveMember } from '@/test/time-tracking';
 
 const lena = testId(401);
 const openShift = testShift({
@@ -39,7 +40,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function setup(role: 'manager' | 'worker', now = '2026-12-14T23:30:00Z') {
+function setup(role: 'manager' | 'worker', now = '2026-12-14T23:30:00Z', clockedIn = false) {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date(now));
   const ranges: { from: string | null; to: string | null }[] = [];
@@ -66,6 +67,14 @@ function setup(role: 'manager' | 'worker', now = '2026-12-14T23:30:00Z') {
       }),
     ),
     http.get(endpointUrl(endpoints.shiftClaims.list), () => HttpResponse.json([claim])),
+    http.get(endpointUrl(endpoints.timeTracking.live), () =>
+      HttpResponse.json(
+        testLiveBoard([
+          testLiveMember({ memberId: lena, state: 'working', status: 'working' }),
+          testLiveMember({ memberId: testId(402), firstName: 'Paul', state: 'out' }),
+        ]),
+      ),
+    ),
     http.post(endpointUrl(endpoints.shiftClaims.approve), ({ params }) => {
       approved.push(String(params.claimId));
       return HttpResponse.json({ ...claim, status: 'approved' });
@@ -81,7 +90,10 @@ function setup(role: 'manager' | 'worker', now = '2026-12-14T23:30:00Z') {
         stores: [{ id: storeId, name: 'Stammhaus', role }],
       }),
     ],
-    permissions: memberPermissions(role, role === 'manager' ? { shifts: 'edit' } : {}),
+    permissions: memberPermissions(
+      role,
+      role === 'manager' ? { shifts: 'edit', ...(clockedIn ? { time_tracking: 'view' } : {}) } : {},
+    ),
   });
   return { ranges, approved, user: userEvent.setup() };
 }
@@ -132,6 +144,21 @@ describe('dashboard', () => {
     await screen.findByText(t('home:dashboard.todayShifts'));
     await screen.findByText(t('home:dashboard.openShifts'));
     expect(screen.queryByText(t('home:dashboard.pendingClaims'))).toBeNull();
+  });
+
+  test('the clocked-in card lists who is in and needs the time tracking grant', async () => {
+    setup('manager', '2026-12-14T23:30:00Z', true);
+    const card = (await screen.findByText(/1 Person eingestempelt/)).closest(
+      'div[aria-labelledby]',
+    );
+    expect(within(card as HTMLElement).getByText(/Lena Hoffmann/)).toBeVisible();
+    expect(within(card as HTMLElement).queryByText(/Paul/)).toBeNull();
+  });
+
+  test('the clocked-in card is absent without the grant', async () => {
+    setup('manager');
+    await screen.findByText(t('home:dashboard.todayShifts'));
+    expect(screen.queryByText(/eingestempelt/)).toBeNull();
   });
 
   test('empty states are translated', async () => {

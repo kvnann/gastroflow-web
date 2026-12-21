@@ -354,5 +354,17 @@
     "draftMarker": "Draft",
     "noPendingAbsences": "No open requests.",
     "noOpenRequest": "No open request."
+  },
+  "timeTracking": {
+    "tabs": "Time tracking areas",
+    "today": "Today",
+    "day": "Day",
+    "workers": "Team",
+    "flags": "Flags",
+    "devices": "Tablets",
+    "settings": "Settings",
+    "loadError": "Time tracking could not be loaded.",
+    "liveEmpty": "There are no shifts or time entries today.",
+    "since": "since {{time}}"
   }
 }

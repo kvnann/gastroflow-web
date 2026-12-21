@@ -130,5 +130,9 @@ export function okEmptyDashboard() {
       HttpResponse.json({ claimMode: 'approval', items: [] }),
     ),
     http.get(endpointUrl(endpoints.shiftClaims.list), () => HttpResponse.json([])),
+    // Owners also see the clocked-in card.
+    http.get(endpointUrl(endpoints.timeTracking.live), () =>
+      HttpResponse.json({ date: '2026-12-15', members: [] }),
+    ),
   ];
 }

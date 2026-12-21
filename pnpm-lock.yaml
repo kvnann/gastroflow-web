@@ -18,14 +18,14 @@ importers:
         specifier: 7.0.12
         version: 7.0.12(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
       '@kvnann/gastroflow-contracts':
-        specifier: 0.9.1
-        version: 0.9.1(zod@4.6.7)
+        specifier: 0.10.0
+        version: 0.10.0(zod@4.6.7)
       '@kvnann/gastroflow-domain':
-        specifier: 0.9.1
-        version: 0.9.1
+        specifier: 0.10.0
+        version: 0.10.0
       '@kvnann/gastroflow-i18n':
-        specifier: 0.9.1
-        version: 0.9.1
+        specifier: 0.10.0
+        version: 0.10.0
       '@tanstack/react-query':
         specifier: 5.108.7
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
@@ -82,11 +82,11 @@ importers:
         version: 4.6.7
     devDependencies:
       '@kvnann/gastroflow-config':
-        specifier: 0.9.1
-        version: 0.9.1(eslint@10.16.0(jiti@2.7.0))(prettier@3.10.2)(typescript@6.0.3)
+        specifier: 0.10.0
+        version: 0.10.0(eslint@10.16.0(jiti@2.7.0))(prettier@3.10.2)(typescript@6.0.3)
       '@kvnann/gastroflow-ui-tokens':
-        specifier: 0.9.1
-        version: 0.9.1
+        specifier: 0.10.0
+        version: 0.10.0
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
@@ -476,26 +476,26 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@kvnann/gastroflow-config@0.9.1':
-    resolution: {integrity: sha512-rbAJVr4kr53sfvjTYt5zjycb21bJLQuZ7za1Ysbl7VlTZOHNZIToF8mJDqTzyN2N18I6A2sF1oJMXsDkE7g3og==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-config/0.9.1/e57833ac24b5f8b47d19086df607552aa94f045a}
+  '@kvnann/gastroflow-config@0.10.0':
+    resolution: {integrity: sha512-SBx6CFOdeR9uEK1tJGlbcd/C/MmH86NTGU0LnNpnJeuJkdC/3EHoPy5xd+o0CD+BkMIwfsvK5hWr7Dzg2E3Jcg==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-config/0.10.0/67e6a44f2312fcfd6a2a5eac74af5a5a1cd3fe0e}
     peerDependencies:
       eslint: ^10.0.0
       prettier: ^3.0.0
       typescript: '>=5.4.0 <6.1.0'
 
-  '@kvnann/gastroflow-contracts@0.9.1':
-    resolution: {integrity: sha512-uAw0js1UuG4AJWlIZnDGQMQZX6GkYZX8OwRL09xuUYRs5NZmULgZg/NwSqB7pKGJSHCTEMsqbs3t9pwuccObuQ==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-contracts/0.9.1/50532aa30df31b356f628abb3baf5eb5bee5562c}
+  '@kvnann/gastroflow-contracts@0.10.0':
+    resolution: {integrity: sha512-TOGH2lGZe3fnDc+a3X3mpfCx1dbHtOofSdanoJ6YY2W9eheUgtCVfZFCJ/DN39XmSX3UYQv5ApC0DMEJbvWa1g==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-contracts/0.10.0/f6a681cb6902edccfea9d20050cb400c9ec9ecf9}
     peerDependencies:
       zod: ^4.0.0
 
-  '@kvnann/gastroflow-domain@0.9.1':
-    resolution: {integrity: sha512-U2lQaQmpZQipX7hj1jGiDZYqBk8aCGFmckO22XmXj95c4vf2aonDduCKSBAd0tvDAX/b/grF/pQBLERfySeYjA==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-domain/0.9.1/0231aa48310d79ea9fca25d33e119c0059fa0271}
+  '@kvnann/gastroflow-domain@0.10.0':
+    resolution: {integrity: sha512-IXW1rtpxuCuKto/7pspuCchLgybYfiK3bBzC4hpWy8QOM/oPzOvzciUqm9aLwSwJyESFfx0NiXupWVWuIw8Msg==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-domain/0.10.0/0eca6aeb7c5c09a1547d722e9bb64621e02b1cbb}
 
-  '@kvnann/gastroflow-i18n@0.9.1':
-    resolution: {integrity: sha512-hTYaTs6bSJAZvwirO3IwJ2oDuu6HlsW02zQdYYEs30nndUjAO4Kx3a5efY1HDFmW4BYb9IOigAvhZ95IwQVq1w==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-i18n/0.9.1/a2441a084b49d3a039264fb1989017e77da9a5a7}
+  '@kvnann/gastroflow-i18n@0.10.0':
+    resolution: {integrity: sha512-M7hO6FwAetpuVgrV39rXgSERkHlR6thy4qlxXBvUl1SFW63dPNe7XA5zY8+ig7AL6UYVu9sjiDmkV0CcN5tCxQ==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-i18n/0.10.0/f571b4c110ed24d5118dc56f3caa30445e9ed3e4}
 
-  '@kvnann/gastroflow-ui-tokens@0.9.1':
-    resolution: {integrity: sha512-okR8fb0zWFOTbjdXGHDqPR7m+oqSt4oBcBNPB1jrBRVt+/cIri1y7f3C9N20Y3Ys7vIAPBqUjmOYgj5HmZLEiA==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-ui-tokens/0.9.1/3d771f5132e6d2ab8cbeca702f102e87a9b65f40}
+  '@kvnann/gastroflow-ui-tokens@0.10.0':
+    resolution: {integrity: sha512-yowI3+8AVAtTvTlFz9Hpc8CSCky0pUZLZd1nGRk/RnDv36NXeot1KrtxCFGTwHR284ClKgD0CdzDPkpecJ685w==, tarball: https://npm.pkg.github.com/download/@kvnann/gastroflow-ui-tokens/0.10.0/64935f524444b8d933ea3fb84a687dcdf57d088c}
 
   '@msw/url@0.1.3':
     resolution: {integrity: sha512-IvN0kCVRFtr12gBS3Nk8PRqjWjE/80ydze2DNQ0Z74ZjnMDWibVoaYFqGv9vR2LoiUfcVgEVaBWLFyp15M5YJg==}
@@ -3263,7 +3263,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@kvnann/gastroflow-config@0.9.1(eslint@10.16.0(jiti@2.7.0))(prettier@3.10.2)(typescript@6.0.3)':
+  '@kvnann/gastroflow-config@0.10.0(eslint@10.16.0(jiti@2.7.0))(prettier@3.10.2)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.16.0(jiti@2.7.0))
       eslint: 10.16.0(jiti@2.7.0)
@@ -3276,16 +3276,16 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@kvnann/gastroflow-contracts@0.9.1(zod@4.6.7)':
+  '@kvnann/gastroflow-contracts@0.10.0(zod@4.6.7)':
     dependencies:
-      '@kvnann/gastroflow-domain': 0.9.1
+      '@kvnann/gastroflow-domain': 0.10.0
       zod: 4.6.7
 
-  '@kvnann/gastroflow-domain@0.9.1': {}
+  '@kvnann/gastroflow-domain@0.10.0': {}
 
-  '@kvnann/gastroflow-i18n@0.9.1': {}
+  '@kvnann/gastroflow-i18n@0.10.0': {}
 
-  '@kvnann/gastroflow-ui-tokens@0.9.1': {}
+  '@kvnann/gastroflow-ui-tokens@0.10.0': {}
 
   '@msw/url@0.1.3': {}
 

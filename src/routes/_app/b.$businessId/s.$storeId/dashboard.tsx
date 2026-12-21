@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { PageHeading } from '@/components/page-heading';
 import { useAccess } from '@/features/access/use-access';
+import { ClockedInCard } from '@/features/dashboard/clocked-in-card';
 import { OpenShiftsCard } from '@/features/dashboard/open-shifts-card';
 import { OpenAvailabilityCard } from '@/features/dashboard/open-availability-card';
 import { PendingAbsencesCard } from '@/features/dashboard/pending-absences-card';
@@ -41,6 +42,9 @@ function DashboardPage() {
           )}
           {access.ready && access.can('absences', 'edit') && (
             <PendingAbsencesCard businessId={businessId} storeId={storeId} />
+          )}
+          {access.ready && access.can('time_tracking', 'view') && (
+            <ClockedInCard businessId={businessId} storeId={storeId} />
           )}
         </div>
       )}
